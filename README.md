@@ -1,2 +1,57 @@
-# fourleaf-clover-app
-네잎클로버 - AI 활용 체험 플랫폼 (창의융합프로젝트 기말)
+# 🍀 네잎클로버 — AI 활용 체험 플랫폼
+
+> AI 활용법, 보지 말고 써보세요.
+> 창의융합프로젝트(Adventure Design) 기말 프로젝트 · 팀 네잎클로버
+
+설정은 네잎클로버가 미리 해 두고, 사용자는 고르고 답하기만 해서 좋은 AI 활용법을 체험합니다.
+체험에서 쓴 프롬프트와 규칙은 '가져가기'로 모아 자기 AI에서 이어 쓸 수 있습니다.
+
+첫 체험은 **AI로 나만의 맞춤형 대학 만들기**이고, 과목은 **거시경제 입문(금리·물가·환율)**입니다.
+
+| 역할 | 하는 일 | 상태 |
+|---|---|---|
+| 🧭 Advisor · 지도교수 | 꼬리 질문 면담 → 'AI가 파악한 나' → 자료·시간 검사를 거친 주차별 커리큘럼 | ✅ |
+| 📚 Librarian · 자료 큐레이터 | AI 팟캐스트 + 도미노 맵(원인→결과 사슬) | 준비 중 |
+| 💬 Tutor · 개인 튜터 | 답 대신 질문으로 오개념 찾기 | 준비 중 |
+| 📝 Examiner · 시험관 | 시험 → 오답 분석 → 약점 진단 | 준비 중 |
+| 🛋️ Roommate · 룸메이트 | 관심사 비유 + 비유의 한계 | 준비 중 |
+
+## 실행
+
+```bash
+pip install -r requirements.txt
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # 그리고 GEMINI_API_KEY 입력
+streamlit run app.py
+```
+
+- API 키가 없어도 앱은 끝까지 동작합니다(고정 질문 + 규칙 기반 커리큘럼으로 대체).
+- 키는 [Google AI Studio](https://aistudio.google.com)에서 발급합니다. `secrets.toml`은 `.gitignore`에 들어 있어 GitHub에 올라가지 않습니다.
+
+## 구조
+
+```
+app.py                  # 페이지 구성(st.navigation)
+views/                  # 화면: home, hub, advisor, (librarian/tutor/examiner/roommate), takehome
+advisor/interviewer.py  # ① 면담관 AI: 정보 칸(slot)을 채우는 꼬리 질문 생성
+advisor/planner.py      # ② 설계자 AI: 커리큘럼 생성 + 코드 검사(자료 실존·시간 예산·주차 수) + 규칙 기반 대체
+advisor/takehome.py     # 사용자가 자기 AI에 붙여 넣을 프롬프트
+core/llm.py             # AI 호출 한 곳(모델 순서·재시도·JSON)
+core/replay.py          # 시연 모드: 리허설 응답 저장·재생
+data/concepts.json      # 개념 목록 = 모든 역할의 공통 뼈대
+data/resources.json     # 자료 목록(길이·다루는 개념·이용 조건)
+```
+
+## AI가 틀릴 때의 대비
+- 면담: '끝낼지'는 코드가 판정(필수 칸이 비면 계속, 최대 6문항). AI 실패 시 고정 질문으로 대체.
+- 커리큘럼: 목록에 없는 자료·예산 초과·주차 수 불일치를 코드로 검사 → 이유를 붙여 1회 재생성 → 실패 시 규칙 기반 커리큘럼.
+- 시연 모드: 리허설에서 저장한 실제 AI 응답(`data/demo/recording.json`)을 재생. 사이드바에서 기록을 내려받을 수 있음.
+
+## 자료 이용 조건
+- KDI 경제교육·정보센터 자료: KDI 저작권. 교육 목적의 출처 표시 이용은 가능하지만 무단 변경은 금지돼 있어 **링크로만** 연결합니다.
+- 한국은행 홈페이지 자료: 직접 링크로 이용 가능하며, 그 밖의 이용은 사전 승인이 필요해 **링크로만** 연결합니다.
+- 정책브리핑(korea.kr) 텍스트: 공공누리 제1유형(출처표시). NotebookLM 소스로 쓸 수 있습니다.
+- 개념 설명(`concepts.json`)은 위 공식 자료를 참고해 팀이 직접 작성했습니다.
+
+## 배포 (Streamlit Community Cloud)
+1. share.streamlit.io에서 GitHub로 로그인 → 이 저장소, `app.py` 선택
+2. Advanced settings → Secrets에 `GEMINI_API_KEY = "..."` 입력

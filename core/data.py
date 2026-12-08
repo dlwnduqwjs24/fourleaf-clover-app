@@ -1,0 +1,47 @@
+"""data/ 폴더의 JSON을 읽는 함수 모음 (한 번 읽으면 캐시)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import streamlit as st
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+@st.cache_data
+def _load(name: str) -> dict:
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def concepts() -> list[dict]:
+    return _load("concepts.json")["concepts"]
+
+
+def topic() -> dict:
+    d = _load("concepts.json")
+    return {"id": d["topic_id"], "title": d["topic_title"], "subtitle": d["topic_subtitle"]}
+
+
+def concept_by_id() -> dict[str, dict]:
+    return {c["id"]: c for c in concepts()}
+
+
+def resources() -> list[dict]:
+    return _load("resources.json")["resources"]
+
+
+def internal_resources() -> list[dict]:
+    return _load("resources.json")["internal"]
+
+
+def all_resources_by_id() -> dict[str, dict]:
+    return {r["id"]: r for r in resources() + internal_resources()}
+
+
+def advisor_slots() -> dict:
+    return _load("advisor_slots.json")
+
+
+def roles() -> dict:
+    return _load("roles.json")
