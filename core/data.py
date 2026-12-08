@@ -45,3 +45,7 @@ def advisor_slots() -> dict:
 
 def roles() -> dict:
     return _load("roles.json")
+
+
+def tutor_maps() -> dict:
+    return _load("tutor_maps.json")
