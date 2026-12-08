@@ -4,7 +4,7 @@ import streamlit as st
 from core import data, state, ui
 from tutor import engine as tu
 
-ui.setup("Tutor")
+ui.setup("Tutor", role="tutor")
 ss = st.session_state
 ss.setdefault("tut_sess", None)
 ss.setdefault("tut_hints", [])
@@ -12,7 +12,6 @@ ss.setdefault("tutor_results", {})
 role = next(r for r in data.roles()["roles"] if r["key"] == "tutor")
 concepts = data.concept_by_id()
 
-st.title("💬 Tutor · 개인 튜터")
 
 
 def reset() -> None:
@@ -36,13 +35,14 @@ def begin(cid: str, question: str) -> None:
 
 sess = ss.tut_sess
 
+# Examiner '복습 순서'에서 넘어온 경우: 그 개념의 추천 질문을 입력칸에 채워 둔다
+_pre = ss.pop("tutor_prefill", None)
+if _pre and sess is None:
+    ss.tut_input = tu.cmap(_pre)["suggested_questions"][0]
+
 # ------------------------------------------------------------------ 질문 가져오기
 if sess is None:
-    st.markdown("#### 답 대신 질문으로, 내가 모르는 곳을 찾아요")
-    with st.container(border=True):
-        st.markdown("**이 방식이 좋은 이유**")
-        st.write(role["why_good"])
-        st.markdown(f"**얻는 것:** {role['you_get']}")
+    ui.why_box("tutor")
 
     sugg = tu.suggested_questions(ss.get("curriculum"))
     st.markdown(
@@ -195,3 +195,5 @@ else:
         reset()
     if c2.button("교수진으로", use_container_width=True):
         st.switch_page("views/hub.py")
+
+ui.footer()

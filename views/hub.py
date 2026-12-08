@@ -7,8 +7,15 @@ ui.setup("맞춤형 대학")
 t = data.topic()
 r = data.roles()
 
-st.title("🏫 AI로 나만의 맞춤형 대학 만들기")
-st.markdown(f"**과목:** {t['title']}  ·  {t['subtitle']}")
+st.markdown(
+    f"""<div class="clover-hero" style="padding:34px 40px">
+      <div class="eyebrow">학습 체험 · {t['title']}</div>
+      <h1 style="font-size:2.1rem">🏫 AI로 나만의 맞춤형 대학 만들기</h1>
+      <p>{r['combo_message']}</p>
+    </div>""",
+    unsafe_allow_html=True,
+)
+ui.steps(None)
 
 with st.container(border=True):
     st.markdown("**이런 분을 위해 만들었어요**")
@@ -18,37 +25,31 @@ with st.container(border=True):
     )
 
 st.markdown("### 다섯 명의 교수진")
-st.markdown(f'<p class="clover-muted">{r["combo_message"]}</p>', unsafe_allow_html=True)
 st.caption("어느 역할부터 써도 괜찮아요. 처음이라면 Advisor부터 시작하는 걸 추천해요.")
 
-page_of = {
-    "advisor": "views/advisor.py", "librarian": "views/librarian.py", "tutor": "views/tutor.py",
-    "examiner": "views/examiner.py", "roommate": "views/roommate.py",
-}
-
 roles = r["roles"]
-rows = [roles[:3], roles[3:]]
-for row in rows:
+for row in (roles[:3], roles[3:]):
     cols = st.columns(3)
     for col, role in zip(cols, row):
+        color = ui.ROLE_COLORS[role["key"]]
         with col, st.container(border=True):
             badges = ""
             if role["key"] == "advisor":
                 badges += ui.tag("추천 시작점")
+            if ui.role_done(role["key"]):
+                badges += ui.tag("✓ 완료")
             if role["status"] != "ready":
                 badges += ui.tag("준비 중", "gray")
-            if badges:
-                st.markdown(badges, unsafe_allow_html=True)
-            st.markdown(f"##### {role['icon']} {role['name']}")
-            st.caption(role["ko"])
+            st.markdown(
+                f'<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">'
+                f'<div class="clover-role-icon" style="width:48px;height:48px;font-size:24px;background:{color}1A">{role["icon"]}</div>'
+                f'<div><div style="font-weight:800;font-size:1.15rem">{role["name"]}</div>'
+                f'<div class="clover-muted">{role["ko"]}</div></div></div>' + badges,
+                unsafe_allow_html=True,
+            )
             st.write(role["one_line"])
-            with st.expander("이 방식이 좋은 이유"):
-                st.write(role["why_good"])
-                st.markdown(f"**얻는 것:** {role['you_get']}")
-            if st.button(
-                "시작하기" if role["status"] == "ready" else "미리 보기",
-                key=f"go_{role['key']}",
-                type="primary" if role["key"] == "advisor" else "secondary",
-                use_container_width=True,
-            ):
-                st.switch_page(page_of[role["key"]])
+            if st.button("시작하기" if role["status"] == "ready" else "미리 보기", key=f"go_{role['key']}",
+                         type="primary" if role["key"] == "advisor" else "secondary", use_container_width=True):
+                st.switch_page(ui.ROLE_PAGES[role["key"]])
+
+ui.footer()

@@ -4,7 +4,8 @@ import streamlit as st
 from core import ui
 
 ui.setup("가져가기")
-st.title("📦 내 환경으로 가져가기")
+ui.steps("takehome")
+st.markdown("# 📦 내 환경으로 가져가기")
 st.markdown("#### 체험한 그대로, 내 AI에서 이어가요")
 
 cards = st.session_state.get("setting_cards", [])
@@ -22,3 +23,5 @@ for card in cards:
         for item in card["items"]:
             st.markdown(f"**{item['label']}**")
             st.code(item["text"], language=None)
+
+ui.footer()

@@ -5,7 +5,7 @@ from advisor import interviewer as iv
 from advisor import planner, takehome
 from core import data, state, ui
 
-ui.setup("Advisor")
+ui.setup("Advisor", role="advisor")
 ss = st.session_state
 ss.setdefault("adv_step", "intro")
 
@@ -13,7 +13,6 @@ role = next(r for r in data.roles()["roles"] if r["key"] == "advisor")
 ROLE_ICON = {"librarian": "📚", "tutor": "💬", "examiner": "📝", "roommate": "🛋️"}
 ROLE_NAME = {"librarian": "Librarian", "tutor": "Tutor", "examiner": "Examiner", "roommate": "Roommate"}
 
-st.title("🧭 Advisor · 지도교수")
 
 
 def go(step: str) -> None:
@@ -24,10 +23,7 @@ def go(step: str) -> None:
 # ------------------------------------------------------------------ 소개
 if ss.adv_step == "intro":
     st.markdown("#### 좋은 지도교수는 가르치기 전에 먼저 묻는다")
-    with st.container(border=True):
-        st.markdown("**이 방식이 좋은 이유**")
-        st.write(role["why_good"])
-        st.markdown(f"**얻는 것:** {role['you_get']}")
+    ui.why_box("advisor")
     st.caption(f"질문은 최대 {iv.max_questions()}개, 2분 정도 걸려요. 대부분 선택지만 누르면 돼요.")
     if st.button("면담 시작하기", type="primary"):
         ss.adv_history = []
@@ -228,3 +224,5 @@ elif ss.adv_step == "result":
         go("review")
     if c3.button("다음 역할로 →", type="primary", use_container_width=True):
         st.switch_page("views/hub.py")
+
+ui.footer()

@@ -13,8 +13,8 @@
 | 🧭 Advisor · 지도교수 | 꼬리 질문 면담 → 'AI가 파악한 나' → 자료·시간 검사를 거친 주차별 커리큘럼 | ✅ |
 | 📚 Librarian · 자료 큐레이터 | AI 팟캐스트 + 도미노 맵(원인→결과 사슬) | 준비 중 |
 | 💬 Tutor · 개인 튜터 | 내 질문 → 예측·되묻기·반전 문답 3회 → 이해도 진단(스스로 고친 지점 포함) | ✅ |
-| 📝 Examiner · 시험관 | 시험 → 오답 분석 → 약점 진단 | 준비 중 |
-| 🛋️ Roommate · 룸메이트 | 관심사 비유 + 비유의 한계 | 준비 중 |
+| 📝 Examiner · 시험관 | 범위(약점·커리큘럼·직접) → AI 출제(오답=흔한 오해) → 코드 채점 → 오답 분석·오답노트·복습 순서 | ✅ |
+| 🛋️ Roommate · 룸메이트 | 개념 + 내 관심사 → 비유 → 연결표 → 비유의 한계 → 한 줄 요약 | ✅ |
 
 ## 실행
 
@@ -31,12 +31,17 @@ streamlit run app.py
 
 ```
 app.py                  # 페이지 구성(st.navigation)
-views/                  # 화면: home, hub, advisor, (librarian/tutor/examiner/roommate), takehome
+views/                  # 화면: home, hub, advisor, tutor, examiner, roommate, (librarian), takehome
 advisor/interviewer.py  # ① 면담관 AI: 정보 칸(slot)을 채우는 꼬리 질문 생성
 advisor/planner.py      # ② 설계자 AI: 커리큘럼 생성 + 코드 검사(자료 실존·시간 예산·주차 수) + 규칙 기반 대체
 advisor/takehome.py     # 사용자가 자기 AI에 붙여 넣을 프롬프트
 tutor/engine.py         # 소크라테스 문답(대본 판정 우선, 정답 유출 방지, 대본 대체) + 진단
 data/tutor_maps.json    # 개념별 오개념 지도 + 대본
+examiner/engine.py      # 출제(AI→문제은행 대체)·채점(코드)·오답 분석(AI→규칙 대체)
+data/question_bank.json # 문제 21개, 오답마다 '고른 이유(오해)'
+roommate/engine.py      # 관심사 비유(AI→준비된 비유 대체)
+data/roommate_analogies.json
+core/ui.py              # 스타일 가이드(색·글꼴·카드·말풍선·태그·진행 표시줄) — 값은 TOKENS 한 곳에
 core/llm.py             # AI 호출 한 곳(모델 순서·재시도·JSON)
 core/replay.py          # 시연 모드: 리허설 응답 저장·재생
 data/concepts.json      # 개념 목록 = 모든 역할의 공통 뼈대

@@ -49,3 +49,11 @@ def roles() -> dict:
 
 def tutor_maps() -> dict:
     return _load("tutor_maps.json")
+
+
+def question_bank() -> dict:
+    return _load("question_bank.json")
+
+
+def roommate_fallbacks() -> dict:
+    return _load("roommate_analogies.json")
