@@ -1,12 +1,13 @@
-"""Examiner · 시험관: 시험을 내고, 틀린 이유로 약점을 진단한다.
+"""Examiner · 시험관: 커리큘럼 주차별 시험 → 채점 → 오답·정리 노트.
 
 흐름
-1) 범위 고르기: 약점 위주(Tutor에서 헷갈린 개념) / 내 커리큘럼 / 직접 고르기
-2) 출제: AI가 오개념 지도를 바탕으로 '오답마다 그 오답을 고르게 만드는 오해'를 붙여 문제를 만든다.
-   → 형식 검사(보기 4개, 정답 1개, 개념 ID) 통과 못 하면 문제은행으로 대체.
-3) 채점: 코드가 정답 번호로 채점(AI 없음 → 틀릴 일 없음).
-4) 분석: AI가 오답들의 '고른 이유'를 묶어 약점·오답노트·복습 순서를 만든다.
-   → 실패하면 같은 재료(오답별 오해 설명)로 코드가 규칙대로 만든다.
+1) 주차 고르기: Advisor 커리큘럼의 주차(없으면 기본 4주 커리큘럼). Tutor와는 별개로 동작한다.
+2) 출제(20문항, 객관식 위주 + OX 일부): AI가 오개념 지도를 바탕으로 '오답 = 흔한 오해'가 되게 만든다.
+   → 형식 검사를 통과한 문제만 쓰고, 모자란 만큼 문제은행에서 채운다(AI가 없으면 전부 문제은행).
+3) 응시: 문제마다 '헷갈렸어요' 표시와 메모, 맨 아래 자유 메모.
+4) 채점: 코드가 정답 번호로 채점(AI 없음).
+5) 노트: AI가 오답·헷갈림 표시·메모를 묶어 '오답 및 정리 노트'를 만든다. 실패하면 같은 재료로 규칙대로 만든다.
+   ※ 노트의 최종 모습은 아직 정하는 중 → 지금은 틀(섹션 구조)만 잡아 둔다.
 """
 from __future__ import annotations
 
@@ -14,16 +15,23 @@ import json
 
 from core import data, llm
 
-N_QUESTIONS = 5
+N_QUESTIONS = 20
+N_OX = 4  # 20문항 중 OX 수 (나머지는 4지선다)
+
+DEFAULT_PROFILE = {
+    "goal": "주식·투자 뉴스를 이해하고 싶어요", "known_terms": [], "weekly_hours": 2, "weeks": 4,
+    "style": ["보기 (영상·그림)"], "focus": "금리 결정 뉴스가 나오면 주가가 왜 움직이는지",
+}
 
 GEN_SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 시험관(Examiner)이야.
-주어진 개념들로 4지선다 문제를 만든다.
+커리큘럼의 한 주차 범위로 시험 문제를 만든다.
 규칙
-1. 문제 수는 n개. 여러 개념이 있으면 고르게 나눈다.
-2. 각 문제는 개념의 핵심(key_idea)을 이해했는지 확인해야 한다. 용어 암기보다 '왜/그러면 어떻게 되나'를 묻는다.
-3. 오답 보기는 misconceptions(흔한 오해)를 가진 학생이 고를 법하게 만든다. why_wrong에 오답 번호별로 '이 오답을 고른 사람이 가진 오해'를 한 문장으로 쓴다.
-4. 정답은 하나. answer는 0부터 센 번호. 정답 위치는 문제마다 섞는다.
-5. explain: 정답 해설 1~2문장. 사실과 다른 내용을 쓰지 않는다. 숫자 계산이 있으면 정확히 계산한다.
+1. 문제 수는 n개. 그중 ox개는 OX 문제(type "ox", options ["O","X"]), 나머지는 4지선다(type "mcq", options 4개).
+2. 개념들에 고르게 나눈다. 용어 암기보다 '왜 그런지, 그러면 어떻게 되는지'를 묻는다. 같은 내용을 반복하지 않는다.
+3. 오답 보기는 misconceptions(흔한 오해)를 가진 학생이 고를 법하게 만든다.
+   why_wrong에 오답 번호(0부터)마다 '이 오답을 고른 사람이 가진 오해'를 한 문장으로 쓴다.
+4. 정답은 하나. answer는 0부터 센 번호(OX는 O=0, X=1). 4지선다의 정답 위치는 문제마다 섞는다.
+5. explain: 정답 해설 1~2문장. 사실과 다른 내용을 쓰지 않고, 숫자 계산은 정확히 한다.
 6. 친근한 존댓말, 문제는 2문장 이내.
 출력은 지정한 JSON만."""
 
@@ -36,31 +44,33 @@ GEN_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "concept": {"type": "string"},
+                    "type": {"type": "string", "enum": ["mcq", "ox"]},
                     "stem": {"type": "string"},
                     "options": {"type": "array", "items": {"type": "string"}},
                     "answer": {"type": "integer"},
                     "explain": {"type": "string"},
                     "why_wrong": {"type": "object", "additionalProperties": {"type": "string"}},
                 },
-                "required": ["concept", "stem", "options", "answer", "explain", "why_wrong"],
+                "required": ["concept", "type", "stem", "options", "answer", "explain", "why_wrong"],
             },
         }
     },
     "required": ["questions"],
 }
 
-ANALYZE_SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 시험관(Examiner)이야.
-학생의 시험 결과를 보고, 점수보다 '왜 틀렸는지'의 패턴으로 약점을 진단한다.
+NOTE_SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 시험관(Examiner)이야.
+학생의 주차 시험 결과로 '오답 및 정리 노트'를 만든다. 점수보다 '왜 틀렸고 어디서 헷갈렸는지'에 집중한다.
 규칙
-1. weaknesses: 약한 개념을 약한 순서대로. diagnosis는 학생이 고른 오답의 공통된 오해를 짚는 한 문장.
-   Tutor 기록(tutor_history)에서도 헷갈렸던 개념이면 그 사실을 언급한다.
-2. wrong_notes: 틀린 문제마다 why_wrong(왜 그 답을 골랐을지)과 key_point(다음에 기억할 한 줄).
-3. review_order: 복습 순서. 선수 개념(prereq)이 약하면 그것부터. action은 tutor / roommate / resource 중 하나와 무엇을 할지 한 문장.
-4. headline: 결과를 한 문장으로. 점수만 말하지 말고 약점 패턴을 말한다. 다 맞았으면 다음 단계를 제안한다.
-5. 근거 없는 칭찬이나 겁주기 없이, 친근한 존댓말.
+1. headline: 결과를 한 문장으로. 약점 패턴을 말한다. 다 맞았으면 헷갈림 표시를 중심으로 말한다.
+2. weaknesses: 약한 개념을 약한 순서대로. diagnosis는 학생이 고른 오답의 공통된 오해를 짚는 한 문장.
+3. wrong_notes: 틀린 문제마다 why_wrong(왜 그 답을 골랐을지)과 key_point(다음에 기억할 한 줄).
+4. confusion_notes: 학생이 '헷갈렸어요'로 표시한 문제와 메모, 그리고 자유 메모(free_memo)에 하나씩 답한다.
+   about은 qid 또는 "memo". answer는 학생의 헷갈림을 풀어 주는 2~3문장 설명.
+5. summary_notes: 약점이거나 헷갈린 개념마다 꼭 기억할 핵심 2~3줄(points).
+6. 사실과 다른 내용을 쓰지 않는다. 친근한 존댓말.
 출력은 지정한 JSON만."""
 
-ANALYZE_SCHEMA = {
+NOTE_SCHEMA = {
     "type": "object",
     "properties": {
         "headline": {"type": "string"},
@@ -69,11 +79,13 @@ ANALYZE_SCHEMA = {
         "wrong_notes": {"type": "array", "items": {"type": "object", "properties": {
             "qid": {"type": "string"}, "why_wrong": {"type": "string"}, "key_point": {"type": "string"}},
             "required": ["qid", "why_wrong", "key_point"]}},
-        "review_order": {"type": "array", "items": {"type": "object", "properties": {
-            "concept_id": {"type": "string"}, "action": {"type": "string"}, "role": {"type": "string"}},
-            "required": ["concept_id", "action", "role"]}},
+        "confusion_notes": {"type": "array", "items": {"type": "object", "properties": {
+            "about": {"type": "string"}, "answer": {"type": "string"}}, "required": ["about", "answer"]}},
+        "summary_notes": {"type": "array", "items": {"type": "object", "properties": {
+            "concept_id": {"type": "string"}, "points": {"type": "array", "items": {"type": "string"}}},
+            "required": ["concept_id", "points"]}},
     },
-    "required": ["headline", "weaknesses", "wrong_notes", "review_order"],
+    "required": ["headline", "weaknesses", "wrong_notes", "confusion_notes", "summary_notes"],
 }
 
 
@@ -81,100 +93,112 @@ def bank() -> list[dict]:
     return data.question_bank()["questions"]
 
 
-# ---------------------------------------------------------------- 범위
+# ---------------------------------------------------------------- 주차
 
-def weak_from_tutor() -> list[str]:
-    import streamlit as st
-    out = []
-    for cid, statuses in (st.session_state.get("tutor_results") or {}).items():
-        if any(s in ("misconception", "partial", "corrected") for s in statuses.values()):
-            out.append(cid)
-    return out
-
-
-def curriculum_concepts(curriculum: dict | None, weeks: int = 2) -> list[str]:
-    if not curriculum:
-        return []
-    out = []
-    for w in curriculum["plan"]["weeks"][:weeks]:
-        out += [c for c in w.get("concept_ids", []) if c not in out]
-    return out
+def weeks(curriculum: dict | None) -> tuple[list[dict], bool]:
+    """반환: (주차 목록, 기본 커리큘럼을 썼는지)"""
+    if curriculum:
+        plan, default = curriculum["plan"], False
+    else:
+        from advisor import planner
+        plan, default = planner.rule_based(DEFAULT_PROFILE), True
+    out = [{"week": w["week"], "title": w["title"], "concept_ids": w.get("concept_ids", [])}
+           for w in plan["weeks"] if w.get("concept_ids")]
+    return out, default
 
 
 # ---------------------------------------------------------------- 출제
 
 def _valid_question(q: dict, allowed: set[str]) -> bool:
     try:
-        return (q["concept"] in allowed and isinstance(q["stem"], str) and q["stem"].strip()
-                and isinstance(q["options"], list) and len(q["options"]) == 4
-                and len(set(o.strip() for o in q["options"])) == 4
-                and isinstance(q["answer"], int) and 0 <= q["answer"] < 4 and q.get("explain"))
+        t = q.get("type", "mcq")
+        n = 4 if t == "mcq" else 2
+        opts = [str(o).strip() for o in q["options"]]
+        return (q["concept"] in allowed and t in ("mcq", "ox") and str(q["stem"]).strip()
+                and len(opts) == n and len(set(opts)) == n and (t != "ox" or opts == ["O", "X"])
+                and isinstance(q["answer"], int) and 0 <= q["answer"] < n and q.get("explain"))
     except (KeyError, TypeError):
         return False
 
 
-def from_bank(concept_ids: list[str], n: int = N_QUESTIONS) -> list[dict]:
-    # 고른 개념의 문제가 n개보다 적으면, 선수 개념 문제로 채운다(기초부터 확인)
+def from_bank(concept_ids: list[str], n: int = N_QUESTIONS, exclude: set[str] = frozenset()) -> list[dict]:
+    """이번 주 개념에서 돌아가며 뽑는다.
+    모자라면 선수 개념 문제로 채우되, 이번 주 문제 수의 절반까지만(복습이 주인공이 되지 않도록).
+    선수 개념 문제에는 review=True를 붙인다."""
     cmap = data.concept_by_id()
-    ids = list(concept_ids)
-    if sum(q["concept"] in ids for q in bank()) < n:
-        for cid in concept_ids:
-            for p in cmap[cid]["prereq"]:
-                if p not in ids:
-                    ids.append(p)
-    concept_ids = ids
-    pools = {cid: [q for q in bank() if q["concept"] == cid] for cid in concept_ids}
-    out: list[dict] = []
-    while len(out) < n and any(pools.values()):
-        for cid in concept_ids:
-            if pools[cid] and len(out) < n:
-                out.append(dict(pools[cid].pop(0)))
-    return out
+
+    def round_robin(ids: list[str], k: int) -> list[dict]:
+        pools = {c: [q for q in bank() if q["concept"] == c and q["id"] not in exclude] for c in ids}
+        out: list[dict] = []
+        while len(out) < k and any(pools.values()):
+            for c in ids:
+                if pools[c] and len(out) < k:
+                    out.append(dict(pools[c].pop(0)))
+        return out
+
+    own = round_robin(concept_ids, n)
+    if len(own) >= n:
+        return own
+    prereq = []
+    for cid in concept_ids:
+        for p in cmap[cid]["prereq"]:
+            if p not in concept_ids and p not in prereq:
+                prereq.append(p)
+    pad = round_robin(prereq, min(n - len(own), max(2, len(own) // 2)))
+    for q in pad:
+        q["review"] = True
+    return own + pad
 
 
 def generate(concept_ids: list[str], n: int = N_QUESTIONS) -> dict:
-    """반환: {"questions": [...], "source": "ai"|"bank", "error": str|None}"""
+    """반환: {"questions": [...], "source": "ai"|"ai+bank"|"bank", "error": str|None}"""
     maps = data.tutor_maps()["concepts"]
     cmap = data.concept_by_id()
+    example = next(q for q in bank() if q["id"] == "Q09")
     payload = {
-        "n": n,
+        "n": n, "ox": N_OX,
         "concepts": [{"id": c, "name": cmap[c]["name"], "key_idea": maps[c]["key_idea"],
                       "misconceptions": [m["belief"] for m in maps[c]["misconceptions"]]} for c in concept_ids],
-        "example": {k: bank()[8][k] for k in ("stem", "options", "answer", "explain", "why_wrong")},
+        "example": {k: example[k] for k in ("type", "stem", "options", "answer", "explain", "why_wrong")},
     }
+    ai_qs: list[dict] = []
+    err = None
     try:
-        out = llm.generate_json(call_id="examiner.generate", system=GEN_SYSTEM,
+        out = llm.generate_json(call_id="examiner.generate." + "-".join(concept_ids), system=GEN_SYSTEM,
                                 prompt=json.dumps(payload, ensure_ascii=False), schema=GEN_SCHEMA, temperature=0.7)
-        qs = [q for q in out.get("questions", []) if _valid_question(q, set(concept_ids))]
-        if len(qs) >= min(n, 3):
-            for i, q in enumerate(qs[:n]):
-                q["id"] = f"AI{i + 1}"
-                q["why_wrong"] = {str(k): v for k, v in (q.get("why_wrong") or {}).items()}
-            return {"questions": qs[:n], "source": "ai", "error": None}
-        err = f"쓸 수 있는 문제가 {len(qs)}개뿐이라 문제은행을 썼어요."
+        ai_qs = [q for q in out.get("questions", []) if _valid_question(q, set(concept_ids))][:n]
+        for i, q in enumerate(ai_qs):
+            q["id"] = f"AI{i + 1:02d}"
+            q.setdefault("type", "mcq")
+            q["why_wrong"] = {str(k): v for k, v in (q.get("why_wrong") or {}).items()}
+        if len(ai_qs) < n:
+            err = f"AI가 만든 문제 중 {len(ai_qs)}개만 검사를 통과해서, 나머지는 문제은행으로 채웠어요."
     except llm.LLMError as e:
         err = str(e)
     except Exception as e:
         err = f"형식 오류: {e}"
-    return {"questions": from_bank(concept_ids, n), "source": "bank", "error": err}
+    questions = ai_qs + from_bank(concept_ids, n - len(ai_qs))
+    questions.sort(key=lambda q: 0 if q.get("type", "mcq") == "mcq" else 1)  # 객관식 먼저, OX 나중
+    source = "ai" if len(ai_qs) == n else ("ai+bank" if ai_qs else "bank")
+    return {"questions": questions, "source": source, "error": err}
 
 
 # ---------------------------------------------------------------- 채점 (코드)
 
 def grade(questions: list[dict], answers: dict[str, int | None]) -> dict:
     rows = []
-    for q in questions:
+    for i, q in enumerate(questions, 1):
         a = answers.get(q["id"])
-        rows.append({"q": q, "chosen": a, "correct": a == q["answer"]})
+        rows.append({"no": i, "q": q, "chosen": a, "correct": a == q["answer"]})
     by_concept: dict[str, list[bool]] = {}
     for r in rows:
         by_concept.setdefault(r["q"]["concept"], []).append(r["correct"])
-    acc = {c: sum(v) / len(v) for c, v in by_concept.items()}
-    return {"rows": rows, "score": sum(r["correct"] for r in rows), "total": len(rows), "accuracy": acc,
+    return {"rows": rows, "score": sum(r["correct"] for r in rows), "total": len(rows),
+            "accuracy": {c: sum(v) / len(v) for c, v in by_concept.items()},
             "counts": {c: (sum(v), len(v)) for c, v in by_concept.items()}}
 
 
-# ---------------------------------------------------------------- 분석
+# ---------------------------------------------------------------- 오답 및 정리 노트
 
 def _wrong_reason(q: dict, chosen: int | None) -> str:
     if chosen is None:
@@ -182,87 +206,98 @@ def _wrong_reason(q: dict, chosen: int | None) -> str:
     return (q.get("why_wrong") or {}).get(str(chosen)) or "정답과 다른 보기를 골랐어요."
 
 
-def rule_analysis(graded: dict, tutor_weak: list[str]) -> dict:
+def _summary_points(cid: str) -> list[str]:
+    text = data.tutor_maps()["concepts"][cid]["summary"]
+    parts = [s.strip() for s in text.replace("요. ", "요.\n").split("\n") if s.strip()]
+    return parts[:3]
+
+
+def rule_note(graded: dict, confusions: dict, memo: str) -> dict:
     cmap = data.concept_by_id()
-    maps = data.tutor_maps()["concepts"]
-    wrong = [r for r in graded["rows"] if not r["correct"]]
+    rows = graded["rows"]
+    wrong = [r for r in rows if not r["correct"]]
+    flagged = [r for r in rows if confusions.get(r["q"]["id"], {}).get("flag")]
     weak = sorted([c for c, a in graded["accuracy"].items() if a < 1.0],
                   key=lambda c: (graded["accuracy"][c], int(c[1:])))
     weaknesses = []
     for c in weak:
         reasons = [_wrong_reason(r["q"], r["chosen"]) for r in wrong if r["q"]["concept"] == c]
-        d = reasons[0] if reasons else "이 개념에서 틀린 문제가 있어요."
-        if c in tutor_weak:
-            d += " Tutor 문답에서도 헷갈렸던 개념이에요."
-        weaknesses.append({"concept_id": c, "diagnosis": d})
-    notes = [{"qid": r["q"]["id"], "why_wrong": _wrong_reason(r["q"], r["chosen"]),
-              "key_point": r["q"]["explain"]} for r in wrong]
-    # 복습 순서: 선수 개념이 약하면 먼저
-    order = sorted(weak, key=lambda c: (0 if any(c in cmap[w]["prereq"] for w in weak) else 1,
-                                        graded["accuracy"][c], int(c[1:])))
-    review = []
-    for c in order:
-        if c in tutor_weak:
-            review.append({"concept_id": c, "role": "roommate",
-                           "action": f"Tutor에 이어 또 헷갈렸어요. Roommate에게 '{cmap[c]['name']}'을 내 관심사로 비유해 달라고 해 보세요."})
+        weaknesses.append({"concept_id": c, "diagnosis": reasons[0] if reasons else "틀린 문제가 있어요."})
+    wrong_notes = [{"qid": r["q"]["id"], "why_wrong": _wrong_reason(r["q"], r["chosen"]),
+                    "key_point": r["q"]["explain"]} for r in wrong]
+    conf = [{"about": r["q"]["id"], "answer": r["q"]["explain"]} for r in flagged]
+    if memo.strip():
+        scored = sorted(((sum(len(k) for k in c.get("keywords", []) if k in memo), c) for c in data.concepts()),
+                        key=lambda x: -x[0])
+        hit = [c for sc, c in scored if sc > 0][:2]
+        if hit:
+            ans = " ".join(f"'{c['name']}': " + " ".join(_summary_points(c["id"])[:2]) for c in hit)
+            ans = "메모와 관련 있어 보이는 개념을 짚어 볼게요. " + ans
         else:
-            review.append({"concept_id": c, "role": "tutor",
-                           "action": f"Tutor에게 '{maps[c]['suggested_questions'][0]}'라고 물어 문답 3번 해 보세요."})
+            ans = "메모 내용은 아래 개념 정리 노트와 함께 다시 확인해 보세요."
+        conf.append({"about": "memo", "answer": ans})
+    focus = weak + [r["q"]["concept"] for r in flagged if r["q"]["concept"] not in weak]
+    summary = [{"concept_id": c, "points": _summary_points(c)} for c in dict.fromkeys(focus)]
     if not weak:
-        headline = f"{graded['total']}문제를 모두 맞혔어요! 다음 주차 개념으로 넘어가도 좋아요."
+        headline = (f"{graded['total']}문제를 모두 맞혔어요! 헷갈렸다고 표시한 {len(flagged)}문제만 다시 확인해 보세요."
+                    if flagged else f"{graded['total']}문제를 모두 맞혔어요. 다음 주차로 넘어가도 좋아요.")
     else:
         names = ", ".join(cmap[c]["name"] for c in weak[:2])
-        headline = f"{graded['total']}문제 중 {graded['score']}개 정답. 특히 '{names}'에서 같은 유형의 오해가 보여요."
-    return {"headline": headline, "weaknesses": weaknesses, "wrong_notes": notes, "review_order": review}
+        headline = f"{graded['total']}문제 중 {graded['score']}개 정답. '{names}'에서 같은 유형의 오해가 보여요."
+    return {"headline": headline, "weaknesses": weaknesses, "wrong_notes": wrong_notes,
+            "confusion_notes": conf, "summary_notes": summary}
 
 
-def analyze(graded: dict, tutor_weak: list[str]) -> dict:
-    """반환: {"analysis": dict, "source": "ai"|"rule", "error": str|None}"""
+def make_note(graded: dict, confusions: dict, memo: str) -> dict:
+    """반환: {"note": dict, "source": "ai"|"rule", "error": str|None}"""
     cmap = data.concept_by_id()
-    wrong = [r for r in graded["rows"] if not r["correct"]]
-    if not wrong:
-        return {"analysis": rule_analysis(graded, tutor_weak), "source": "rule", "error": None}
+    rows = graded["rows"]
     payload = {
-        "results": [{"qid": r["q"]["id"], "concept_id": r["q"]["concept"], "concept": cmap[r["q"]["concept"]]["name"],
-                     "stem": r["q"]["stem"], "chosen": None if r["chosen"] is None else r["q"]["options"][r["chosen"]],
+        "results": [{"qid": r["q"]["id"], "no": r["no"], "concept_id": r["q"]["concept"],
+                     "concept": cmap[r["q"]["concept"]]["name"], "stem": r["q"]["stem"],
+                     "chosen": None if r["chosen"] is None else r["q"]["options"][r["chosen"]],
                      "correct_answer": r["q"]["options"][r["q"]["answer"]], "is_correct": r["correct"],
-                     "known_misconception_for_choice": None if r["correct"] else _wrong_reason(r["q"], r["chosen"])}
-                    for r in graded["rows"]],
+                     "known_misconception_for_choice": None if r["correct"] else _wrong_reason(r["q"], r["chosen"]),
+                     "flagged_confusing": bool(confusions.get(r["q"]["id"], {}).get("flag")),
+                     "student_memo": confusions.get(r["q"]["id"], {}).get("note", "")}
+                    for r in rows],
         "accuracy_by_concept": graded["accuracy"],
-        "prereq": {c: cmap[c]["prereq"] for c in graded["accuracy"]},
-        "tutor_history": tutor_weak,
+        "free_memo": memo,
+        "key_ideas": {c: data.tutor_maps()["concepts"][c]["key_idea"] for c in graded["accuracy"]},
     }
     try:
-        out = llm.generate_json(call_id="examiner.analyze", system=ANALYZE_SYSTEM,
-                                prompt=json.dumps(payload, ensure_ascii=False), schema=ANALYZE_SCHEMA, temperature=0.4)
+        out = llm.generate_json(call_id="examiner.note", system=NOTE_SYSTEM,
+                                prompt=json.dumps(payload, ensure_ascii=False), schema=NOTE_SCHEMA, temperature=0.4)
         ids = set(graded["accuracy"])
-        wrong_ids = {r["q"]["id"] for r in wrong}
-        ok = (out.get("headline") and all(w.get("concept_id") in ids for w in out.get("weaknesses", []))
-              and all(n.get("qid") in wrong_ids for n in out.get("wrong_notes", []))
-              and all(x.get("concept_id") in ids for x in out.get("review_order", [])))
+        qids = {r["q"]["id"] for r in rows}
+        ok = (out.get("headline")
+              and all(w.get("concept_id") in ids for w in out.get("weaknesses", []))
+              and all(n.get("qid") in qids for n in out.get("wrong_notes", []))
+              and all(s.get("concept_id") in ids for s in out.get("summary_notes", []))
+              and all(c.get("about") in qids | {"memo"} for c in out.get("confusion_notes", [])))
         if ok:
-            # 오답노트가 빠진 문제는 규칙 결과로 채운다
-            have = {n["qid"] for n in out["wrong_notes"]}
-            rule = rule_analysis(graded, tutor_weak)
+            rule = rule_note(graded, confusions, memo)
+            have = {n["qid"] for n in out["wrong_notes"]}  # 빠진 오답은 규칙 노트로 채움
             out["wrong_notes"] += [n for n in rule["wrong_notes"] if n["qid"] not in have]
-            return {"analysis": out, "source": "ai", "error": None}
-        err = "AI 분석이 검사(개념·문제 ID)에 걸려 규칙 분석을 썼어요."
+            return {"note": out, "source": "ai", "error": None}
+        err = "AI 노트가 검사(개념·문제 ID)에 걸려 규칙 노트를 썼어요."
     except llm.LLMError as e:
         err = str(e)
     except Exception as e:
         err = f"형식 오류: {e}"
-    return {"analysis": rule_analysis(graded, tutor_weak), "source": "rule", "error": err}
+    return {"note": rule_note(graded, confusions, memo), "source": "rule", "error": err}
 
 
-def takehome_prompt(concept_names: list[str]) -> str:
-    return f"""너는 내 시험관이야. 내가 공부한 범위: {', '.join(concept_names)}
+def takehome_prompt(week: int, concept_names: list[str]) -> str:
+    return f"""너는 내 시험관이야. 이번 주({week}주차) 공부 범위: {', '.join(concept_names)}
 
 [1단계: 출제]
-- 4지선다 5문제를 내 줘. 용어 암기보다 '왜 그런지, 그러면 어떻게 되는지'를 묻는 문제로.
+- 20문항을 내 줘. 4지선다 위주로 하고 OX를 4문항 정도 섞어 줘.
+- 용어 암기보다 '왜 그런지, 그러면 어떻게 되는지'를 묻는 문제로.
 - 오답 보기는 흔한 오해를 가진 사람이 고를 법하게 만들어 줘.
-- 정답은 내가 답을 다 낼 때까지 알려 주지 마.
+- 정답은 내가 다 풀 때까지 알려 주지 마.
 
-[2단계: 분석] 내가 답을 내면
-- 점수보다 '내가 왜 그 오답을 골랐을지'의 공통 패턴으로 약점을 진단해 줘.
-- 틀린 문제마다 오답노트(내가 가진 오해 / 다음에 기억할 한 줄)를 만들어 줘.
-- 복습 순서를 정해 줘. 기초 개념이 약하면 그것부터."""
+[2단계: 채점과 노트] 내가 답과 함께 '헷갈렸던 문제 번호'와 메모를 보내면
+- 채점하고, 오답마다 '내가 왜 그 답을 골랐을지'와 '기억할 한 줄'을 정리해 줘.
+- 맞았어도 헷갈렸다고 한 문제와 내 메모에는 따로 설명해 줘.
+- 약한 개념마다 꼭 기억할 핵심 2~3줄로 정리 노트를 만들어 줘."""

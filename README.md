@@ -13,7 +13,7 @@
 | 🧭 Advisor · 지도교수 | 꼬리 질문 면담 → 'AI가 파악한 나' → 자료·시간 검사를 거친 주차별 커리큘럼 | ✅ |
 | 📚 Librarian · 자료 큐레이터 | AI 팟캐스트 + 도미노 맵(원인→결과 사슬) | 준비 중 |
 | 💬 Tutor · 개인 튜터 | 내 질문 → 예측·되묻기·반전 문답 3회 → 이해도 진단(스스로 고친 지점 포함) | ✅ |
-| 📝 Examiner · 시험관 | 범위(약점·커리큘럼·직접) → AI 출제(오답=흔한 오해) → 코드 채점 → 오답 분석·오답노트·복습 순서 | ✅ |
+| 📝 Examiner · 시험관 | 커리큘럼 주차별 20문항(객관식 위주+OX) → 헷갈림 표시·메모 → 코드 채점 → 오답 및 정리 노트(틀: 약점·오답·헷갈림·개념 정리) | ✅ |
 | 🛋️ Roommate · 룸메이트 | 개념 + 내 관심사 → 비유 → 연결표 → 비유의 한계 → 한 줄 요약 | ✅ |
 
 ## 실행
@@ -37,8 +37,8 @@ advisor/planner.py      # ② 설계자 AI: 커리큘럼 생성 + 코드 검사(
 advisor/takehome.py     # 사용자가 자기 AI에 붙여 넣을 프롬프트
 tutor/engine.py         # 소크라테스 문답(대본 판정 우선, 정답 유출 방지, 대본 대체) + 진단
 data/tutor_maps.json    # 개념별 오개념 지도 + 대본
-examiner/engine.py      # 출제(AI→문제은행 대체)·채점(코드)·오답 분석(AI→규칙 대체)
-data/question_bank.json # 문제 21개, 오답마다 '고른 이유(오해)'
+examiner/engine.py      # 주차별 출제(AI→문제은행 보충)·채점(코드)·오답 및 정리 노트(AI→규칙 대체)
+data/question_bank.json # 42문항(객관식 29·OX 13), 오답마다 '고른 이유(오해)'
 roommate/engine.py      # 관심사 비유(AI→준비된 비유 대체)
 data/roommate_analogies.json
 core/ui.py              # 스타일 가이드(색·글꼴·카드·말풍선·태그·진행 표시줄) — 값은 TOKENS 한 곳에

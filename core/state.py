@@ -33,3 +33,15 @@ def reset_advisor() -> None:
             del st.session_state[k]
     st.session_state.profile = {}
     st.session_state.curriculum = None
+
+
+def weak_concepts() -> list[str]:
+    """Examiner에서 약했던 개념 + Tutor에서 헷갈린 개념 (Roommate의 '헷갈렸던 개념' 표시용)"""
+    out: list[str] = []
+    for c in st.session_state.get("examiner_weak") or []:
+        if c not in out:
+            out.append(c)
+    for cid, statuses in (st.session_state.get("tutor_results") or {}).items():
+        if any(v in ("misconception", "partial", "corrected") for v in statuses.values()) and cid not in out:
+            out.append(cid)
+    return out

@@ -2,7 +2,6 @@
 import streamlit as st
 
 from core import data, state, ui
-from examiner import engine as ex
 from roommate import engine as rm
 
 ui.setup("Roommate", role="roommate")
@@ -13,10 +12,7 @@ cmap = data.concept_by_id()
 ui.why_box("roommate")
 
 # ------------------------------------------------------------------ 입력
-weak = []
-for c in (ss.get("examiner_weak") or []) + ex.weak_from_tutor():
-    if c not in weak:
-        weak.append(c)
+weak = state.weak_concepts()
 prefill = ss.pop("roommate_prefill", None)
 if prefill:
     ss.rm_concept = cmap[prefill]["name"]
