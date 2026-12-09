@@ -14,6 +14,10 @@ def _load(name: str) -> dict:
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
+def experiences() -> list[dict]:
+    return _load("experiences.json")["experiences"]
+
+
 def concepts() -> list[dict]:
     return _load("concepts.json")["concepts"]
 

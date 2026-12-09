@@ -17,6 +17,20 @@ st.markdown(
 )
 ui.steps(None)
 
+st.markdown("### 과목")
+st.caption("과목마다 공식 자료와 학습물을 미리 준비해 두었어요.")
+s1, s2, s3 = st.columns(3)
+for col, (icon, title, sub, ready) in zip(
+    (s1, s2, s3),
+    [("📈", t["title"].split(":")[0], t["subtitle"], True),
+     ("∫", "미적분학", "극한부터 적분까지, 공대 1학년 필수 과목", False),
+     ("⚛️", "일반물리학", "역학과 전자기학의 핵심 개념", False)],
+):
+    with col, st.container(border=True):
+        st.markdown(ui.tag("✓ 지금 체험 중") if ready else ui.tag("준비 중", "gray"), unsafe_allow_html=True)
+        st.markdown(f"##### {icon} {title}")
+        st.markdown(f'<div class="clover-muted" style="min-height:2.9em">{sub}</div>', unsafe_allow_html=True)
+
 with st.container(border=True):
     st.markdown("**이런 분을 위해 만들었어요**")
     st.write(

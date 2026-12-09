@@ -1,0 +1,36 @@
+{
+  "_설명": "체험관에 보이는 체험 목록. status가 ready인 것만 '시작하기' 버튼이 열려요. 예시 칸은 이름·설명만 바꾸면 돼요.",
+  "experiences": [
+    {
+      "key": "ai-university",
+      "title": "AI로 나만의 맞춤형 대학 만들기",
+      "icon": "🏫",
+      "one_line": "AI 다섯 명이 나만의 교수진이 돼요. 지도교수가 커리큘럼을 짜고, 자료 큐레이터·튜터·시험관·룸메이트가 공부를 도와요.",
+      "minutes": "약 20분",
+      "tags": ["학습", "5가지 AI 활용법"],
+      "status": "ready",
+      "page": "views/hub.py"
+    },
+    {
+      "key": "example-1",
+      "title": "예시 1",
+      "icon": "🧩",
+      "one_line": "다음 체험이 들어갈 자리예요.",
+      "status": "soon"
+    },
+    {
+      "key": "example-2",
+      "title": "예시 2",
+      "icon": "🗂️",
+      "one_line": "다음 체험이 들어갈 자리예요.",
+      "status": "soon"
+    },
+    {
+      "key": "example-3",
+      "title": "예시 3",
+      "icon": "🎯",
+      "one_line": "다음 체험이 들어갈 자리예요.",
+      "status": "soon"
+    }
+  ]
+}

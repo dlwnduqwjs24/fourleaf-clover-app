@@ -93,21 +93,100 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-step.now {{ background: {T['text']}; border-color: {T['text']}; color: #fff; }}
 .clover-step.soon {{ opacity: .55; }}
 
-/* Librarian 도미노 맵 */
-.clover-chain {{ display:flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 8px 0 14px; }}
-.clover-dom {{ flex: 1 1 150px; max-width: 220px; min-height: 92px; border-radius: 14px; padding: 10px 12px;
-  border: 1.5px solid {T['border']}; background: {T['card']}; font-size: .88rem; line-height: 1.4; }}
-.clover-dom .no {{ font-size: .75rem; font-weight: 700; color: {T['muted']}; margin-bottom: 4px; }}
-.clover-dom.start {{ border-color: #7C3AED; background: #F5F3FF; }}
-.clover-dom.right {{ border-color: #34D399; background: {T['primary_soft']}; }}
-.clover-dom.wrong {{ border-color: #F87171; background: #FEF2F2; }}
-.clover-dom.seen {{ border-color: #D1D5DB; }}
-.clover-dom.next {{ border: 2px dashed #7C3AED; color: #7C3AED; display:flex; flex-direction: column;
-  align-items:center; justify-content:center; font-weight: 800; font-size: 1.4rem; }}
-.clover-dom.next .no {{ color: #7C3AED; }}
-.clover-dom.hidden {{ color: #D1D5DB; display:flex; flex-direction: column; align-items:center; justify-content:center;
-  font-weight: 800; font-size: 1.4rem; background: #FAFAFA; }}
-.clover-arrow {{ align-self: center; color: {T['muted']}; font-weight: 800; }}
+/* Librarian 도미노 맵: 진짜 도미노처럼 — 점 무늬 · 기울어짐 · 쓰러지는 애니메이션 */
+.dmn-stage {{ position: relative; border-radius: 22px; padding: 24px 22px 0; margin: 6px 0 16px; overflow-x: auto;
+  background: radial-gradient(120% 90% at 50% 0%, #FFFFFF 0%, #F5F3FF 60%, #EDE9FE 100%);
+  border: 1px solid #E9E5FB; }}
+.dmn-head {{ display:flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 12px; }}
+.dmn-head .t {{ font-weight: 800; font-size: 1.05rem; color: #312E81; }}
+.dmn-head .p {{ font-size: .82rem; color: #6D28D9; font-weight: 700; background: #fff; border-radius: 999px;
+  padding: 4px 12px; border: 1px solid #DDD6FE; white-space: nowrap; }}
+.dmn-row {{ display:flex; gap: 22px; align-items: flex-end; padding: 10px 6px 0; min-width: max-content; }}
+.dmn-tile {{ position: relative; width: 150px; height: 200px; border-radius: 16px; flex: 0 0 auto;
+  background: linear-gradient(180deg, #FFFEFA 0%, #FBF8EF 100%); border: 2px solid #1F2937;
+  box-shadow: 0 2px 0 #1F2937, 0 10px 18px rgba(49,46,129,.12); transform-origin: 100% 100%;
+  display:flex; flex-direction: column; overflow: hidden; }}
+.dmn-pips {{ height: 64px; display:grid; grid-template-columns: repeat(3, 11px); grid-template-rows: repeat(3, 11px);
+  gap: 6px; place-content: center start; padding-left: 18px; }}
+.dmn-pips i {{ width: 11px; height: 11px; border-radius: 50%; background: transparent; }}
+.dmn-pips i.on {{ background: #1F2937; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }}
+.dmn-line {{ height: 2px; background: #1F2937; margin: 0 14px; opacity: .85; }}
+.dmn-text {{ flex: 1; padding: 11px 12px; font-size: .84rem; word-break: keep-all; line-height: 1.42; color: #111827; font-weight: 600;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }}
+.dmn-badge {{ position:absolute; top: 9px; right: 9px; font-size: .7rem; font-weight: 800; border-radius: 999px;
+  padding: 2px 8px; background: #fff; border: 1.5px solid #1F2937; }}
+/* 시작 도미노 = 뉴스 */
+.dmn-tile.start {{ background: linear-gradient(180deg, #312E81 0%, #1E1B4B 100%); border-color: #1E1B4B;
+  box-shadow: 0 2px 0 #0F0D2E, 0 12px 22px rgba(30,27,75,.35); }}
+.dmn-tile.start .dmn-pips i.on {{ background: #FDE68A; }}
+.dmn-tile.start .dmn-line {{ background: #A5B4FC; }}
+.dmn-tile.start .dmn-text {{ color: #fff; }}
+.dmn-tile.start .dmn-badge {{ background: #FDE68A; border-color: #FDE68A; color: #1E1B4B; }}
+/* 쓰러진 도미노: 다음 칸에 기댄다 */
+.dmn-tile.fallen {{ transform: rotate(8deg); }}
+.dmn-tile.just {{ animation: dmnFall .75s cubic-bezier(.55,0,.35,1) both; }}
+@keyframes dmnFall {{ 0% {{ transform: rotate(0) }} 62% {{ transform: rotate(11deg) }}
+  80% {{ transform: rotate(6.5deg) }} 100% {{ transform: rotate(8deg) }} }}
+.dmn-tile.right {{ border-color: #047857; box-shadow: 0 2px 0 #047857, 0 10px 18px rgba(4,120,87,.16); }}
+.dmn-tile.right .dmn-badge {{ border-color: #047857; color: #047857; }}
+.dmn-tile.wrong {{ border-color: #B91C1C; box-shadow: 0 2px 0 #B91C1C, 0 10px 18px rgba(185,28,28,.14); }}
+.dmn-tile.wrong .dmn-badge {{ border-color: #B91C1C; color: #B91C1C; }}
+.dmn-tile.seen {{ border-color: #6B7280; box-shadow: 0 2px 0 #6B7280, 0 10px 18px rgba(0,0,0,.08); }}
+.dmn-tile.seen .dmn-badge {{ border-color: #6B7280; color: #6B7280; }}
+/* 다음 도미노: 흔들흔들 */
+.dmn-tile.next {{ border: 2.5px dashed #7C3AED; background: #fff; box-shadow: 0 10px 24px rgba(124,58,237,.22);
+  transform-origin: 50% 100%; animation: dmnWobble 1.6s ease-in-out infinite; }}
+.dmn-tile.next .dmn-pips i.on {{ background: #7C3AED; }}
+.dmn-tile.next .dmn-line {{ background: #7C3AED; opacity: .5; }}
+.dmn-tile.next .dmn-text {{ display:flex; align-items:center; justify-content:center; font-size: 2.4rem;
+  color: #7C3AED; font-weight: 900; }}
+@keyframes dmnWobble {{ 0%, 100% {{ transform: rotate(-1.6deg) }} 50% {{ transform: rotate(1.6deg) }} }}
+/* 아직 서 있는 도미노 */
+.dmn-tile.hidden {{ border-color: #CBD5E1; box-shadow: 0 2px 0 #CBD5E1; background: #FAFAF9; }}
+.dmn-tile.hidden .dmn-pips i.on {{ background: #CBD5E1; box-shadow: none; }}
+.dmn-tile.hidden .dmn-line {{ background: #CBD5E1; }}
+.dmn-tile.hidden .dmn-text {{ display:flex; align-items:center; justify-content:center; font-size: 2rem;
+  color: #CBD5E1; font-weight: 900; }}
+.dmn-floor {{ height: 16px; margin: 0 -22px; background: linear-gradient(180deg, rgba(49,46,129,.10), rgba(49,46,129,0)); }}
+
+.dmn-ask {{ font-size: 1.2rem; font-weight: 800; margin: 6px 0 12px; line-height: 1.45; }}
+.dmn-ask .eb {{ display:block; font-size: .8rem; color: #7C3AED; font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }}
+[class*="st-key-dmnopts"] .stButton > button {{ min-height: 92px; border-radius: 16px; border: 1.5px solid {T['border']};
+  background: #fff; justify-content: flex-start; text-align: left; padding: 14px 18px; font-weight: 600;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }}
+[class*="st-key-dmnopts"] .stButton > button > div {{ justify-content: flex-start; width: 100%; }}
+[class*="st-key-dmnopts"] .stButton > button p {{ word-break: keep-all; text-align: left; font-size: .97rem; line-height: 1.45; }}
+[class*="st-key-dmnopts"] .stButton > button:hover {{ border-color: #7C3AED; color: #111827;
+  transform: translateY(-2px); box-shadow: 0 8px 18px rgba(124,58,237,.16); }}
+
+.dmn-fb {{ word-break: keep-all; border-radius: 18px; padding: 16px 20px; margin: 4px 0 14px; border: 1.5px solid; }}
+.dmn-fb.right {{ background: #ECFDF5; border-color: #A7F3D0; }}
+.dmn-fb.wrong {{ background: #FEF2F2; border-color: #FECACA; }}
+.dmn-fb.seen {{ background: #F9FAFB; border-color: #E5E7EB; }}
+.dmn-fb .h {{ font-weight: 800; font-size: 1.02rem; }}
+.dmn-fb .h span {{ font-weight: 600; color: {T['muted']}; font-size: .9rem; margin-left: 6px; }}
+.dmn-fb .mine {{ margin-top: 6px; color: #B91C1C; font-size: .9rem; }}
+.dmn-fb .mine s {{ opacity: .8; }}
+.dmn-fb .ans {{ margin-top: 8px; font-size: 1.02rem; font-weight: 700; }}
+.dmn-fb .why {{ margin-top: 10px; background: rgba(255,255,255,.75); border-radius: 12px; padding: 10px 14px; line-height: 1.55; }}
+.dmn-fb .why b {{ color: #6D28D9; margin-right: 6px; }}
+.dmn-fb .meta {{ margin-top: 8px; font-size: .83rem; color: {T['muted']}; }}
+
+.dmn-end {{ border-radius: 22px; padding: 26px 30px; margin: 0 0 14px; color: #fff;
+  background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 45%),
+              linear-gradient(135deg, #312E81 0%, #6D28D9 100%); }}
+.dmn-end .eb {{ font-size: .82rem; font-weight: 800; opacity: .8; letter-spacing: .04em; }}
+.dmn-end .score {{ font-size: 1.8rem; font-weight: 900; margin: 4px 0 6px; }}
+.dmn-end .dots {{ font-size: 1.1rem; letter-spacing: 4px; }}
+.dmn-end .path {{ margin-top: 14px; background: rgba(255,255,255,.12); border-radius: 14px; padding: 12px 16px;
+  line-height: 1.6; font-size: .95rem; }}
+
+/* 학습물 출처 표시: 원래 도구의 기능 / 네잎클로버가 더한 것 */
+.made {{ display:flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }}
+.made span {{ font-size: .8rem; font-weight: 600; border-radius: 10px; padding: 5px 11px; }}
+.made .tool {{ background: #EEF2FF; color: #3730A3; }}
+.made .ours {{ background: {T['primary_soft']}; color: {T['primary_dark']}; }}
+.made .draft {{ background: {T['accent_soft']}; color: #B45309; }}
 .clover-soon {{ border: 1.5px dashed {T['border']}; border-radius: {T['radius']}; padding: 18px 22px; background: #FCFCFD; }}
 
 .clover-footer {{ margin-top: 48px; padding-top: 18px; border-top: 1px solid {T['border']}; color: {T['muted']}; font-size: .85rem; }}

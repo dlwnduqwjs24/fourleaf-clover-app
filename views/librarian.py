@@ -50,6 +50,51 @@ def to_roles(cid: str, key: str) -> None:
         st.switch_page("views/roommate.py")
 
 
+def esc(x) -> str:
+    return html.escape(str(x))
+
+
+def made(tool: str, ours: str, draft: str | None = None) -> None:
+    """원래 도구(Gemini Notebook)의 기능과 네잎클로버가 더한 체험을 구분해서 보여 준다."""
+    st.markdown('<div class="made">' + f'<span class="tool">🛠️ {esc(tool)}</span>'
+                + f'<span class="ours">🍀 네잎클로버가 더한 것: {esc(ours)}</span>'
+                + (f'<span class="draft">🧪 {esc(draft)}</span>' if draft else "") + "</div>",
+                unsafe_allow_html=True)
+
+
+PIPS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]}
+
+
+def domino_stage(chain: dict, pos: int, results: dict, just: list[int] | None) -> str:
+    """사슬을 진짜 도미노처럼 그린다. 쓰러진 칸은 다음 칸에 기대고, 다음 칸은 흔들린다."""
+    steps, n = chain["steps"], len(chain["steps"])
+    tiles = []
+    for i, s in enumerate(steps):
+        on = PIPS.get(i + 1, [])
+        pips = '<div class="dmn-pips">' + "".join(f'<i class="{"on" if j in on else ""}"></i>' for j in range(9)) + "</div>"
+        if i == 0:
+            cls, badge, text = ["start", "fallen"], "📰 뉴스", esc(s["text"])
+        elif i < pos:
+            r = results.get(i)
+            cls = ["fallen", {True: "right", False: "wrong", None: "seen"}[r]]
+            badge, text = {True: "✓ 맞힘", False: "✗ 빗나감", None: "👀 봄"}[r], esc(s["text"])
+        elif i == pos:
+            cls, badge, text = ["next"], "다음은?", "?"
+        else:
+            cls, badge, text = ["hidden"], "", "?"
+        style = ""
+        if just and i in just and "fallen" in cls:
+            cls.append("just")
+            style = f' style="animation-delay:{just.index(i) * 0.22:.2f}s"'
+        tip = f' title="왜? {esc(s["why"])}"' if 0 < i < pos and s["why"] else ""
+        tiles.append(f'<div class="dmn-tile {" ".join(cls)}"{style}{tip}>{pips}<div class="dmn-line"></div>'
+                     f'<div class="dmn-text">{text}</div>' + (f'<div class="dmn-badge">{badge}</div>' if badge else "")
+                     + "</div>")
+    head = (f'<div class="dmn-head"><div class="t">🧩 {esc(chain["name"])}</div>'
+            f'<div class="p">도미노 {n}개 중 {min(pos, n)}개 쓰러짐</div></div>')
+    return f'<div class="dmn-stage">{head}<div class="dmn-row">{"".join(tiles)}</div><div class="dmn-floor"></div></div>'
+
+
 bundles = _bundles(lb.signature())
 weak = state.weak_concepts()
 
@@ -138,14 +183,16 @@ mat = picked or ss.get(f"{mat_key}_last") or (have[0] if have else "podcast")
 # ------------------------------------------------------------------ 🎧 팟캐스트
 if mat == "podcast":
     p, cues = b["podcast"], b["cues"]
+    made("Gemini Notebook 오디오 개요 · 한국어로 만들 수 있어요", "듣다가 끼어드는 청취자 질문 팝업")
     if not p:
         soon("🎧", "팟캐스트",
              "팀이 Gemini Notebook의 오디오 개요(AI 진행자 두 명의 대화)로 만들어 올릴 예정이에요. "
              "듣다가 청취자 질문이 나오면 재생이 잠깐 멈추고, 진행자가 뭐라고 답할지 먼저 맞혀 본 뒤 이어 들어요.",
              "이런 청취자 질문이 들어갈 예정이에요", [q["listener"] for q in cues["planned"]])
     else:
-        ui.why("Gemini Notebook의 '대화형 모드'(진행자에게 말로 질문하기)는 지금 영어로만 돼요. "
-               "그래서 한국어 팟캐스트에 청취자 질문 지점을 미리 심어 두고, 그 순간 답을 먼저 예측해 보게 했어요.")
+        ui.why("진행자 두 명이 대화하는 한국어 팟캐스트는 Gemini Notebook에서 바로 만들 수 있어요. 다만 듣다가 "
+               "진행자에게 말로 질문하는 '대화형 모드'는 아직 영어만 돼서, 질문 지점을 미리 심어 두고 "
+               "그 순간 팝업으로 답을 예측해 보게 했어요.")
         popups = st.toggle("🙋 듣다가 질문 팝업 받기", value=True, key=f"lib_pop_{bid}")
         res = podcast_player(key=f"lib_player_{bid}", src=p["url"], title=b["podcast_meta"].get("title") or b["title"],
                              subtitle=b["podcast_meta"].get("made_with", ""), cues=cues["questions"],
@@ -175,118 +222,125 @@ if mat == "podcast":
 # ------------------------------------------------------------------ 🧩 도미노 맵
 elif mat == "domino":
     d = b["domino"]
+    made("Gemini Notebook 채팅 · 소스를 근거로 인과 사슬 요청 → 팀이 근거 확인", "다음 도미노 맞히기",
+         "지금은 Claude가 쓴 초안 · 팀 검토 전" if d and d["draft"] else None)
     if not d:
         soon("🧩", "도미노 맵",
              "AI가 소스를 읽고 원인→결과 사슬의 초안을 만들면, 팀이 근거를 확인해 올릴 예정이에요. "
              "도미노가 하나씩 쓰러질 때마다 다음에 쓰러질 도미노를 맞혀 봐요.")
     else:
-        ui.why("Gemini Notebook의 마인드맵은 주제를 가지처럼 나눠 보여 줘요. 도미노 맵은 원인에서 결과로 이어지는 "
-               "순서를 따라가며, 다음에 무슨 일이 일어날지 직접 예측하게 해요.")
-        if d["draft"]:
-            st.markdown(ui.tag("🧪 AI 초안 · 팀 검토 전", "amber")
-                        + '<span class="clover-muted">근거(자료 위치)가 채워지면 도미노마다 출처가 함께 보여요.</span>',
-                        unsafe_allow_html=True)
+        ui.why("Gemini Notebook의 마인드맵은 주제를 가지처럼 나눠 보여 줘요. 도미노 맵은 뉴스 한 줄이 밀어낸 "
+               "원인→결과를 순서대로 따라가며, 다음에 무슨 일이 일어날지 직접 예측하게 해요.")
         chains = d["chains"]
-        clabel = {c["name"]: ("🔁 " if {s["concept"] for s in c["steps"]} & set(weak) else "") + c["name"]
-                  for c in chains}
+
+        def ckey(i: int) -> str:
+            return f"{bid}|{chains[i]['name']}"
+
+        clabel = {}
+        for i, c in enumerate(chains):
+            cs, cn = ss.lib_dom.get(ckey(i)), len(c["steps"])
+            mark = (" ✓" if cs and cs["pos"] >= cn else (f" · {cs['pos'] - 1}/{cn - 1}" if cs and cs["pos"] > 1 else ""))
+            clabel[c["name"]] = ("🔁 " if {s["concept"] for s in c["steps"]} & set(weak) else "") + c["name"] + mark
         ck = f"lib_chain_{bid}"
+        if ss.get("lib_chain_next"):
+            ss[ck] = ss.pop("lib_chain_next")
         if ss.get(ck) not in clabel:
             ss[ck] = chains[0]["name"]
-        cname = st.pills("사슬 고르기", list(clabel), format_func=clabel.get, key=ck) or chains[0]["name"]
-        chain = next(c for c in chains if c["name"] == cname)
+        cname = st.pills("사슬 고르기", list(clabel), format_func=clabel.get, key=ck,
+                         label_visibility="collapsed") or chains[0]["name"]
+        ci = next(i for i, c in enumerate(chains) if c["name"] == cname)
+        chain = chains[ci]
         steps, n = chain["steps"], len(chain["steps"])
-        dk = f"{bid}|{cname}"
-        dom = ss.lib_dom.setdefault(dk, {"pos": 1, "results": {}, "last": None})
+        dk = ckey(ci)
+        if dk not in ss.lib_dom:   # 처음 열면 뉴스가 첫 도미노를 민다
+            ss.lib_dom[dk] = {"pos": 1, "results": {}, "picked": {}, "last": None, "just": [0]}
+        dom = ss.lib_dom[dk]
+        dom.setdefault("picked", {})
         pos, results = dom["pos"], dom["results"]
 
-        # 사슬 그림
-        cards = []
-        for i, s in enumerate(steps):
-            if i == 0:
-                cls, body = "start", f"📰 {html.escape(s['text'])}"
-            elif i < pos:
-                cls = {True: "right", False: "wrong", None: "seen"}[results.get(i)]
-                mark = {True: " ✅", False: " ❌", None: ""}[results.get(i)]
-                body = html.escape(s["text"]) + mark
-            elif i == pos:
-                cls, body = "next", "?"
-            else:
-                cls, body = "hidden", "?"
-            cards.append(f'<div class="clover-dom {cls}"><div class="no">{i + 1}</div>{body}</div>')
-        st.markdown('<div class="clover-chain">' + '<span class="clover-arrow">→</span>'.join(cards) + "</div>",
-                    unsafe_allow_html=True)
+        st.markdown(domino_stage(chain, pos, results, dom.get("just")), unsafe_allow_html=True)
+        dom["just"] = None   # 쓰러지는 애니메이션은 막 쓰러진 순간에만
 
-        # 방금 맞힌(또는 본) 도미노의 해설
+        # 방금 쓰러진 도미노의 해설
         last = dom.get("last")
         if last is not None:
-            s = steps[last]
-            ok = results.get(last)
-            head = {True: "✅ 맞혔어요!", False: "🤔 아쉬워요.", None: "👀 정답을 바로 봤어요."}[ok]
-            with st.container(border=True):
-                st.markdown(f"**{head}** {last + 1}번 도미노: **{s['text']}**")
-                st.markdown(f"**왜 이어지나:** {s['why']}")
-                meta = ui.tag(cmap[s["concept"]]["name"], "gray") if s["concept"] in cmap else ""
-                if s["where"]:
-                    meta += f'<span class="clover-muted">📎 근거: {html.escape(s["where"])}</span>'
-                if meta:
-                    st.markdown(meta, unsafe_allow_html=True)
+            s, ok = steps[last], results.get(last)
+            cls = {True: "right", False: "wrong", None: "seen"}[ok]
+            head = {True: "✅ 맞혔어요!", False: "🤔 아쉬워요", None: "👀 정답을 바로 봤어요"}[ok]
+            meta = ([f"#{cmap[s['concept']]['name']}"] if s["concept"] in cmap else []) + (
+                [f"📎 근거: {s['where']}"] if s["where"] else (["📎 근거: 팀 확인 전"] if d["draft"] else []))
+            box = f'<div class="dmn-fb {cls}"><div class="h">{head}<span>{last + 1}번 도미노가 쓰러졌어요</span></div>'
+            if ok is False and dom["picked"].get(last):
+                box += f'<div class="mine">내 예측: <s>{esc(dom["picked"][last])}</s></div>'
+            box += f'<div class="ans">{esc(s["text"])}</div>'
+            if s["why"]:
+                box += f'<div class="why"><b>왜?</b>{esc(s["why"])}</div>'
+            if meta:
+                box += f'<div class="meta">{esc(" · ".join(meta))}</div>'
+            st.markdown(box + "</div>", unsafe_allow_html=True)
 
         if pos < n:
-            prev = steps[pos - 1]["text"]
-            st.markdown(f"#### '{prev}' 다음에 쓰러질 도미노는?")
+            st.markdown(f'<div class="dmn-ask"><span class="eb">{pos + 1}번 도미노 예측</span>'
+                        f'“{esc(steps[pos - 1]["text"])}” 다음에 쓰러질 도미노는?</div>', unsafe_allow_html=True)
             opts = lb.options_for(chain, pos)
-            qk = f"lib_q_{bid}_{cname}_{pos}"
             if len(opts) > 1:
-                choice = st.radio("보기", [o["text"] for o in opts], index=None, key=qk, label_visibility="collapsed")
-            else:
-                choice = None
-            c1, c2, c3 = st.columns([1, 1, 1.4])
-            if len(opts) > 1 and c1.button("이걸로!", type="primary", disabled=choice is None,
-                                           key=f"go_{qk}", use_container_width=True):
-                results[pos] = next(o["correct"] for o in opts if o["text"] == choice)
-                dom.update(pos=pos + 1, last=pos)
-                st.rerun()
-            if c2.button("정답 바로 보기" if len(opts) > 1 else "다음 도미노 보기", key=f"see_{qk}",
-                         use_container_width=True):
+                with st.container(key=f"dmnopts_{bid}_{ci}_{pos}"):
+                    for j, (col, o) in enumerate(zip(st.columns(len(opts)), opts)):
+                        if col.button(f"**{'ABCD'[j]}** · {o['text']}", key=f"dmnopt_{bid}_{ci}_{pos}_{j}",
+                                      use_container_width=True):
+                            results[pos] = o["correct"]
+                            dom["picked"][pos] = o["text"]
+                            dom.update(pos=pos + 1, last=pos, just=[pos])
+                            st.rerun()
+            a1, a2, _ = st.columns([1, 1.4, 2])
+            if a1.button("👀 정답 바로 보기" if len(opts) > 1 else "다음 도미노 보기", key=f"see_{bid}_{ci}_{pos}",
+                         type="tertiary"):
                 results[pos] = None
-                dom.update(pos=pos + 1, last=pos)
+                dom.update(pos=pos + 1, last=pos, just=[pos])
                 st.rerun()
-            if c3.button("⏩ 사슬 전체 한 번에 보기", key=f"all_{qk}", use_container_width=True):
-                for i in range(pos, n):
+            if a2.button("⏩ 끝까지 한 번에 쓰러뜨리기", key=f"all_{bid}_{ci}_{pos}", type="tertiary"):
+                rest = list(range(pos, n))
+                for i in rest:
                     results.setdefault(i, None)
-                dom.update(pos=n, last=None)
+                dom.update(pos=n, last=None, just=rest)
                 st.rerun()
         else:
             summ = lb.domino_summary(chain, results)
             log.setdefault("domino", {})[cname] = {"right": summ["right"], "guessed": summ["guessed"],
                                                     "total": summ["total"]}
-            with st.container(border=True):
-                if summ["guessed"]:
-                    st.markdown(f"#### 🎯 {summ['guessed']}번 예측해서 {summ['right']}번 맞혔어요")
-                else:
-                    st.markdown("#### 🧩 사슬을 끝까지 봤어요")
-                st.markdown(f"**결국:** {steps[0]['text']} → … → **{steps[-1]['text']}**")
-                if summ["wrong_steps"]:
-                    st.markdown("**틀린 고리** — 여기서 생각이 다른 길로 갔어요")
-                    for s in summ["wrong_steps"]:
-                        st.markdown(f"- {s['text']} — {s['why']}")
-                    cid = next((s["concept"] for s in summ["wrong_steps"] if s["concept"] in cmap), None)
-                    if cid:
-                        to_roles(cid, f"dom_{bid}_{cname}")
-            c1, c2 = st.columns([1, 3])
-            if c1.button("🔁 이 사슬 다시", key=f"re_{dk}", use_container_width=True):
-                ss.lib_dom[dk] = {"pos": 1, "results": {}, "last": None}
-                for k in [k for k in ss.keys() if k.startswith(f"lib_q_{bid}_{cname}_")]:
-                    del ss[k]
+            dots = "".join({True: "🟢", False: "🔴", None: "⚪"}[results.get(i)] for i in range(1, n))
+            score = (f"🎯 {summ['guessed']}번 예측해서 {summ['right']}번 맞혔어요" if summ["guessed"]
+                     else "🧩 사슬이 끝까지 쓰러졌어요")
+            path = " → ".join(esc(x["text"]) for x in steps[:-1]) + f" → <b>{esc(steps[-1]['text'])}</b>"
+            st.markdown(f'<div class="dmn-end"><div class="eb">사슬 완성 · {esc(cname)}</div>'
+                        f'<div class="score">{score}</div><div class="dots">{dots}</div>'
+                        f'<div class="path">📰 {path}</div></div>', unsafe_allow_html=True)
+            if summ["wrong_steps"]:
+                st.markdown("**🤔 생각이 다른 길로 간 곳**")
+                for i in sorted(k for k, v in results.items() if v is False):
+                    s = steps[i]
+                    st.markdown(f'<div class="dmn-fb wrong" style="margin:0 0 8px"><div class="mine">내 예측: '
+                                f'<s>{esc(dom["picked"].get(i, ""))}</s></div><div class="ans">{i + 1}번 · '
+                                f'{esc(s["text"])}</div><div class="why"><b>왜?</b>{esc(s["why"])}</div></div>',
+                                unsafe_allow_html=True)
+                cid = next((s["concept"] for s in summ["wrong_steps"] if s["concept"] in cmap), None)
+                if cid:
+                    to_roles(cid, f"dom_{bid}_{ci}")
+            c1, c2, _ = st.columns([1, 1.6, 1.4])
+            if c1.button("🔁 다시 세우기", key=f"re_{bid}_{ci}", use_container_width=True):
+                ss.lib_dom[dk] = {"pos": 1, "results": {}, "picked": {}, "last": None, "just": [0]}
                 st.rerun()
-            others = [c["name"] for c in chains if c["name"] != cname]
-            if others:
-                c2.caption("다른 사슬도 골라 보세요: " + " · ".join(others))
+            nxt = next((c["name"] for c in chains[ci + 1:] + chains[:ci]
+                        if not (ss.lib_dom.get(f"{bid}|{c['name']}", {}).get("pos", 1) >= len(c["steps"]))), None)
+            if nxt and c2.button(f"다음 사슬: {nxt} →", key=f"nx_{bid}_{ci}", type="primary", use_container_width=True):
+                ss.lib_chain_next = nxt
+                st.rerun()
 
 # ------------------------------------------------------------------ 🖼️ 인포그래픽
 elif mat == "infographic":
     g = b["infographic"]
     look = b["infographic_meta"].get("look_for") or []
+    made("Gemini Notebook 스튜디오 · 인포그래픽", "보면서 찾아보기 체크리스트")
     if not g:
         soon("🖼️", "인포그래픽",
              "팀이 Gemini Notebook 스튜디오의 인포그래픽으로 한 장 요약을 만들어 올릴 예정이에요. "
@@ -306,8 +360,6 @@ elif mat == "infographic":
             with open(g["path"], "rb") as f:
                 st.download_button("이미지 저장", f.read(), file_name=f"{b['title']}.{g['file'].rsplit('.', 1)[-1]}",
                                    use_container_width=True)
-            if g.get("made_with"):
-                st.caption(f"🛠️ {g['made_with']}")
 
 # ------------------------------------------------------------------ 🎬 영상 (선택)
 elif mat == "video":

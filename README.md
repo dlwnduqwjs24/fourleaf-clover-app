@@ -48,6 +48,7 @@ core/takehome.py        # 가져가기: 역할별 기본판·이어 쓰는 순�
 core/ui.py              # 스타일 가이드(색·글꼴·카드·말풍선·태그·진행 표시줄) — 값은 TOKENS 한 곳에
 core/llm.py             # AI 호출 한 곳(모델 순서·재시도·JSON)
 core/replay.py          # 시연 모드: 리허설 응답 저장·재생
+data/experiences.json   # 체험관의 체험 목록(맞춤형 대학 + 예시 칸). 이름·설명만 바꾸면 홈에 반영
 data/concepts.json      # 개념 목록 = 모든 역할의 공통 뼈대
 data/resources.json     # 자료 목록(길이·다루는 개념·이용 조건)
 ```

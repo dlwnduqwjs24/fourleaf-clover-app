@@ -1,3 +1,4 @@
+"""체험관 첫 화면: 플랫폼 소개 + 체험 목록(data/experiences.json)"""
 import streamlit as st
 
 from core import data, ui
@@ -25,48 +26,41 @@ for col, (icon, title, body) in zip(
         st.markdown(f"#### {icon} {title}")
         st.write(body)
 
-st.markdown("### 어떤 분야를 체험할까요?")
-category = st.segmented_control(
-    "분야", ["학습", "일정 관리", "팀플", "공모전", "자기계발"], default="학습", key="home_category",
-    label_visibility="collapsed",
-)
+st.markdown("### 🍀 체험관")
+st.caption("체험마다 'AI 활용법을 직접 써 보기 → 내 환경으로 가져가기' 순서로 진행돼요.")
 
-if category != "학습":
-    st.info(f"'{category}' 체험관은 준비 중이에요. 같은 '체험 → 내 환경으로 가져가기' 구조로 열릴 예정이에요.")
-else:
-    c1, c2, c3 = st.columns(3)
-    with c1, st.container(border=True):
-        st.markdown(ui.tag("추천") + ui.tag("약 20분", "gray"), unsafe_allow_html=True)
-        st.markdown("#### 🏫 AI로 나만의 맞춤형 대학 만들기")
-        st.write("AI 다섯 명이 나만의 교수진이 돼요. 지도교수가 커리큘럼을 짜고, 튜터·시험관·룸메이트가 공부를 도와요.")
-    with c2, st.container(border=True):
-        st.markdown(ui.tag("준비 중", "gray"), unsafe_allow_html=True)
-        st.markdown("#### 🗒️ AI로 시험 요약 노트 만들기")
-        st.write("강의 자료를 넣으면 시험용 요약 노트로 바꿔요.")
-    with c3, st.container(border=True):
-        st.markdown(ui.tag("준비 중", "gray"), unsafe_allow_html=True)
-        st.markdown("#### 🎤 AI와 발표 리허설하기")
-        st.write("발표 대본을 읽으면 AI 청중이 질문해요.")
+exps = data.experiences()
+ready = [e for e in exps if e["status"] == "ready"]
+soon = [e for e in exps if e["status"] != "ready"]
 
-    st.markdown("### 어떤 과목으로 체험할까요?")
-    st.caption("과목마다 공식 자료와 학습물을 미리 준비해 두었어요.")
-    t = data.topic()
-    s1, s2, s3 = st.columns(3)
-    with s1, st.container(border=True):
-        st.markdown(ui.tag("체험 가능"), unsafe_allow_html=True)
-        st.markdown(f"#### 📈 {t['title']}")
-        st.write(t["subtitle"])
-        if st.button("이 과목으로 시작하기", type="primary", use_container_width=True):
-            st.switch_page("views/hub.py")
-    with s2, st.container(border=True):
-        st.markdown(ui.tag("준비 중", "gray"), unsafe_allow_html=True)
-        st.markdown("#### ∫ 미적분학")
-        st.write("극한부터 적분까지, 공대 1학년 필수 과목")
-        st.button("준비 중", disabled=True, use_container_width=True, key="soon_calc")
-    with s3, st.container(border=True):
-        st.markdown(ui.tag("준비 중", "gray"), unsafe_allow_html=True)
-        st.markdown("#### ⚛️ 일반물리학")
-        st.write("역학과 전자기학의 핵심 개념")
-        st.button("준비 중", disabled=True, use_container_width=True, key="soon_phys")
+# 열려 있는 체험: 크게
+roles = data.roles()["roles"]
+for e in ready:
+    with st.container(border=True):
+        left, right = st.columns([2.4, 1], vertical_alignment="center")
+        with left:
+            st.markdown(ui.tag("추천") + (ui.tag(e["minutes"], "gray") if e.get("minutes") else "")
+                        + "".join(ui.tag(t, "gray") for t in e.get("tags", [])), unsafe_allow_html=True)
+            st.markdown(f"### {e['icon']} {e['title']}")
+            st.write(e["one_line"])
+            if e["key"] == "ai-university":
+                chips = "".join(
+                    f'<span class="clover-step" style="display:inline-flex;margin:0 6px 6px 0">{r["icon"]} {r["name"]} · {r["ko"]}</span>'
+                    for r in roles)
+                st.markdown(chips, unsafe_allow_html=True)
+        with right:
+            if st.button("체험 시작하기 →", key=f"exp_{e['key']}", type="primary", use_container_width=True):
+                st.switch_page(e["page"])
+            st.caption("처음이라면 Advisor부터 추천해요")
+
+# 준비 중인 체험: 칸만
+for row in range(0, len(soon), 3):
+    cols = st.columns(3)
+    for col, e in zip(cols, soon[row:row + 3]):
+        with col, st.container(border=True):
+            st.markdown(ui.tag("준비 중", "gray"), unsafe_allow_html=True)
+            st.markdown(f"#### {e['icon']} {e['title']}")
+            st.markdown(f'<div class="clover-muted">{e["one_line"]}</div>', unsafe_allow_html=True)
+            st.button("준비 중", key=f"exp_{e['key']}", disabled=True, use_container_width=True)
 
 ui.footer()
