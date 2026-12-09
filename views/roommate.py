@@ -84,8 +84,7 @@ if res:
             unsafe_allow_html=True,
         )
 
-        with st.expander("📦 이 체험에 쓰인 설정 (가져가기에 저장됨)"):
-            st.code(rm.takehome_prompt(c["name"], res["interest"]), language=None)
+        st.page_link("views/takehome.py", label="📦 이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기")
         c1, c2, _ = st.columns([1.2, 1, 2])
         if c1.button("다른 관심사로 다시", use_container_width=True):
             ss.rm_result = None

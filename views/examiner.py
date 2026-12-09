@@ -188,8 +188,7 @@ else:
             for p in s["points"]:
                 st.markdown(f"- {p}")
 
-    with st.expander("📦 이 체험에 쓰인 설정 (가져가기에 저장됨)"):
-        st.code(ex.takehome_prompt(w["week"], [cmap[c]["name"] for c in w["concept_ids"]]), language=None)
+    st.page_link("views/takehome.py", label="📦 이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기")
 
     c1, c2, _ = st.columns([1, 1, 2])
     if c1.button("다른 주차 시험", type="primary", use_container_width=True):

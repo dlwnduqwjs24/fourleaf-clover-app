@@ -1,27 +1,65 @@
-"""가져가기: 체험에서 쓴 설정(프롬프트·규칙)을 모아 내 AI로 옮긴다."""
+"""가져가기: 가져갈 활용법을 체크하면, 체크한 것만 내 AI에서 똑같이 쓰는 법을 보여 준다."""
 import streamlit as st
 
-from core import ui
+from core import data, ui
+from core import takehome as th
 
 ui.setup("가져가기")
 ui.steps("takehome")
+ss = st.session_state
 st.markdown("# 📦 내 환경으로 가져가기")
-st.markdown("#### 체험한 그대로, 내 AI에서 이어가요")
+st.markdown("#### 필요한 활용법만 골라, 내 AI에서 이어 가요")
+st.caption("체험한 역할은 내 답이 채워진 버전이, 아직 안 한 역할은 [ ]만 바꿔 쓰는 기본판이 나와요.")
 
-cards = st.session_state.get("setting_cards", [])
-if not cards:
-    st.info("아직 쌓인 설정 카드가 없어요. 역할을 체험하면 그 역할에 쓰인 프롬프트와 규칙이 여기에 모여요.")
-    if st.button("교수진으로 가기", type="primary"):
+roles = {r["key"]: r for r in data.roles()["roles"]}
+cards = ss.get("setting_cards", [])
+tried = {c["role"] for c in cards}
+
+# ------------------------------------------------------------------ 고르기
+cols = st.columns(len(th.ROLE_ORDER))
+for col, key in zip(cols, th.ROLE_ORDER):
+    r = roles[key]
+    with col, st.container(border=True):
+        st.markdown(f"**{r['icon']} {r['name']}**<br><span class='clover-muted'>{r['ko']}</span>",
+                    unsafe_allow_html=True)
+        st.markdown(ui.tag("✓ 체험함") if key in tried else ui.tag("기본판", "gray"), unsafe_allow_html=True)
+        st.checkbox("가져가기", value=key in tried, key=f"th_{key}")
+
+picked = [k for k in th.ROLE_ORDER if ss.get(f"th_{k}")]
+if not picked:
+    st.info("위에서 가져갈 활용법을 골라 주세요. 체험한 역할은 자동으로 체크돼요.")
+    if not tried and st.button("교수진으로 가서 체험하기", type="primary"):
         st.switch_page("views/hub.py")
+    ui.footer()
     st.stop()
 
-st.caption("코드 상자 오른쪽 위의 복사 버튼을 눌러, 평소 쓰는 AI(ChatGPT·Gemini·Claude 등)에 붙여 넣으면 돼요.")
-for card in cards:
+secs = th.sections(picked, cards, roles)
+
+# ------------------------------------------------------------------ 이어 쓰는 순서
+if len(secs) > 1:
+    flow = "".join(
+        f'<div style="margin:4px 0"><b>{i}.</b> {s["title"].split(" · ")[0]} — {th.FLOW[s["role"]]}</div>'
+        for i, s in enumerate(secs, 1))
+    st.markdown(f'<div class="clover-hero" style="padding:22px 28px;margin:10px 0 14px">'
+                f'<div class="eyebrow">🔗 이렇게 이어 쓰면 좋아요</div><div style="margin-top:8px">{flow}</div></div>',
+                unsafe_allow_html=True)
+
+c1, c2 = st.columns([3, 1.2])
+c1.caption(f"💡 {th.TIP}")
+c2.download_button("📥 고른 것 한 파일로 받기", th.to_markdown(secs), file_name="네잎클로버_가져가기.md",
+                   mime="text/markdown", use_container_width=True)
+
+# ------------------------------------------------------------------ 역할별
+for s in secs:
     with st.container(border=True):
-        st.markdown(f"##### {card['title']}  <span class='clover-muted'>· {card['created']} 저장</span>",
+        st.markdown(f"### {s['title']}  "
+                    + (ui.tag("내 체험이 반영된 버전") if s["personal"] else ui.tag("기본판 · [ ]만 바꿔 쓰기", "gray")),
                     unsafe_allow_html=True)
-        for item in card["items"]:
-            st.markdown(f"**{item['label']}**")
-            st.code(item["text"], language=None)
+        st.markdown(f'<div class="clover-muted">📍 어디에: {s["where"]}</div>', unsafe_allow_html=True)
+        for it in s["items"]:
+            st.markdown(f"**{it['label']}**")
+            if it.get("where"):
+                st.caption(f"📍 {it['where']}")
+            st.code(it["text"], language=None, wrap_lines=True)
 
 ui.footer()

@@ -93,6 +93,23 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-step.now {{ background: {T['text']}; border-color: {T['text']}; color: #fff; }}
 .clover-step.soon {{ opacity: .55; }}
 
+/* Librarian 도미노 맵 */
+.clover-chain {{ display:flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 8px 0 14px; }}
+.clover-dom {{ flex: 1 1 150px; max-width: 220px; min-height: 92px; border-radius: 14px; padding: 10px 12px;
+  border: 1.5px solid {T['border']}; background: {T['card']}; font-size: .88rem; line-height: 1.4; }}
+.clover-dom .no {{ font-size: .75rem; font-weight: 700; color: {T['muted']}; margin-bottom: 4px; }}
+.clover-dom.start {{ border-color: #7C3AED; background: #F5F3FF; }}
+.clover-dom.right {{ border-color: #34D399; background: {T['primary_soft']}; }}
+.clover-dom.wrong {{ border-color: #F87171; background: #FEF2F2; }}
+.clover-dom.seen {{ border-color: #D1D5DB; }}
+.clover-dom.next {{ border: 2px dashed #7C3AED; color: #7C3AED; display:flex; flex-direction: column;
+  align-items:center; justify-content:center; font-weight: 800; font-size: 1.4rem; }}
+.clover-dom.next .no {{ color: #7C3AED; }}
+.clover-dom.hidden {{ color: #D1D5DB; display:flex; flex-direction: column; align-items:center; justify-content:center;
+  font-weight: 800; font-size: 1.4rem; background: #FAFAFA; }}
+.clover-arrow {{ align-self: center; color: {T['muted']}; font-weight: 800; }}
+.clover-soon {{ border: 1.5px dashed {T['border']}; border-radius: {T['radius']}; padding: 18px 22px; background: #FCFCFD; }}
+
 .clover-footer {{ margin-top: 48px; padding-top: 18px; border-top: 1px solid {T['border']}; color: {T['muted']}; font-size: .85rem; }}
 </style>
 """
@@ -119,7 +136,7 @@ def role_done(key: str) -> bool:
         "tutor": bool(ss.get("tutor_results")),
         "examiner": bool(ss.get("examiner_results")),
         "roommate": bool(ss.get("roommate_done")),
-        "librarian": False,
+        "librarian": bool(ss.get("librarian_done")),
         "takehome": False,
     }.get(key, False)
 

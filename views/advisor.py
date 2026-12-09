@@ -210,11 +210,7 @@ elif ss.adv_step == "result":
                             f"<span class='clover-muted'>· {a['minutes']}분</span>", unsafe_allow_html=True)
             st.markdown(f"🏁 **달성 기준:** {w['milestone']}")
 
-    with st.expander("📦 이 체험에 쓰인 설정 (가져가기에 저장됨)"):
-        st.caption("내 AI에 그대로 붙여 넣으면 같은 방식으로 쓸 수 있어요.")
-        for item in takehome.card_items(p):
-            st.markdown(f"**{item['label']}**")
-            st.code(item["text"], language=None)
+    st.page_link("views/takehome.py", label="📦 이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기")
 
     c1, c2, c3 = st.columns(3)
     if c1.button("🔁 다시 만들기", use_container_width=True):

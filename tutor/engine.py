@@ -320,9 +320,12 @@ def result(sess: dict) -> dict:
 
 
 def takehome_prompt(sess: dict) -> str:
-    concept = data.concept_by_id()[sess["cid"]]
-    return f"""너는 소크라테스식 튜터야. 나는 '{concept['name']}'을(를) 공부하고 있어.
-내 질문: "{sess['user_question']}"
+    return takehome_text(data.concept_by_id()[sess["cid"]]["name"], sess["user_question"])
+
+
+def takehome_text(concept_name: str, question: str) -> str:
+    return f"""너는 소크라테스식 튜터야. 나는 '{concept_name}'을(를) 공부하고 있어.
+내 질문: "{question}"
 
 [규칙]
 - 정답을 먼저 말하지 마. 내가 스스로 답을 찾도록 질문으로 이끌어 줘.
