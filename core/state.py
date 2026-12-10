@@ -45,3 +45,29 @@ def weak_concepts() -> list[str]:
         if any(v in ("misconception", "partial", "corrected") for v in statuses.values()) and cid not in out:
             out.append(cid)
     return out
+
+
+# 기능별로 지울 세션 값: (정확한 키, 키 접두어)
+RESET_KEYS = {
+    "advisor": (["profile", "curriculum"], ("adv_",)),
+    "librarian": (["librarian_done", "lib_log", "lib_dom", "lib_bundle", "lib_chain_next"], ("lib_",)),
+    "tutor": (["tutor_results", "tutor_prefill"], ("tut_",)),
+    "examiner": (["examiner_results", "examiner_notes", "examiner_weak"], ("ex_",)),
+    "roommate": (["roommate_done", "roommate_prefill"], ("rm_",)),
+    "takehome": (["setting_cards"], ("th_",)),
+}
+
+
+def reset(roles: list[str] | None = None) -> None:
+    """roles=None이면 전체 초기화(다음 사람). 역할을 지우면 그 역할의 가져가기 카드도 함께 지운다.
+    시연 모드·AI 응답 기록(llm_log)은 남긴다(리허설 녹화를 잃지 않게)."""
+    ss = st.session_state
+    targets = list(RESET_KEYS) if roles is None else [r for r in roles if r in RESET_KEYS]
+    for r in targets:
+        keys, prefixes = RESET_KEYS[r]
+        for k in list(ss.keys()):
+            if k in keys or k.startswith(prefixes):
+                del ss[k]
+    if roles is not None and "setting_cards" in ss:
+        ss.setting_cards = [c for c in ss.setting_cards if c["role"] not in targets]
+    init()

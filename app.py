@@ -5,26 +5,25 @@ import streamlit as st
 
 from core import state
 
-st.set_page_config(page_title="네잎클로버 · AI로 나만의 맞춤형 대학", page_icon="🍀", layout="wide",
+st.set_page_config(page_title="네잎클로버 · AI 활용 체험관", page_icon="🍀", layout="wide",
                    initial_sidebar_state="collapsed")
 state.init()
 st.logo("assets/logo.svg", size="large")
 
-pages = {
-    "체험관": [
-        st.Page("views/home.py", title="체험관", icon="🍀", default=True, url_path="home"),
-        st.Page("views/hub.py", title="맞춤형 대학", icon="🏫", url_path="university"),
-    ],
-    "교수진": [
-        st.Page("views/advisor.py", title="Advisor · 지도교수", icon="🧭", url_path="advisor"),
-        st.Page("views/librarian.py", title="Librarian · 자료 큐레이터", icon="📚", url_path="librarian"),
-        st.Page("views/tutor.py", title="Tutor · 개인 튜터", icon="💬", url_path="tutor"),
-        st.Page("views/examiner.py", title="Examiner · 시험관", icon="📝", url_path="examiner"),
-        st.Page("views/roommate.py", title="Roommate · 룸메이트", icon="🛋️", url_path="roommate"),
-    ],
-    "가져가기": [
-        st.Page("views/takehome.py", title="내 환경으로 가져가기", icon="📦", url_path="takehome"),
-    ],
-}
+# 맨 위 메뉴: 사이트 전체에 필요한 것만. 체험 안의 화면(맞춤형 대학, 다섯 역할)은 메뉴에 숨기고
+# 체험관 → 맞춤형 대학 → 역할 순서로 '타고 들어가야' 보이게 한다. 체험 안에서는 진행 표시줄로 이동.
+pages = [
+    st.Page("views/home.py", title="체험관", icon="🍀", default=True, url_path="home"),
+    st.Page("views/takehome.py", title="가져가기", icon="📦", url_path="takehome"),
+    st.Page("views/about.py", title="소개", icon="💡", url_path="about"),
+    st.Page("views/hub.py", title="AI로 나만의 맞춤형 대학 만들기", icon="🏫", url_path="university",
+            visibility="hidden"),
+    st.Page("views/advisor.py", title="Advisor · 지도교수", icon="🧭", url_path="advisor", visibility="hidden"),
+    st.Page("views/librarian.py", title="Librarian · 자료 큐레이터", icon="📚", url_path="librarian",
+            visibility="hidden"),
+    st.Page("views/tutor.py", title="Tutor · 개인 튜터", icon="💬", url_path="tutor", visibility="hidden"),
+    st.Page("views/examiner.py", title="Examiner · 시험관", icon="📝", url_path="examiner", visibility="hidden"),
+    st.Page("views/roommate.py", title="Roommate · 룸메이트", icon="🛋️", url_path="roommate", visibility="hidden"),
+]
 
 st.navigation(pages, position="top").run()

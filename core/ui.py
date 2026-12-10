@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from core import data, llm, replay
+from core import data, llm, replay, state
 
 # ---------------------------------------------------------------- 스타일 토큰
 TOKENS = {
@@ -85,13 +85,19 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-role-head h1 {{ font-size: 2rem; margin: 0; padding: 0; }}
 .clover-role-head .sub {{ color: {T['muted']}; margin-top: 2px; }}
 
-/* 역할 진행 표시줄 */
-.clover-steps {{ display:flex; gap:8px; flex-wrap: wrap; margin-bottom: 10px; }}
-.clover-step {{ display:flex; align-items:center; gap:6px; padding: 6px 12px; border-radius: 999px; font-size: .82rem;
-  border: 1px solid {T['border']}; background: {T['card']}; color: {T['muted']}; font-weight: 600; }}
-.clover-step.done {{ background: {T['primary_soft']}; border-color: #A7F3D0; color: {T['primary_dark']}; }}
-.clover-step.now {{ background: {T['text']}; border-color: {T['text']}; color: #fff; }}
-.clover-step.soon {{ opacity: .55; }}
+/* 역할 진행 표시줄 = 체험 안의 이동 메뉴 (누르면 그 화면으로) */
+.st-key-clover_steps {{ margin-bottom: 6px; }}
+[class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] {{ padding: 3px 10px; border-radius: 999px; margin: 0;
+  border: 1px solid {T['border']}; background: {T['card']}; transition: background .12s, border-color .12s; }}
+[class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] p {{ font-size: .8rem; white-space: nowrap; font-weight: 600; color: {T['muted']}; }}
+[class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"]:hover {{ border-color: {T['primary']}; background: {T['card']}; }}
+[class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['primary_soft']}; border-color: #A7F3D0; }}
+[class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] p {{ color: {T['primary_dark']}; }}
+[class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['text']}; border-color: {T['text']}; }}
+[class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
+[class*="st-key-stp_hub"] a[data-testid="stPageLink-NavLink"] {{ border-style: dashed; }}
+.st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] {{ background: {T['text']}; border: 1px solid {T['text']}; }}
+.st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
 
 /* Librarian 도미노 맵: 진짜 도미노처럼 — 점 무늬 · 기울어짐 · 쓰러지는 애니메이션 */
 .dmn-stage {{ position: relative; border-radius: 22px; padding: 24px 22px 0; margin: 6px 0 16px; overflow-x: auto;
@@ -181,6 +187,7 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .dmn-end .path {{ margin-top: 14px; background: rgba(255,255,255,.12); border-radius: 14px; padding: 12px 16px;
   line-height: 1.6; font-size: .95rem; }}
 
+.clover-faint {{ font-size: .76rem; color: #9CA3AF; margin: -4px 0 12px; line-height: 1.5; }}
 /* 학습물 출처 표시: 원래 도구의 기능 / 네잎클로버가 더한 것 */
 .made {{ display:flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }}
 .made span {{ font-size: .8rem; font-weight: 600; border-radius: 10px; padding: 5px 11px; }}
@@ -221,23 +228,22 @@ def role_done(key: str) -> bool:
 
 
 def steps(current: str | None) -> None:
-    """역할 진행 표시줄: 완료 ✓ / 지금 / 아직 / 준비 중"""
+    """체험 안의 이동 메뉴 겸 진행 표시줄: 🏫 맞춤형 대학 · 역할 5개(완료 ✓ / 지금 ● / 아직 ○) · 📦 가져가기.
+    맨 위 메뉴에는 역할이 없으므로, 체험 안에서는 이 줄을 눌러 오간다."""
     roles = data.roles()["roles"]
-    html = ['<div class="clover-steps">']
-    for r in roles:
-        cls, mark = "", "○"
-        if r["status"] != "ready":
-            cls, mark = "soon", "…"
-        if role_done(r["key"]):
-            cls, mark = "done", "✓"
-        if r["key"] == current:
-            cls, mark = "now", "●"
-        html.append(f'<span class="clover-step {cls}">{mark} {r["icon"]} {r["name"]}</span>')
     n_cards = len(st.session_state.get("setting_cards", []))
-    cls = "now" if current == "takehome" else ("done" if n_cards else "")
-    html.append(f'<span class="clover-step {cls}">📦 가져가기 {n_cards}</span>')
-    html.append("</div>")
-    st.markdown("".join(html), unsafe_allow_html=True)
+    with st.container(horizontal=True, key="clover_steps", gap="small", vertical_alignment="center", width="content"):
+        hub_state = "now" if current == "hub" else "home"
+        with st.container(key=f"stp_hub_{hub_state}", width="content"):
+            st.page_link("views/hub.py", label="🏫 맞춤형 대학")
+        for r in roles:
+            state = "now" if r["key"] == current else ("done" if role_done(r["key"]) else "todo")
+            mark = {"now": "●", "done": "✓", "todo": "○"}[state]
+            with st.container(key=f"stp_{state}_{r['key']}", width="content"):
+                st.page_link(ROLE_PAGES[r["key"]], label=f"{mark} {r['icon']} {r['name']}")
+        state = "now" if current == "takehome" else ("done" if n_cards else "todo")
+        with st.container(key=f"stp_{state}_takehome", width="content"):
+            st.page_link("views/takehome.py", label=f"📦 가져가기 {n_cards}")
 
 
 def role_header(key: str) -> None:
@@ -261,8 +267,26 @@ def why_box(key: str) -> None:
             c2.markdown(f"- {item}")
 
 
+RESET_LABELS = {"advisor": "🧭 Advisor", "librarian": "📚 Librarian", "tutor": "💬 Tutor",
+                "examiner": "📝 Examiner", "roommate": "🛋️ Roommate", "takehome": "📦 가져가기"}
+
+
+def _reset_selected() -> None:
+    picked = st.session_state.get("reset_pick") or []
+    state.reset(picked)
+    st.session_state.reset_pick = []
+    st.session_state._reset_msg = "초기화했어요: " + ", ".join(RESET_LABELS[r] for r in picked)
+
+
+def _reset_all() -> None:
+    state.reset(None)
+    st.session_state.reset_pick = []
+    st.session_state._reset_msg = "전체를 초기화했어요. 다음 분이 처음부터 시작할 수 있어요."
+    st.session_state._go_home = True
+
+
 def _settings() -> None:
-    with st.popover("⚙️ 시연 설정", use_container_width=False):
+    with st.popover("⚙️ 설정", use_container_width=False):
         if llm.is_available():
             st.caption("AI 연결: ✅ 사용 가능")
         else:
@@ -272,21 +296,60 @@ def _settings() -> None:
         if st.session_state.get("llm_log"):
             st.download_button("이번 AI 응답 기록 내려받기", data=replay.export_json(), file_name="recording.json",
                                mime="application/json")
+        st.divider()
+        st.markdown("**🔄 처음부터 다시**")
+        done = {k: (role_done(k) if k != "takehome" else bool(st.session_state.get("setting_cards")))
+                for k in RESET_LABELS}
+        st.pills("초기화할 기능", list(RESET_LABELS), selection_mode="multi", key="reset_pick",
+                 format_func=lambda k: RESET_LABELS[k] + (" ✓" if done[k] else ""), label_visibility="collapsed")
+        st.button("고른 기능만 초기화", on_click=_reset_selected, use_container_width=True,
+                  disabled=not st.session_state.get("reset_pick"))
+        st.button("🧹 전체 초기화 · 다음 사람", type="primary", on_click=_reset_all, use_container_width=True,
+                  help="모든 체험 기록과 가져가기를 지우고 체험관 첫 화면으로 가요. 시연 모드와 AI 응답 녹화는 남아요.")
 
 
 def setup(title: str, role: str | None = None) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
-    top_l, top_r = st.columns([5, 1])
-    with top_l:
+    if st.session_state.pop("_go_home", False):
+        st.switch_page("views/home.py")
+    if msg := st.session_state.pop("_reset_msg", None):
+        st.toast(msg, icon="🔄")
+    # 한 줄: (역할 화면이면) 진행 표시줄 ········ ⚙️ 설정
+    with st.container(horizontal=True, key="clover_topbar", vertical_alignment="center", gap="small",
+                      horizontal_alignment="distribute" if role else "right"):
         if role:
             steps(role)
-    with top_r:
         _settings()
     if role:
         role_header(role)
 
 
+def feedback_card() -> None:
+    """체험 끝 설문. 휴대폰으로 QR을 찍게 하면 다음 사람이 바로 노트북을 쓸 수 있다."""
+    url = data.site().get("feedback_url", "")
+    with st.container(border=True):
+        left, right = st.columns([3, 1], vertical_alignment="center")
+        with left:
+            st.markdown("### 🙏 30초 설문 · 체험 어땠나요?")
+            st.markdown('<div class="clover-muted">휴대폰으로 QR을 찍어 답해 주시면, 다음 분이 바로 체험을 시작할 수 있어요. '
+                        '남겨 주신 의견은 서비스를 고치는 데 써요.</div>', unsafe_allow_html=True)
+            if url:
+                st.link_button("이 화면에서 설문 열기 ↗", url)
+            else:
+                st.markdown(tag("설문 준비 중", "gray"), unsafe_allow_html=True)
+                st.caption("🛠️ data/site.json의 feedback_url에 구글 폼 주소를 넣으면 버튼과 QR이 나타나요.")
+        with right:
+            if url:
+                import segno
+                svg = segno.make(url, error="m").svg_inline(scale=5, border=2)
+                st.markdown(f'<div style="text-align:center">{svg}</div>', unsafe_allow_html=True)
+
+
 def footer() -> None:
-    st.markdown('<div class="clover-footer">🍀 팀 네잎클로버 · 창의융합프로젝트 2026 · '
-                '자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)</div>',
-                unsafe_allow_html=True)
+    fb = data.site().get("feedback_url", "")
+    parts = ["🍀 팀 네잎클로버 · 창의융합프로젝트 2026",
+             "AI 응답은 Google Gemini로 만들어요 · 이름·연락처 같은 개인정보는 넣지 마세요",
+             "자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)"]
+    if fb:
+        parts.append(f'<a href="{fb}" target="_blank" rel="noopener">💬 의견 남기기</a>')
+    st.markdown('<div class="clover-footer">' + "<br>".join(parts) + "</div>", unsafe_allow_html=True)

@@ -15,7 +15,7 @@ st.markdown(
     </div>""",
     unsafe_allow_html=True,
 )
-ui.steps(None)
+ui.steps("hub")
 
 st.markdown("### 과목")
 st.caption("과목마다 공식 자료와 학습물을 미리 준비해 두었어요.")

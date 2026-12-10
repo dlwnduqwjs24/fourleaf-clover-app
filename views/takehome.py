@@ -28,8 +28,10 @@ for col, key in zip(cols, th.ROLE_ORDER):
 picked = [k for k in th.ROLE_ORDER if ss.get(f"th_{k}")]
 if not picked:
     st.info("위에서 가져갈 활용법을 골라 주세요. 체험한 역할은 자동으로 체크돼요.")
-    if not tried and st.button("교수진으로 가서 체험하기", type="primary"):
+    if not tried and st.button("맞춤형 대학으로 가서 체험하기", type="primary"):
         st.switch_page("views/hub.py")
+    if tried:
+        ui.feedback_card()
     ui.footer()
     st.stop()
 
@@ -62,4 +64,5 @@ for s in secs:
                 st.caption(f"📍 {it['where']}")
             st.code(it["text"], language=None, wrap_lines=True)
 
+ui.feedback_card()
 ui.footer()

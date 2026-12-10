@@ -10,8 +10,11 @@ from core import data, state, ui
 from librarian import engine as lb
 from librarian.player import podcast_player
 
-ui.setup("Librarian", role="librarian")
 ss = st.session_state
+# 진행 표시줄·초기화 목록의 ✓가 한 박자 늦지 않게, 화면을 그리기 전에 체험 여부를 먼저 계산
+if any(v for v in ss.get("lib_log", {}).values()) or any(r.get("results") for r in ss.get("lib_dom", {}).values()):
+    ss.librarian_done = True
+ui.setup("Librarian", role="librarian")
 ss.setdefault("lib_log", {})     # {묶음: {"podcast": answers, "podcast_started": bool, "domino": {...}, "infographic": bool}}
 ss.setdefault("lib_dom", {})     # {"묶음|사슬": {"pos": 다음에 맞힐 번호, "results": {번호: True/False/None}, "last": 번호}}
 cmap = data.concept_by_id()
@@ -184,15 +187,16 @@ mat = picked or ss.get(f"{mat_key}_last") or (have[0] if have else "podcast")
 if mat == "podcast":
     p, cues = b["podcast"], b["cues"]
     made("Gemini Notebook 오디오 개요 · 한국어로 만들 수 있어요", "듣다가 끼어드는 청취자 질문 팝업")
+    st.markdown('<div class="clover-faint">※ Gemini Notebook의 대화형 모드(듣다가 진행자에게 말로 질문하기)는 '
+                '현재 영어만 지원돼요. 그래서 질문 지점을 미리 심어 팝업으로 바꿨어요.</div>', unsafe_allow_html=True)
     if not p:
         soon("🎧", "팟캐스트",
              "팀이 Gemini Notebook의 오디오 개요(AI 진행자 두 명의 대화)로 만들어 올릴 예정이에요. "
              "듣다가 청취자 질문이 나오면 재생이 잠깐 멈추고, 진행자가 뭐라고 답할지 먼저 맞혀 본 뒤 이어 들어요.",
              "이런 청취자 질문이 들어갈 예정이에요", [q["listener"] for q in cues["planned"]])
     else:
-        ui.why("진행자 두 명이 대화하는 한국어 팟캐스트는 Gemini Notebook에서 바로 만들 수 있어요. 다만 듣다가 "
-               "진행자에게 말로 질문하는 '대화형 모드'는 아직 영어만 돼서, 질문 지점을 미리 심어 두고 "
-               "그 순간 팝업으로 답을 예측해 보게 했어요.")
+        ui.why("그냥 틀어 두면 흘려듣기 쉬워요. 청취자 질문이 나오는 순간 잠깐 멈추고, "
+               "진행자가 뭐라고 답할지 먼저 예측한 뒤 이어 들으면 훨씬 오래 남아요.")
         popups = st.toggle("🙋 듣다가 질문 팝업 받기", value=True, key=f"lib_pop_{bid}")
         res = podcast_player(key=f"lib_player_{bid}", src=p["url"], title=b["podcast_meta"].get("title") or b["title"],
                              subtitle=b["podcast_meta"].get("made_with", ""), cues=cues["questions"],
