@@ -1,10 +1,12 @@
 {
-  "_설명": "사이트 공통 설정. feedback_url에 구글 폼 주소를 넣으면 가져가기 화면 끝과 맨 아래에 설문 버튼·QR이 나타나요.",
-  "feedback_url": "",
+  "_설명": "사이트 공통 설정. feedback에 구글 폼 정보를 넣으면 설문 응답이 구글 시트로 모여요(방법: docs/feedback-form.md). 비어 있으면 서버의 data/feedback/responses.jsonl에 저장돼요.",
+  "feedback": {
+    "form_action": "",
+    "entries": {"where": "", "rating": "", "best": "", "pain": "", "reuse": "", "comment": ""}
+  },
   "team": {
     "name": "네잎클로버",
     "course": "창의융합프로젝트 2026",
     "members": []
-  },
-  "contact": ""
+  }
 }

@@ -1,3 +1,2 @@
 streamlit>=1.50
 google-genai>=1.30
-segno>=1.6

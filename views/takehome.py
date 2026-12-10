@@ -1,7 +1,7 @@
 """가져가기: 가져갈 활용법을 체크하면, 체크한 것만 내 AI에서 똑같이 쓰는 법을 보여 준다."""
 import streamlit as st
 
-from core import data, ui
+from core import data, feedback, ui
 from core import takehome as th
 
 ui.setup("가져가기")
@@ -31,7 +31,7 @@ if not picked:
     if not tried and st.button("맞춤형 대학으로 가서 체험하기", type="primary"):
         st.switch_page("views/hub.py")
     if tried:
-        ui.feedback_card()
+        feedback.form("가져가기")
     ui.footer()
     st.stop()
 
@@ -64,5 +64,5 @@ for s in secs:
                 st.caption(f"📍 {it['where']}")
             st.code(it["text"], language=None, wrap_lines=True)
 
-ui.feedback_card()
+feedback.form("가져가기")
 ui.footer()

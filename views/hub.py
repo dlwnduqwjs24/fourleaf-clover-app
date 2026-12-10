@@ -17,6 +17,12 @@ st.markdown(
 )
 ui.steps("hub")
 
+with st.container(border=True):
+    qa, qb = st.columns([3.2, 1], vertical_alignment="center")
+    qa.markdown("**⚡ 처음이라면 빠른 코스부터** · 주제 하나만 고르면, 다섯 교수진을 고르기만 하며 2~3분 만에 둘러봐요.")
+    if qb.button("빠른 코스 시작", type="primary", use_container_width=True, key="hub_quick"):
+        st.switch_page("views/quick.py")
+
 st.markdown("### 과목")
 st.caption("과목마다 공식 자료와 학습물을 미리 준비해 두었어요.")
 s1, s2, s3 = st.columns(3)

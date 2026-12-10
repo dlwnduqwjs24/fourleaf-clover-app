@@ -18,6 +18,8 @@ pages = [
     st.Page("views/about.py", title="소개", icon="💡", url_path="about"),
     st.Page("views/hub.py", title="AI로 나만의 맞춤형 대학 만들기", icon="🏫", url_path="university",
             visibility="hidden"),
+    st.Page("views/quick.py", title="빠른 코스", icon="⚡", url_path="quick", visibility="hidden"),
+    st.Page("views/feedback.py", title="의견 보내기", icon="💬", url_path="feedback", visibility="hidden"),
     st.Page("views/advisor.py", title="Advisor · 지도교수", icon="🧭", url_path="advisor", visibility="hidden"),
     st.Page("views/librarian.py", title="Librarian · 자료 큐레이터", icon="📚", url_path="librarian",
             visibility="hidden"),

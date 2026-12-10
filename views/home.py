@@ -49,9 +49,15 @@ for e in ready:
                     for r in roles)
                 st.markdown(chips, unsafe_allow_html=True)
         with right:
-            if st.button("체험 시작하기 →", key=f"exp_{e['key']}", type="primary", use_container_width=True):
+            if e["key"] == "ai-university":
+                if st.button("⚡ 빠른 코스 · 2~3분", key="exp_quick", type="primary", use_container_width=True):
+                    st.switch_page("views/quick.py")
+                st.caption("주제만 고르면 다섯 역할을 한 번에 맛볼 수 있어요")
+                if st.button("직접 해보기 →", key=f"exp_{e['key']}", use_container_width=True):
+                    st.switch_page(e["page"])
+                st.caption("AI가 내 답을 읽고 그 자리에서 만들어요")
+            elif st.button("체험 시작하기 →", key=f"exp_{e['key']}", type="primary", use_container_width=True):
                 st.switch_page(e["page"])
-            st.caption("처음이라면 Advisor부터 추천해요")
 
 # 준비 중인 체험: 칸만
 for row in range(0, len(soon), 3):

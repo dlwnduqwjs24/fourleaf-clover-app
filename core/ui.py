@@ -85,6 +85,13 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-role-head h1 {{ font-size: 2rem; margin: 0; padding: 0; }}
 .clover-role-head .sub {{ color: {T['muted']}; margin-top: 2px; }}
 
+/* 칩 모양 표시(누를 수 없음): 홈의 역할 칩, 빠른 코스 단계 표시 */
+.clover-steps {{ display:flex; gap:8px; flex-wrap: wrap; margin-bottom: 10px; }}
+.clover-step {{ display:flex; align-items:center; gap:6px; padding: 5px 12px; border-radius: 999px; font-size: .82rem;
+  border: 1px solid {T['border']}; background: {T['card']}; color: {T['muted']}; font-weight: 600; }}
+.clover-step.done {{ background: {T['primary_soft']}; border-color: #A7F3D0; color: {T['primary_dark']}; }}
+.clover-step.now {{ background: {T['text']}; border-color: {T['text']}; color: #fff; }}
+
 /* 역할 진행 표시줄 = 체험 안의 이동 메뉴 (누르면 그 화면으로) */
 .st-key-clover_steps {{ margin-bottom: 6px; }}
 [class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] {{ padding: 3px 10px; border-radius: 999px; margin: 0;
@@ -267,7 +274,7 @@ def why_box(key: str) -> None:
             c2.markdown(f"- {item}")
 
 
-RESET_LABELS = {"advisor": "🧭 Advisor", "librarian": "📚 Librarian", "tutor": "💬 Tutor",
+RESET_LABELS = {"quick": "⚡ 빠른 코스", "advisor": "🧭 Advisor", "librarian": "📚 Librarian", "tutor": "💬 Tutor",
                 "examiner": "📝 Examiner", "roommate": "🛋️ Roommate", "takehome": "📦 가져가기"}
 
 
@@ -298,7 +305,8 @@ def _settings() -> None:
                                mime="application/json")
         st.divider()
         st.markdown("**🔄 처음부터 다시**")
-        done = {k: (role_done(k) if k != "takehome" else bool(st.session_state.get("setting_cards")))
+        done = {k: (bool(st.session_state.get("qc_topic")) if k == "quick"
+                    else bool(st.session_state.get("setting_cards")) if k == "takehome" else role_done(k))
                 for k in RESET_LABELS}
         st.pills("초기화할 기능", list(RESET_LABELS), selection_mode="multi", key="reset_pick",
                  format_func=lambda k: RESET_LABELS[k] + (" ✓" if done[k] else ""), label_visibility="collapsed")
@@ -324,32 +332,8 @@ def setup(title: str, role: str | None = None) -> None:
         role_header(role)
 
 
-def feedback_card() -> None:
-    """체험 끝 설문. 휴대폰으로 QR을 찍게 하면 다음 사람이 바로 노트북을 쓸 수 있다."""
-    url = data.site().get("feedback_url", "")
-    with st.container(border=True):
-        left, right = st.columns([3, 1], vertical_alignment="center")
-        with left:
-            st.markdown("### 🙏 30초 설문 · 체험 어땠나요?")
-            st.markdown('<div class="clover-muted">휴대폰으로 QR을 찍어 답해 주시면, 다음 분이 바로 체험을 시작할 수 있어요. '
-                        '남겨 주신 의견은 서비스를 고치는 데 써요.</div>', unsafe_allow_html=True)
-            if url:
-                st.link_button("이 화면에서 설문 열기 ↗", url)
-            else:
-                st.markdown(tag("설문 준비 중", "gray"), unsafe_allow_html=True)
-                st.caption("🛠️ data/site.json의 feedback_url에 구글 폼 주소를 넣으면 버튼과 QR이 나타나요.")
-        with right:
-            if url:
-                import segno
-                svg = segno.make(url, error="m").svg_inline(scale=5, border=2)
-                st.markdown(f'<div style="text-align:center">{svg}</div>', unsafe_allow_html=True)
-
-
 def footer() -> None:
-    fb = data.site().get("feedback_url", "")
-    parts = ["🍀 팀 네잎클로버 · 창의융합프로젝트 2026",
-             "AI 응답은 Google Gemini로 만들어요 · 이름·연락처 같은 개인정보는 넣지 마세요",
-             "자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)"]
-    if fb:
-        parts.append(f'<a href="{fb}" target="_blank" rel="noopener">💬 의견 남기기</a>')
-    st.markdown('<div class="clover-footer">' + "<br>".join(parts) + "</div>", unsafe_allow_html=True)
+    st.markdown('<div class="clover-footer">🍀 팀 네잎클로버 · 창의융합프로젝트 2026<br>'
+                'AI 응답은 Google Gemini로 만들어요 · 이름·연락처 같은 개인정보는 넣지 마세요<br>'
+                '자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)</div>', unsafe_allow_html=True)
+    st.page_link("views/feedback.py", label="💬 의견 보내기")

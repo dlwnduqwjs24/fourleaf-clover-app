@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+# 설문 응답(로컬 저장분)
+data/feedback/

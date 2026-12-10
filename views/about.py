@@ -1,5 +1,4 @@
-"""소개: 왜 만들었는지(데이터 → 문제 정의 → 해결) + 이용 방법 + AI·데이터 안내.
-수치와 출처는 중간 발표(네잎클로버 중간 발표2) 기준."""
+"""소개: 처음 온 사람이 '여기가 뭐 하는 곳인지' 알 수 있게 하는 웹사이트 소개 페이지."""
 import streamlit as st
 
 from core import data, ui
@@ -9,139 +8,124 @@ site = data.site()
 
 st.markdown("""
 <style>
-.ab-sec { font-size: .8rem; font-weight: 800; color: #059669; letter-spacing: .06em; margin: 34px 0 4px; }
-.ab-h { font-size: 1.55rem; font-weight: 800; line-height: 1.35; margin: 0 0 14px; word-break: keep-all; }
-.ab-stat { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:18px 20px; height:100%; }
-.ab-stat .n { font-size: 2.2rem; font-weight: 900; color:#065F46; line-height:1.1; }
-.ab-stat .l { color:#374151; margin-top:6px; font-size:.95rem; word-break: keep-all; }
-.ab-bars { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:18px 22px; }
-.ab-bar { margin: 10px 0; }
-.ab-bar .t { display:flex; justify-content:space-between; font-size:.92rem; font-weight:600; margin-bottom:5px; }
-.ab-bar .track { height:12px; border-radius:999px; background:#F3F4F6; overflow:hidden; }
-.ab-bar .fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#34D399,#059669); }
-.ab-src { font-size:.76rem; color:#9CA3AF; margin-top:8px; }
-.ab-flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.ab-flow .s { padding:8px 14px; border-radius:12px; font-weight:700; font-size:.92rem; }
-.ab-flow .a { color:#9CA3AF; font-weight:800; }
-.ab-flow.old .s { background:#F3F4F6; color:#6B7280; }
-.ab-flow.new .s { background:#ECFDF5; color:#065F46; }
-.ab-quote { border-left:4px solid #059669; background:#fff; border-radius:0 14px 14px 0; padding:16px 20px;
-  font-size:1.08rem; font-weight:700; line-height:1.6; word-break: keep-all; }
+.ab-sec { font-size: .8rem; font-weight: 800; color: #059669; letter-spacing: .06em; margin: 36px 0 4px; }
+.ab-h { font-size: 1.5rem; font-weight: 800; line-height: 1.35; margin: 0 0 14px; word-break: keep-all; }
+.ab-card { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:18px 20px; height:100%; word-break: keep-all; }
+.ab-card .i { font-size: 1.6rem; }
+.ab-card .t { font-weight: 800; font-size: 1.05rem; margin: 6px 0 4px; }
+.ab-card .d { color:#6B7280; font-size: .93rem; line-height: 1.55; }
 .ab-num { width:30px; height:30px; border-radius:50%; background:#111827; color:#fff; display:flex; align-items:center;
   justify-content:center; font-weight:800; margin-bottom:8px; }
+.ab-role { display:flex; gap:12px; align-items:flex-start; padding: 12px 0; border-top: 1px solid #F3F4F6; word-break: keep-all; }
+.ab-role:first-child { border-top: none; padding-top: 0; }
+.ab-role .ic { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:1.25rem; flex: 0 0 auto; }
+.ab-role .n { font-weight: 800; }
+.ab-role .o { color:#374151; font-size:.93rem; }
+.ab-role .g { color:#6B7280; font-size:.85rem; margin-top:2px; }
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown(
     """<div class="clover-hero">
-      <div class="eyebrow">서비스 소개 · 네잎클로버</div>
-      <h1>활용법을 '본' 사람에서,<br>첫날부터 '쓰는' 사람으로</h1>
-      <p>AI 활용법은 넘쳐나는데, 따라 하려면 설정부터 막혀요.<br>
-      네잎클로버는 순서를 뒤집었어요. 먼저 써 보고, 좋으면 내 환경으로 가져가요.</p>
+      <div class="eyebrow">네잎클로버 소개</div>
+      <h1>AI 활용법,<br>보지 말고 써보세요</h1>
+      <p>네잎클로버는 좋은 AI 활용법을 <b>설정 없이 먼저 써 보고</b>,<br>
+      마음에 들면 <b>내 AI로 그대로 가져가게</b> 도와주는 체험 플랫폼이에요.</p>
     </div>""",
     unsafe_allow_html=True,
 )
 
-# ------------------------------------------------------------------ 1. 문제 발견
-st.markdown('<div class="ab-sec">01 · 문제 발견</div><div class="ab-h">대학생 대부분이 AI를 쓰지만, 답을 얻는 데 그쳐요</div>',
+
+def cards(items: list[tuple[str, str, str]]) -> None:
+    for col, (i, t, d) in zip(st.columns(len(items)), items):
+        col.markdown(f'<div class="ab-card"><div class="i">{i}</div><div class="t">{t}</div><div class="d">{d}</div></div>',
+                     unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------ 이런 분께
+st.markdown('<div class="ab-sec">이런 분께 좋아요</div><div class="ab-h">AI는 매일 쓰는데, 늘 답만 받고 끝난다면</div>',
             unsafe_allow_html=True)
-c1, c2, c3 = st.columns(3)
-for col, (n, label) in zip((c1, c2, c3), [("95.9%", "생성형 AI를 써 본 학생"),
-                                         ("68.1%", "매일 또는 이틀에 한 번 이상 쓰는 학생"),
-                                         ("49.7%", "가장 필요한 교육 1순위로 'AI 활용능력 강화'를 꼽음")]):
-    col.markdown(f'<div class="ab-stat"><div class="n">{n}</div><div class="l">{label}</div></div>',
-                 unsafe_allow_html=True)
+cards([
+    ("🙋", "답만 받고 끝나는 분", "과제·문제 풀이에 AI를 쓰지만, 정작 공부에 도움이 되는지는 잘 모르겠는 분"),
+    ("📺", "영상은 봤는데 막힌 분", "AI 활용법 영상을 보고 따라 하려다 가입·설정·프롬프트에서 멈춘 분"),
+    ("🎯", "제대로 써 보고 싶은 분", "내 공부 방식에 맞는 AI 활용법을 찾아, 꾸준히 쓰고 싶은 분"),
+])
 
-bars = [("개념 이해 및 문제 풀이", 75.9), ("학습 보조 및 요약", 73.2), ("과제 및 리포트 기획", 61.8)]
-st.markdown(
-    '<div class="ab-bars" style="margin-top:14px"><b>주로 어디에 쓰나요?</b> <span class="clover-muted">(복수 응답 · 상위 3개)</span>'
-    + "".join(f'<div class="ab-bar"><div class="t"><span>{t}</span><span>{v}%</span></div>'
-              f'<div class="track"><div class="fill" style="width:{v}%"></div></div></div>' for t, v in bars)
-    + '<div class="clover-muted" style="margin-top:8px">OECD도 대학생의 생성형 AI 활용이 요약·번역 위주이고, '
-      '심층 학습·문제 해결에는 덜 쓰인다고 짚었어요.</div>'
-    + '<div class="ab-src">출처: 충북대 교육혁신본부 AI 교육·활용 인식조사(2026.5, 학부생 1,351명) · '
-      'OECD Education Spotlights 23호</div></div>',
-    unsafe_allow_html=True,
-)
+# ------------------------------------------------------------------ 할 수 있는 것
+st.markdown('<div class="ab-sec">할 수 있는 것</div><div class="ab-h">써 보고, 고르고, 가져가요</div>', unsafe_allow_html=True)
+cards([
+    ("🍀", "체험관에서 써 보기", "프롬프트와 설정은 네잎클로버가 미리 해 두었어요. 고르고 답하기만 하면 돼요."),
+    ("⚡", "빠른 코스 또는 직접 해보기", "2~3분 빠른 코스로 둘러보거나, AI가 내 답을 읽고 그 자리에서 만들어 주는 직접 해보기로 깊게 써 봐요."),
+    ("📦", "내 환경으로 가져가기", "필요한 활용법만 골라, 내 AI에 붙여 넣을 프롬프트와 순서를 받아 가요."),
+])
 
-# ------------------------------------------------------------------ 2. 원인
-st.markdown('<div class="ab-sec">02 · 왜 그럴까</div><div class="ab-h">효과를 확인하기도 전에, 설정 비용부터 치러야 해요</div>',
+# ------------------------------------------------------------------ 열린 체험
+st.markdown('<div class="ab-sec">지금 열린 체험</div><div class="ab-h">🏫 AI로 나만의 맞춤형 대학 만들기</div>',
             unsafe_allow_html=True)
-l, r = st.columns([1.1, 1])
-with l:
-    st.markdown("유튜브에서 본 'AI로 나만의 대학 만들기'를 그대로 따라 하려면 이만큼 준비해야 했어요.")
-    s1, s2, s3 = st.columns(3)
-    for col, (n, label) in zip((s1, s2, s3), [("5", "도구"), ("3", "계정"), ("5", "직접 쓸 프롬프트")]):
-        col.markdown(f'<div class="ab-stat" style="text-align:center"><div class="n">{n}</div>'
-                     f'<div class="l">{label}</div></div>', unsafe_allow_html=True)
-    st.markdown('<div class="ab-src">영상 대본 기준 · Sandeep Swadia, “How To Become Dangerously Self-Educated '
-                'With AI (for free)”</div>', unsafe_allow_html=True)
-with r:
-    st.markdown('<div class="ab-quote">AI를 더 잘 활용하고 싶은 대학생은 활용법을 접하면서도 자기 목적에 맞게 '
-                '적용하지 못해, 문제 풀이와 과제의 답을 얻는 단순 활용에 머문다.</div>', unsafe_allow_html=True)
-    st.caption("우리 팀의 문제 정의")
+left, right = st.columns([1.5, 1], gap="large")
+with left:
+    rows = "".join(
+        f'<div class="ab-role"><div class="ic" style="background:{ui.ROLE_COLORS[r["key"]]}1A">{r["icon"]}</div>'
+        f'<div><div class="n">{r["name"]} · {r["ko"]}</div><div class="o">{r["one_line"]}</div>'
+        f'<div class="g">얻는 것: {r["you_get"]}</div></div></div>' for r in data.roles()["roles"])
+    st.markdown(f'<div class="ab-card">{rows}</div>', unsafe_allow_html=True)
+with right:
+    st.markdown('<div class="ab-card"><div class="t">AI 다섯 명이 나만의 교수진이 돼요</div>'
+                '<div class="d">지도교수가 짜 준 커리큘럼을 바탕으로, 자료 큐레이터·튜터·시험관·룸메이트가 '
+                '서로의 결과를 이어받아 공부를 도와요. 예를 들어 시험에서 헷갈린 개념은 '
+                '룸메이트의 비유와 자료 큐레이터의 학습물에 먼저 표시돼요.</div></div>', unsafe_allow_html=True)
+    st.write("")
+    if st.button("⚡ 빠른 코스 · 2~3분", type="primary", use_container_width=True, key="ab_quick"):
+        st.switch_page("views/quick.py")
+    if st.button("직접 해보기 →", use_container_width=True, key="ab_full"):
+        st.switch_page("views/hub.py")
 
-# ------------------------------------------------------------------ 3. 해결
-st.markdown('<div class="ab-sec">03 · 해결</div><div class="ab-h">순서를 뒤집었어요</div>', unsafe_allow_html=True)
-with st.container(border=True):
-    st.markdown("**혼자 할 때**")
-    st.markdown('<div class="ab-flow old"><span class="s">영상 보기</span><span class="a">→</span>'
-                '<span class="s">도구 5개 설정</span><span class="a">→</span><span class="s">프롬프트 5개 작성</span>'
-                '<span class="a">→</span><span class="s">효과 확인?</span></div>', unsafe_allow_html=True)
-    st.markdown("**네잎클로버와 함께**")
-    st.markdown('<div class="ab-flow new"><span class="s">🍀 설정 없이 체험으로 효과 확인</span><span class="a">→</span>'
-                '<span class="s">📦 내 환경으로 가져가기</span><span class="a">→</span><span class="s">✨ 바로 활용</span></div>',
-                unsafe_allow_html=True)
-
-roles = data.roles()["roles"]
-st.markdown("다섯 역할은 따로 노는 게 아니라 **앞 역할의 결과를 이어받아요.**")
-rc = st.columns(5)
-passes = {
-    "advisor": "커리큘럼 → Examiner 주차 시험 · Tutor 추천 질문",
-    "librarian": "틀린 도미노·질문 → Tutor·Roommate로",
-    "tutor": "헷갈린 개념 → Librarian·Roommate에 🔁",
-    "examiner": "약점 → Librarian·Roommate에 🔁",
-    "roommate": "끝까지 헷갈린 개념을 내 관심사로",
-}
-for col, rr in zip(rc, roles):
-    with col, st.container(border=True):
-        st.markdown(f"**{rr['icon']} {rr['name']}**<br><span class='clover-muted'>{rr['ko']}</span>",
-                    unsafe_allow_html=True)
-        st.caption(passes.get(rr["key"], ""))
-
-# ------------------------------------------------------------------ 4. 이용 방법
-st.markdown('<div class="ab-sec">04 · 이용 방법</div><div class="ab-h">네 단계면 충분해요</div>', unsafe_allow_html=True)
+# ------------------------------------------------------------------ 이용 방법
+st.markdown('<div class="ab-sec">이용 방법</div><div class="ab-h">네 단계면 충분해요</div>', unsafe_allow_html=True)
 how = [
-    ("체험 고르기", "체험관에서 'AI로 나만의 맞춤형 대학 만들기'를 열어요."),
+    ("체험 고르기", "체험관에서 체험을 열어요. 처음이라면 빠른 코스를 추천해요."),
     ("교수진 만나기", "Advisor부터 추천해요. 그 뒤로는 순서 상관없이, 위쪽 진행 표시줄을 눌러 오가면 돼요."),
     ("가져갈 것 고르기", "가져가기에서 필요한 활용법만 체크해요. 체험한 건 내 답이 채워진 버전이 나와요."),
     ("내 AI에 붙여 넣기", "ChatGPT·Gemini·Claude나 Gemini Notebook에 붙여 넣으면 같은 방식으로 이어서 써요."),
 ]
-hc = st.columns(4)
-for i, (col, (t, d)) in enumerate(zip(hc, how), 1):
-    with col, st.container(border=True):
-        st.markdown(f'<div class="ab-num">{i}</div><b>{t}</b>', unsafe_allow_html=True)
-        st.markdown(f'<div class="clover-muted" style="margin-top:4px">{d}</div>', unsafe_allow_html=True)
+for i, (col, (t, d)) in enumerate(zip(st.columns(4), how), 1):
+    col.markdown(f'<div class="ab-card"><div class="ab-num">{i}</div><div class="t">{t}</div><div class="d">{d}</div></div>',
+                 unsafe_allow_html=True)
 
-b1, b2, _ = st.columns([1, 1, 2])
-if b1.button("체험 시작하기 →", type="primary", use_container_width=True):
-    st.switch_page("views/hub.py")
-if b2.button("체험관 둘러보기", use_container_width=True):
-    st.switch_page("views/home.py")
+# ------------------------------------------------------------------ 자주 묻는 질문
+st.markdown('<div class="ab-sec">자주 묻는 질문</div><div class="ab-h">궁금한 점</div>', unsafe_allow_html=True)
+faq = [
+    ("회원가입이 필요한가요?", "아니요. 로그인 없이 바로 쓸 수 있어요."),
+    ("빠른 코스와 직접 해보기는 뭐가 달라요?",
+     "빠른 코스는 주제 하나를 고르면 미리 만들어 둔 결과를 고르기만 하며 2~3분에 둘러봐요. "
+     "직접 해보기는 AI가 내 답을 읽고 커리큘럼·질문·시험·비유를 그 자리에서 새로 만들어요."),
+    ("어떤 AI를 쓰나요?", "Google Gemini를 써요. AI가 만든 결과에는 '🤖 AI가 만든 결과' 같은 표시가 붙어요."),
+    ("내 기록은 저장되나요?",
+     "체험 기록은 지금 쓰는 브라우저 창에만 남아요. 창을 닫거나 ⚙️ 설정의 '처음부터 다시'를 누르면 지워져요."),
+    ("입력한 내용은 어디로 가나요?",
+     "답을 만들기 위해 Google Gemini로 보내져요. 지금 버전은 Gemini 무료 등급을 써서 입력이 Google 서비스 개선에 쓰일 수 "
+     "있으니, 이름·연락처 같은 개인정보는 넣지 마세요."),
+    ("AI가 틀리면 어떡하나요?",
+     "AI는 틀릴 수 있어요. 그래서 자료는 공식 기관 목록 안에서만 고르게 하고, AI 답이 규칙에 어긋나면 다시 요청하거나 "
+     "미리 준비한 답으로 바꿔요."),
+    ("가져간 프롬프트는 어디에 쓰나요?",
+     "평소 쓰는 AI 채팅(ChatGPT·Gemini·Claude)이나 Gemini Notebook에 붙여 넣으면 돼요. "
+     "Gemini의 Gem, ChatGPT·Claude의 프로젝트에 지침으로 저장해 두면 매번 붙여 넣지 않아도 돼요."),
+]
+for qtext, a in faq:
+    with st.expander(qtext):
+        st.write(a)
 
-# ------------------------------------------------------------------ 5. AI·데이터 (가볍게)
-with st.expander("🔒 AI와 데이터는 이렇게 써요"):
-    st.markdown(
-        "- 답한 내용은 응답을 만들기 위해 **Google Gemini**로 보내져요.\n"
-        "- 로그인이 없고, 체험 기록은 **이 브라우저 창에만** 남아요. 창을 닫거나 '처음부터 다시'를 누르면 지워져요.\n"
-        "- 시연 버전은 Gemini 무료 등급을 써서 입력이 Google 서비스 개선에 쓰일 수 있어요. "
-        "**이름·연락처 같은 개인정보는 넣지 마세요.**\n"
-        "- AI는 틀릴 수 있어요. 그래서 자료는 공식 기관 목록 안에서만 고르고, AI 답이 규칙에 어긋나면 "
-        "다시 요청하거나 미리 준비한 답으로 바꿔요."
-    )
+st.write("")
+with st.container(border=True):
+    a, b = st.columns([3, 1], vertical_alignment="center")
+    a.markdown("**💬 써 보니 어땠나요?** 불편했던 점이나 있었으면 하는 기능을 알려 주세요.")
+    if b.button("의견 보내기", use_container_width=True, key="ab_fb"):
+        st.switch_page("views/feedback.py")
 
 team = site.get("team", {})
 if team.get("members"):   # 팀원 이름은 data/site.json에 넣으면 표시
-    st.markdown(f'<div class="ab-src" style="margin-top:20px">팀 {team.get("name", "네잎클로버")} · '
+    st.markdown(f'<div class="clover-muted" style="margin-top:20px;font-size:.8rem">팀 {team.get("name", "네잎클로버")} · '
                 f'{" · ".join(team["members"])}</div>', unsafe_allow_html=True)
 ui.footer()
