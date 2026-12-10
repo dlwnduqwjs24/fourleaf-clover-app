@@ -79,7 +79,7 @@ if res:
             st.caption("비유는 이해를 돕는 다리일 뿐이에요. 안 맞는 곳까지 알아야 잘못 기억하지 않아요.")
 
         st.markdown(
-            f'<div class="clover-hero" style="padding:22px 28px;margin-top:10px"><div class="eyebrow">한 줄 요약</div>'
+            f'<div class="clover-callout"><div class="eyebrow">한 줄 요약</div>'
             f'<div style="font-size:1.35rem;font-weight:800;margin-top:6px">{r["one_liner"]}</div></div>',
             unsafe_allow_html=True,
         )

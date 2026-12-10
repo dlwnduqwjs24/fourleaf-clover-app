@@ -3,7 +3,7 @@ import streamlit as st
 
 from core import data, ui
 
-ui.setup("소개")
+ui.setup("소개", tools="footer")
 site = data.site()
 
 st.markdown("""
@@ -11,15 +11,13 @@ st.markdown("""
 .ab-sec { font-size: .8rem; font-weight: 800; color: #059669; letter-spacing: .06em; margin: 36px 0 4px; }
 .ab-h { font-size: 1.5rem; font-weight: 800; line-height: 1.35; margin: 0 0 14px; word-break: keep-all; }
 .ab-card { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:18px 20px; height:100%; word-break: keep-all; }
-.ab-card .i { font-size: 1.6rem; }
+.ab-card .i { display:flex; }
 .ab-card .t { font-weight: 800; font-size: 1.05rem; margin: 6px 0 4px; }
 .ab-card .d { color:#6B7280; font-size: .93rem; line-height: 1.55; }
-.ab-num { width:30px; height:30px; border-radius:50%; background:#111827; color:#fff; display:flex; align-items:center;
+.ab-num { width:30px; height:30px; border-radius:50%; background:#ECFDF5; color:#059669; display:flex; align-items:center;
   justify-content:center; font-weight:800; margin-bottom:8px; }
 .ab-role { display:flex; gap:12px; align-items:flex-start; padding: 12px 0; border-top: 1px solid #F3F4F6; word-break: keep-all; }
 .ab-role:first-child { border-top: none; padding-top: 0; }
-.ab-role .ic { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-  font-size:1.25rem; flex: 0 0 auto; }
 .ab-role .n { font-weight: 800; }
 .ab-role .o { color:#374151; font-size:.93rem; }
 .ab-role .g { color:#6B7280; font-size:.85rem; margin-top:2px; }
@@ -29,7 +27,7 @@ st.markdown("""
 st.markdown(
     """<div class="clover-hero">
       <div class="eyebrow">네잎클로버 소개</div>
-      <h1>AI 활용법,<br>보지 말고 써보세요</h1>
+      <h1>좋은 AI 활용법을<br>먼저 써 보는 곳</h1>
       <p>네잎클로버는 좋은 AI 활용법을 <b>설정 없이 먼저 써 보고</b>,<br>
       마음에 들면 <b>내 AI로 그대로 가져가게</b> 도와주는 체험 플랫폼이에요.</p>
     </div>""",
@@ -39,7 +37,7 @@ st.markdown(
 
 def cards(items: list[tuple[str, str, str]]) -> None:
     for col, (i, t, d) in zip(st.columns(len(items)), items):
-        col.markdown(f'<div class="ab-card"><div class="i">{i}</div><div class="t">{t}</div><div class="d">{d}</div></div>',
+        col.markdown(f'<div class="ab-card"><div class="i">{ui.role_badge(i, 38) if i in ui.ROLE_ICON else ui.icon(i, 26, ui.TOKENS["primary"])}</div><div class="t">{t}</div><div class="d">{d}</div></div>',
                      unsafe_allow_html=True)
 
 
@@ -47,26 +45,26 @@ def cards(items: list[tuple[str, str, str]]) -> None:
 st.markdown('<div class="ab-sec">이런 분께 좋아요</div><div class="ab-h">AI는 매일 쓰는데, 늘 답만 받고 끝난다면</div>',
             unsafe_allow_html=True)
 cards([
-    ("🙋", "답만 받고 끝나는 분", "과제·문제 풀이에 AI를 쓰지만, 정작 공부에 도움이 되는지는 잘 모르겠는 분"),
-    ("📺", "영상은 봤는데 막힌 분", "AI 활용법 영상을 보고 따라 하려다 가입·설정·프롬프트에서 멈춘 분"),
-    ("🎯", "제대로 써 보고 싶은 분", "내 공부 방식에 맞는 AI 활용법을 찾아, 꾸준히 쓰고 싶은 분"),
+    ("message-circle", "답만 받고 끝나는 분", "과제·문제 풀이에 AI를 쓰지만, 정작 공부에 도움이 되는지는 잘 모르겠는 분"),
+    ("player-play", "영상은 봤는데 막힌 분", "AI 활용법 영상을 보고 따라 하려다 가입·설정·프롬프트에서 멈춘 분"),
+    ("target", "제대로 써 보고 싶은 분", "내 공부 방식에 맞는 AI 활용법을 찾아, 꾸준히 쓰고 싶은 분"),
 ])
 
 # ------------------------------------------------------------------ 할 수 있는 것
 st.markdown('<div class="ab-sec">할 수 있는 것</div><div class="ab-h">써 보고, 고르고, 가져가요</div>', unsafe_allow_html=True)
 cards([
-    ("🍀", "체험관에서 써 보기", "프롬프트와 설정은 네잎클로버가 미리 해 두었어요. 고르고 답하기만 하면 돼요."),
-    ("⚡", "빠른 코스 또는 직접 해보기", "2~3분 빠른 코스로 둘러보거나, AI가 내 답을 읽고 그 자리에서 만들어 주는 직접 해보기로 깊게 써 봐요."),
-    ("📦", "내 환경으로 가져가기", "필요한 활용법만 골라, 내 AI에 붙여 넣을 프롬프트와 순서를 받아 가요."),
+    ("layout-grid", "체험관에서 써 보기", "프롬프트와 설정은 네잎클로버가 미리 해 두었어요. 고르고 답하기만 하면 돼요."),
+    ("bolt", "빠른 코스 또는 직접 해보기", "2~3분 빠른 코스로 둘러보거나, AI가 내 답을 읽고 그 자리에서 만들어 주는 직접 해보기로 깊게 써 봐요."),
+    ("package", "내 환경으로 가져가기", "필요한 활용법만 골라, 내 AI에 붙여 넣을 프롬프트와 순서를 받아 가요."),
 ])
 
 # ------------------------------------------------------------------ 열린 체험
-st.markdown('<div class="ab-sec">지금 열린 체험</div><div class="ab-h">🏫 AI로 나만의 맞춤형 대학 만들기</div>',
+st.markdown('<div class="ab-sec">지금 열린 체험</div><div class="ab-h">AI로 나만의 맞춤형 대학 만들기</div>',
             unsafe_allow_html=True)
 left, right = st.columns([1.5, 1], gap="large")
 with left:
     rows = "".join(
-        f'<div class="ab-role"><div class="ic" style="background:{ui.ROLE_COLORS[r["key"]]}1A">{r["icon"]}</div>'
+        f'<div class="ab-role">{ui.role_badge(r["key"], 40)}'
         f'<div><div class="n">{r["name"]} · {r["ko"]}</div><div class="o">{r["one_line"]}</div>'
         f'<div class="g">얻는 것: {r["you_get"]}</div></div></div>' for r in data.roles()["roles"])
     st.markdown(f'<div class="ab-card">{rows}</div>', unsafe_allow_html=True)
@@ -76,9 +74,9 @@ with right:
                 '서로의 결과를 이어받아 공부를 도와요. 예를 들어 시험에서 헷갈린 개념은 '
                 '룸메이트의 비유와 자료 큐레이터의 학습물에 먼저 표시돼요.</div></div>', unsafe_allow_html=True)
     st.write("")
-    if st.button("⚡ 빠른 코스 · 2~3분", type="primary", use_container_width=True, key="ab_quick"):
+    if st.button("빠른 코스 · 2~3분", type="primary", use_container_width=True, key="ab_quick", icon=ui.MATERIAL["quick"]):
         st.switch_page("views/quick.py")
-    if st.button("직접 해보기 →", use_container_width=True, key="ab_full"):
+    if st.button("직접 해보기", use_container_width=True, key="ab_full", icon=ui.MATERIAL["hub"]):
         st.switch_page("views/hub.py")
 
 # ------------------------------------------------------------------ 이용 방법
@@ -102,7 +100,7 @@ faq = [
      "직접 해보기는 AI가 내 답을 읽고 커리큘럼·질문·시험·비유를 그 자리에서 새로 만들어요."),
     ("어떤 AI를 쓰나요?", "Google Gemini를 써요. AI가 만든 결과에는 '🤖 AI가 만든 결과' 같은 표시가 붙어요."),
     ("내 기록은 저장되나요?",
-     "체험 기록은 지금 쓰는 브라우저 창에만 남아요. 창을 닫거나 ⚙️ 설정의 '처음부터 다시'를 누르면 지워져요."),
+     "체험 기록은 지금 쓰는 브라우저 창에만 남아요. 창을 닫거나 톱니바퀴(설정) 버튼의 '전체 초기화'를 누르면 지워져요."),
     ("입력한 내용은 어디로 가나요?",
      "답을 만들기 위해 Google Gemini로 보내져요. 지금 버전은 Gemini 무료 등급을 써서 입력이 Google 서비스 개선에 쓰일 수 "
      "있으니, 이름·연락처 같은 개인정보는 넣지 마세요."),
@@ -120,8 +118,8 @@ for qtext, a in faq:
 st.write("")
 with st.container(border=True):
     a, b = st.columns([3, 1], vertical_alignment="center")
-    a.markdown("**💬 써 보니 어땠나요?** 불편했던 점이나 있었으면 하는 기능을 알려 주세요.")
-    if b.button("의견 보내기", use_container_width=True, key="ab_fb"):
+    a.markdown("**써 보니 어땠나요?** 불편했던 점이나 있었으면 하는 기능을 알려 주세요.")
+    if b.button("의견 보내기", use_container_width=True, key="ab_fb", icon=ui.MATERIAL["feedback"]):
         st.switch_page("views/feedback.py")
 
 team = site.get("team", {})

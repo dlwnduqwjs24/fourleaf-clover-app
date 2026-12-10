@@ -4,7 +4,7 @@ import streamlit as st
 from core import data, feedback, ui
 from core import takehome as th
 
-ui.setup("가져가기")
+ui.setup("가져가기", tools="footer")
 ui.steps("takehome")
 ss = st.session_state
 st.markdown("# 📦 내 환경으로 가져가기")
@@ -42,8 +42,8 @@ if len(secs) > 1:
     flow = "".join(
         f'<div style="margin:4px 0"><b>{i}.</b> {s["title"].split(" · ")[0]} — {th.FLOW[s["role"]]}</div>'
         for i, s in enumerate(secs, 1))
-    st.markdown(f'<div class="clover-hero" style="padding:22px 28px;margin:10px 0 14px">'
-                f'<div class="eyebrow">🔗 이렇게 이어 쓰면 좋아요</div><div style="margin-top:8px">{flow}</div></div>',
+    st.markdown(f'<div class="clover-callout">'
+                f'<div class="eyebrow">이렇게 이어 쓰면 좋아요</div><div style="margin-top:8px">{flow}</div></div>',
                 unsafe_allow_html=True)
 
 c1, c2 = st.columns([3, 1.2])

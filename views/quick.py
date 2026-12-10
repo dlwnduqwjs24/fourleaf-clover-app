@@ -7,7 +7,7 @@ from core import data, feedback, state, ui
 from librarian.render import domino_stage, esc
 from quick import engine as q
 
-ui.setup("빠른 코스")
+ui.setup("빠른 코스", tools="none")
 ss = st.session_state
 ss.setdefault("qc_step", 0)
 roles = {r["key"]: r for r in data.roles()["roles"]}
@@ -15,10 +15,14 @@ QC_STATE = ["qc_goal", "qc_lib", "qc_lib_anim", "qc_lib_just", "qc_tut", "qc_gra
 
 st.markdown("""<style>
 .qc-top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin: 0 0 14px; }
-.qc-badge { background: linear-gradient(135deg,#F59E0B,#F97316); color:#fff; font-weight:800; border-radius:999px;
-  padding:6px 14px; font-size:.85rem; white-space: nowrap; }
+.qc-badge { display:inline-flex; align-items:center; gap:5px; background:#FFFBEB; color:#B45309; font-weight:800;
+  border-radius:999px; padding:5px 12px 5px 9px; font-size:.82rem; white-space: nowrap; }
+.qc-top .clover-step { gap:5px; }
+.qc-top .clover-step.now svg { stroke:#fff; }
+.qc-topic { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; margin:6px 0 2px; }
+.qc-topic .ico { width:38px; height:38px; border-radius:11px; background:#ECFDF5; display:flex; align-items:center; justify-content:center; }
+.qc-week .m svg, .qc-week .c svg { margin-right:3px; }
 .qc-head { display:flex; gap:14px; align-items:center; margin: 4px 0 12px; }
-.qc-head .ic { width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; }
 .qc-head .t { font-size:1.45rem; font-weight:800; line-height:1.2; }
 .qc-head .d { color:#6B7280; margin-top:2px; }
 .qc-week { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:14px 16px; height:100%; word-break:keep-all; }
@@ -61,23 +65,35 @@ def next_person() -> None:   # 버튼 콜백: 전체 초기화 후 빠른 코스
     ss._reset_msg = "처음부터 다시 시작해요. 다음 분, 주제를 골라 주세요!"
 
 
+STEP_ICON = {"topic": "target", **ui.ROLE_ICON}
+TOPIC_ICON = {"rates": "chart-line", "derivative": "math-function", "newton": "apple", "python-loop": "brand-python"}
+
+
+def topic_icon(t: dict, size: int = 20) -> str:
+    return ui.icon(TOPIC_ICON.get(t["key"], "notebook"), size, ui.TOKENS["primary"])
+
+
 def stepper(cur: int) -> None:
     chips = "".join(
-        f'<span class="clover-step {"now" if i == cur else ("done" if i < cur else "")}">{ic} {nm}</span>'
-        for i, (_, ic, nm) in enumerate(q.STEPS))
-    st.markdown(f'<div class="qc-top"><span class="qc-badge">⚡ 빠른 코스 · 2~3분</span>'
-                f'<div class="clover-steps" style="margin:0">{chips}</div></div>', unsafe_allow_html=True)
+        f'<span class="clover-step {"now" if i == cur else ("done" if i < cur else "")}">'
+        f'{ui.icon(STEP_ICON[k], 14)} {nm}{" ✓" if i < cur else ""}</span>'
+        for i, (k, _, nm) in enumerate(q.STEPS))
+    with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute", key="qc_topbar"):
+        st.markdown(f'<div class="qc-top"><span class="qc-badge">{ui.icon("bolt", 14)} 빠른 코스 · 2~3분</span>'
+                    f'<div class="clover-steps" style="margin:0">{chips}</div></div>', unsafe_allow_html=True)
+        ui.settings_button()
 
 
 def head(key: str, what: str) -> None:
     r = roles[key]
-    st.markdown(f'<div class="qc-head"><div class="ic" style="background:{ui.ROLE_COLORS[key]}1A">{r["icon"]}</div>'
+    st.markdown(f'<div class="qc-head">{ui.role_badge(key, 52)}'
                 f'<div><div class="t">{r["name"]} · {r["ko"]}</div><div class="d">{what}</div></div></div>',
                 unsafe_allow_html=True)
 
 
 def real(key: str) -> None:
-    st.markdown(f'<div class="clover-faint" style="margin-top:14px">🗣️ {q.REAL[key]}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="clover-faint" style="margin-top:14px">{ui.icon("info-circle", 13)} {q.REAL[key]}</div>',
+                unsafe_allow_html=True)
 
 
 def nav(ready: bool) -> None:
@@ -112,20 +128,22 @@ if step == 0 or not ss.get("qc_topic"):
         for col, t in zip(st.columns(2), ts[row:row + 2]):
             with col, st.container(border=True):
                 st.markdown(ui.tag(t["subject"], "gray"), unsafe_allow_html=True)
-                st.markdown(f"#### {t['icon']} {t['title']}")
+                st.markdown(f'<div class="qc-topic"><span class="ico">{topic_icon(t)}</span>{esc(t["title"])}</div>',
+                            unsafe_allow_html=True)
                 st.markdown(f'<div class="clover-muted">{esc(t["one_line"])}</div>', unsafe_allow_html=True)
-                if st.button("이 주제로 시작 →", key=f"qc_pick_{t['key']}", type="primary", use_container_width=True):
+                if st.button("이 주제로 시작", key=f"qc_pick_{t['key']}", icon=":material/arrow_forward:",
+                             use_container_width=True):
                     clear_topic_state()
                     ss.qc_topic = t["key"]
                     go(1)
-    st.markdown('<div class="clover-faint" style="margin-top:14px">🗣️ 빠른 코스는 미리 만들어 둔 예시로 진행해요. '
+    st.markdown(f'<div class="clover-faint" style="margin-top:14px">{ui.icon("info-circle", 13)} 빠른 코스는 미리 만들어 둔 예시로 진행해요. '
                 '맞춤형 대학의 \'직접 해보기\'에서는 AI가 내 답을 읽고 그 자리에서 만들어요.</div>', unsafe_allow_html=True)
     ui.footer()
     st.stop()
 
 t = q.topic(ss.qc_topic)
 tl, tr = st.columns([5, 1], vertical_alignment="center")
-tl.markdown(f'<div class="clover-muted">주제 · <b style="color:#111827">{t["icon"]} {esc(t["title"])}</b> '
+tl.markdown(f'<div class="clover-muted">주제 · <b style="color:#111827">{topic_icon(t, 16)} {esc(t["title"])}</b> '
             f'({esc(t["subject"])})</div>', unsafe_allow_html=True)
 if tr.button("주제 바꾸기", type="tertiary", key="qc_change"):
     go(0)
@@ -150,10 +168,11 @@ if step == 1:
         if c2.button("다시 고르기", type="tertiary", key="qc_regoal"):
             del ss["qc_goal"]
             st.rerun()
-        st.markdown("#### 📅 나만의 4주 커리큘럼 " + ui.tag("빠른 코스용 예시", "gray"), unsafe_allow_html=True)
+        st.markdown("#### 나만의 4주 커리큘럼 " + ui.tag("빠른 코스용 예시", "gray"), unsafe_allow_html=True)
         for i, (col, w) in enumerate(zip(st.columns(4), adv["weeks"])):
             col.markdown(f'<div class="qc-week"><div class="w">{i + 1}주차</div><div class="t">{esc(w["title"])}</div>'
-                         f'<div class="m">📎 {esc(w["material"])}</div><div class="c">🎯 {esc(w["check"])}</div></div>',
+                         f'<div class="m">{ui.icon("file-text", 14)}{esc(w["material"])}</div>'
+                         f'<div class="c">{ui.icon("target", 14)}{esc(w["check"])}</div></div>',
                          unsafe_allow_html=True)
     real("advisor")
     nav(g is not None)
@@ -244,7 +263,7 @@ elif step == 4:
             ss.qc_graded = q.grade(t, ans)
             st.rerun()
     else:
-        st.markdown(f"#### 📝 {graded['total']}문제 중 {graded['score']}개 맞혔어요")
+        st.markdown(f"#### {graded['total']}문제 중 {graded['score']}개 맞혔어요")
         c1, c2 = st.columns(2)
         with c1:
             st.markdown("**✏️ 오답 노트**")
@@ -306,7 +325,7 @@ else:
         for role, title, items in cards:
             state.add_setting_card(role, title, items)
         ss.qc_cards = True
-    st.markdown("#### 📦 내 AI에서 똑같이 쓰기")
+    st.markdown("#### 내 AI에서 똑같이 쓰기")
     st.markdown(f'<div class="clover-muted">\'{esc(t["title"])}\'이(가) 채워진 프롬프트예요. 복사해서 ChatGPT·Gemini·Claude나 '
                 'Gemini Notebook에 붙여 넣으면 같은 방식으로 이어서 쓸 수 있어요.</div>', unsafe_allow_html=True)
     for tab, (_, title, items) in zip(st.tabs([title for _, title, _ in cards]), cards):

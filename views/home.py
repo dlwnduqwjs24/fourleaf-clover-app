@@ -1,72 +1,71 @@
-"""체험관 첫 화면: 플랫폼 소개 + 체험 목록(data/experiences.json)"""
+"""체험관: 체험 목록(data/experiences.json). 플랫폼 소개는 홈(landing)에서 한다."""
 import streamlit as st
 
 from core import data, ui
 
-ui.setup("체험관")
+ui.setup("체험관", tools="footer")
+I = ui.icon
 
-st.markdown(
-    """<div class="clover-hero">
-      <div class="eyebrow">AI 활용 체험 플랫폼 · 네잎클로버</div>
-      <h1>AI 활용법,<br>보지 말고 써보세요</h1>
-      <p>설정은 네잎클로버가 미리 해 두었어요. 고르고 답하기만 하면 좋은 AI 활용법을 직접 체험하고,<br>
-      체험한 그대로 내 AI로 가져갈 수 있어요.</p>
-    </div>""",
-    unsafe_allow_html=True,
-)
+st.markdown("""
+<style>
+.ex-h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.025em; margin: 6px 0 4px; padding: 0; }
+.ex-lead { color: #6B7280; margin: 0 0 26px; word-break: keep-all; }
+.st-key-ex_ready { border: 1px solid #E5E7EB; border-radius: 20px; padding: 26px 28px !important; }
+.ex-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:.8rem; font-weight:700; color:#6B7280; }
+.ex-meta .on { color:#059669; background:#ECFDF5; border-radius:999px; padding:3px 10px; }
+.ex-meta .dot { color:#D1D5DB; }
+.ex-t { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin: 10px 0 6px; word-break: keep-all; }
+.ex-d { color: #4B5563; line-height: 1.65; word-break: keep-all; margin-bottom: 16px; }
+.ex-roles { display:grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.ex-role { display:flex; flex-direction:column; gap:8px; padding: 12px; border-radius: 14px; background: #F6F7F9; word-break: keep-all; }
+.ex-role b { font-size: .9rem; }
+.ex-role span { display:block; margin-top:3px; font-size: .78rem; color: #6B7280; line-height: 1.5; }
+.ex-way { font-size: .82rem; color: #6B7280; margin-top: 6px; line-height: 1.5; word-break: keep-all; }
+.ex-soon-h { font-size: .8rem; font-weight: 800; color: #9CA3AF; letter-spacing: .04em; margin: 40px 0 10px; }
+.ex-soon { border: 1px dashed #E5E7EB; border-radius: 16px; padding: 18px 20px; color: #9CA3AF; height: 100%; }
+.ex-soon b { display:flex; align-items:center; gap:7px; color: #6B7280; font-size: 1rem; margin-bottom: 4px; }
+.ex-soon div { font-size: .85rem; }
+@media (max-width: 900px) { .ex-roles { grid-template-columns: repeat(2, 1fr); } }
+</style>
+""", unsafe_allow_html=True)
 
-c1, c2, c3 = st.columns(3)
-for col, (icon, title, body) in zip(
-    (c1, c2, c3),
-    [("⚡", "설정 없이 바로", "도구 가입, 프롬프트 작성 없이 웹에서 바로 써 봐요."),
-     ("🧠", "왜 좋은지 알면서", "역할마다 이 방식이 좋은 이유와 얻는 것을 함께 보여줘요."),
-     ("📦", "내 환경으로", "필요한 활용법만 골라, 내 AI에서 똑같이 쓰는 프롬프트와 설정을 받아 가요.")],
-):
-    with col, st.container(border=True):
-        st.markdown(f"#### {icon} {title}")
-        st.write(body)
-
-st.markdown("### 🍀 체험관")
-st.caption("체험마다 'AI 활용법을 직접 써 보기 → 내 환경으로 가져가기' 순서로 진행돼요.")
+st.markdown('<div class="ex-h1">어떤 AI 활용법을 써 볼까요?</div>'
+            '<p class="ex-lead">체험마다 ‘직접 써 보기 → 내 AI로 가져가기’ 순서로 진행돼요.</p>',
+            unsafe_allow_html=True)
 
 exps = data.experiences()
 ready = [e for e in exps if e["status"] == "ready"]
 soon = [e for e in exps if e["status"] != "ready"]
-
-# 열려 있는 체험: 크게
 roles = data.roles()["roles"]
+
 for e in ready:
-    with st.container(border=True):
-        left, right = st.columns([2.4, 1], vertical_alignment="center")
+    with st.container(key="ex_ready" if e["key"] == "ai-university" else f"ex_{e['key']}_box"):
+        left, right = st.columns([2.6, 1], gap="large", vertical_alignment="center")
         with left:
-            st.markdown(ui.tag("추천") + (ui.tag(e["minutes"], "gray") if e.get("minutes") else "")
-                        + "".join(ui.tag(t, "gray") for t in e.get("tags", [])), unsafe_allow_html=True)
-            st.markdown(f"### {e['icon']} {e['title']}")
-            st.write(e["one_line"])
-            if e["key"] == "ai-university":
-                chips = "".join(
-                    f'<span class="clover-step" style="display:inline-flex;margin:0 6px 6px 0">{r["icon"]} {r["name"]} · {r["ko"]}</span>'
-                    for r in roles)
-                st.markdown(chips, unsafe_allow_html=True)
+            meta = '<span class="on">지금 체험 가능</span>' + "".join(
+                f'<span class="dot">·</span><span>{x}</span>' for x in [e.get("minutes", "")] + e.get("tags", []) if x)
+            st.markdown(f'<div class="ex-meta">{meta}</div><div class="ex-t">{e["title"]}</div>'
+                        f'<div class="ex-d">{e["one_line"]}</div>', unsafe_allow_html=True)
         with right:
             if e["key"] == "ai-university":
-                if st.button("⚡ 빠른 코스 · 2~3분", key="exp_quick", type="primary", use_container_width=True):
+                if st.button("빠른 코스 · 2~3분", key="exp_quick", type="primary", icon=ui.MATERIAL["quick"],
+                             use_container_width=True):
                     st.switch_page("views/quick.py")
-                st.caption("주제만 고르면 다섯 역할을 한 번에 맛볼 수 있어요")
-                if st.button("직접 해보기 →", key=f"exp_{e['key']}", use_container_width=True):
+                if st.button("직접 해보기", key=f"exp_{e['key']}", icon=ui.MATERIAL["hub"], use_container_width=True):
                     st.switch_page(e["page"])
-                st.caption("AI가 내 답을 읽고 그 자리에서 만들어요")
-            elif st.button("체험 시작하기 →", key=f"exp_{e['key']}", type="primary", use_container_width=True):
+                st.markdown('<div class="ex-way">빠른 코스는 주제를 고르고 선택지만 눌러요. '
+                            '직접 해보기는 AI가 내 답을 읽고 그 자리에서 만들어요.</div>', unsafe_allow_html=True)
+            elif st.button("체험 시작하기", key=f"exp_{e['key']}", type="primary", use_container_width=True):
                 st.switch_page(e["page"])
+        if e["key"] == "ai-university":
+            st.markdown('<div class="ex-roles">' + "".join(
+                f'<div class="ex-role">{ui.role_badge(r["key"], 32)}<div><b>{r["name"]} · {r["ko"]}</b>'
+                f'<span>{r["one_line"]}</span></div></div>' for r in roles) + '</div>', unsafe_allow_html=True)
 
-# 준비 중인 체험: 칸만
-for row in range(0, len(soon), 3):
-    cols = st.columns(3)
-    for col, e in zip(cols, soon[row:row + 3]):
-        with col, st.container(border=True):
-            st.markdown(ui.tag("준비 중", "gray"), unsafe_allow_html=True)
-            st.markdown(f"#### {e['icon']} {e['title']}")
-            st.markdown(f'<div class="clover-muted">{e["one_line"]}</div>', unsafe_allow_html=True)
-            st.button("준비 중", key=f"exp_{e['key']}", disabled=True, use_container_width=True)
+if soon:
+    st.markdown('<div class="ex-soon-h">곧 열릴 체험</div>', unsafe_allow_html=True)
+    for col, e in zip(st.columns(len(soon)), soon):
+        col.markdown(f'<div class="ex-soon"><b>{I("lock", 16)} {e["title"]}</b><div>{e["one_line"]}</div></div>',
+                     unsafe_allow_html=True)
 
 ui.footer()

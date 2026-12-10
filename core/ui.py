@@ -5,6 +5,10 @@
 """
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
 import streamlit as st
 
 from core import data, llm, replay, state
@@ -16,9 +20,10 @@ TOKENS = {
     "primary_soft": "#ECFDF5",
     "accent": "#F59E0B",       # 앰버 (AI가 만든 것 표시)
     "accent_soft": "#FFFBEB",
-    "bg": "#F7FAF8",
+    "bg": "#FFFFFF",
+    "soft": "#F6F7F9",         # 옅은 면(상자 대신 구분)
     "card": "#FFFFFF",
-    "border": "#E5E7EB",
+    "border": "#ECEEF1",
     "text": "#111827",
     "muted": "#6B7280",
     "radius": "16px",
@@ -32,6 +37,36 @@ ROLE_PAGES = {
     "advisor": "views/advisor.py", "librarian": "views/librarian.py", "tutor": "views/tutor.py",
     "examiner": "views/examiner.py", "roommate": "views/roommate.py", "takehome": "views/takehome.py",
 }
+
+# 이모지 대신 쓰는 선 아이콘 (Tabler Icons, MIT) — assets/icons.json
+ROLE_ICON = {"advisor": "compass", "librarian": "books", "tutor": "message-circle", "examiner": "clipboard-check",
+             "roommate": "sofa", "takehome": "package", "quick": "bolt", "hub": "school"}
+# Streamlit 버튼·링크·메뉴용(구글 Material 아이콘)
+MATERIAL = {"advisor": ":material/explore:", "librarian": ":material/local_library:", "tutor": ":material/forum:",
+            "examiner": ":material/assignment_turned_in:", "roommate": ":material/weekend:",
+            "takehome": ":material/inventory_2:", "hub": ":material/school:", "quick": ":material/bolt:",
+            "home": ":material/home:", "experiences": ":material/grid_view:", "about": ":material/info:",
+            "feedback": ":material/chat:", "settings": ":material/settings:"}
+
+
+@lru_cache(maxsize=1)
+def _icons() -> dict:
+    return json.loads((Path(__file__).resolve().parent.parent / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"]
+
+
+def icon(name: str, size: int = 20, color: str = "currentColor", stroke: float = 1.8) -> str:
+    """HTML 안에 넣는 선 아이콘(SVG)"""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+            f'stroke="{color}" stroke-width="{stroke}" stroke-linecap="round" stroke-linejoin="round" '
+            f'style="vertical-align:-0.18em;flex:0 0 auto">{_icons()[name]}</svg>')
+
+
+def role_badge(key: str, size: int = 40) -> str:
+    """역할 색 바탕 + 선 아이콘 배지"""
+    c = ROLE_COLORS.get(key, TOKENS["primary"])
+    return (f'<span class="clover-badge" style="width:{size}px;height:{size}px;background:{c}14;color:{c}">'
+            f'{icon(ROLE_ICON.get(key, "clover"), int(size * .52), c)}</span>')
+
 
 T = TOKENS
 CSS = f"""
@@ -49,7 +84,6 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 /* 카드: st.container(border=True) */
 [data-testid="stVerticalBlockBorderWrapper"] {{
   background: {T['card']}; border-radius: {T['radius']} !important; border-color: {T['border']} !important;
-  box-shadow: 0 1px 2px rgba(16,24,40,.04);
 }}
 /* 버튼 */
 .stButton > button, .stDownloadButton > button {{
@@ -70,18 +104,21 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-tag.gray {{ background: #F3F4F6; color: {T['muted']}; }}
 .clover-tag.amber {{ background: {T['accent_soft']}; color: #B45309; }}
 
-/* 히어로 */
-.clover-hero {{ border-radius: 24px; padding: 44px 44px 40px; color: #fff; margin-bottom: 28px;
-  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.18) 0, rgba(255,255,255,0) 40%),
-              linear-gradient(135deg, #047857 0%, #059669 55%, #10B981 100%); }}
-.clover-hero .eyebrow {{ font-size: .85rem; font-weight: 700; opacity: .85; letter-spacing: .04em; }}
-.clover-hero h1 {{ color: #fff; font-size: 2.6rem; line-height: 1.2; margin: .4rem 0 .6rem; }}
-.clover-hero p {{ font-size: 1.05rem; opacity: .92; margin: 0; }}
+/* 히어로: 상자 없이 큰 글씨 (템플릿 같은 초록 상자 대신) */
+.clover-hero {{ padding: 8px 0 26px; margin-bottom: 18px; border-bottom: 1px solid {T['border']}; }}
+.clover-hero .eyebrow {{ display:flex; align-items:center; gap:6px; font-size: .85rem; font-weight: 700; color: {T['primary']}; }}
+.clover-hero h1 {{ color: {T['text']}; font-size: 2.5rem; font-weight: 800; line-height: 1.22; letter-spacing: -0.03em;
+  margin: .5rem 0 .7rem; padding: 0; word-break: keep-all; }}
+.clover-hero p {{ font-size: 1.05rem; color: #4B5563; margin: 0; line-height: 1.65; word-break: keep-all; }}
+/* 강조 상자 대신 쓰는 옅은 면 + 왼쪽 선 */
+.clover-callout {{ background: {T['soft']}; border-left: 3px solid {T['primary']}; border-radius: 0 {T['radius_sm']} {T['radius_sm']} 0;
+  padding: 16px 20px; margin: 10px 0 14px; word-break: keep-all; }}
+.clover-callout .eyebrow {{ font-size: .8rem; font-weight: 700; color: {T['primary']}; }}
+.clover-badge {{ display:inline-flex; align-items:center; justify-content:center; border-radius: 12px; flex: 0 0 auto; }}
 
 /* 역할 페이지 머리 */
 .clover-role-head {{ display:flex; gap:18px; align-items:center; margin: 6px 0 18px; }}
-.clover-role-icon {{ width:64px; height:64px; border-radius:18px; display:flex; align-items:center; justify-content:center;
-  font-size: 32px; }}
+.clover-role-head .clover-badge {{ border-radius: 18px; }}
 .clover-role-head h1 {{ font-size: 2rem; margin: 0; padding: 0; }}
 .clover-role-head .sub {{ color: {T['muted']}; margin-top: 2px; }}
 
@@ -102,7 +139,11 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 [class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] p {{ color: {T['primary_dark']}; }}
 [class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['text']}; border-color: {T['text']}; }}
 [class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
-[class*="st-key-stp_hub"] a[data-testid="stPageLink-NavLink"] {{ border-style: dashed; }}
+[class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {{ color: {T['muted']}; font-size: 1.05rem; }}
+[class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {{ color: {T['primary']}; }}
+[class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"],
+.st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {{ color: #fff; }}
+.st-key-stp_hub_home {{ margin-right: 6px; }}
 .st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] {{ background: {T['text']}; border: 1px solid {T['text']}; }}
 .st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
 
@@ -215,7 +256,7 @@ def tag(text: str, kind: str = "") -> str:
 
 
 def why(text: str) -> None:
-    st.markdown(f'<div class="clover-why">💡 {text}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="clover-why">{icon("bulb", 15)} {text}</div>', unsafe_allow_html=True)
 
 
 def ai_label() -> None:
@@ -235,29 +276,28 @@ def role_done(key: str) -> bool:
 
 
 def steps(current: str | None) -> None:
-    """체험 안의 이동 메뉴 겸 진행 표시줄: 🏫 맞춤형 대학 · 역할 5개(완료 ✓ / 지금 ● / 아직 ○) · 📦 가져가기.
+    """체험 안의 이동 메뉴 겸 진행 표시줄: 맞춤형 대학 · 역할 5개(완료 ✓) · 가져가기.
     맨 위 메뉴에는 역할이 없으므로, 체험 안에서는 이 줄을 눌러 오간다."""
     roles = data.roles()["roles"]
     n_cards = len(st.session_state.get("setting_cards", []))
     with st.container(horizontal=True, key="clover_steps", gap="small", vertical_alignment="center", width="content"):
         hub_state = "now" if current == "hub" else "home"
         with st.container(key=f"stp_hub_{hub_state}", width="content"):
-            st.page_link("views/hub.py", label="🏫 맞춤형 대학")
+            st.page_link("views/hub.py", label="맞춤형 대학", icon=MATERIAL["hub"])
         for r in roles:
             state = "now" if r["key"] == current else ("done" if role_done(r["key"]) else "todo")
-            mark = {"now": "●", "done": "✓", "todo": "○"}[state]
             with st.container(key=f"stp_{state}_{r['key']}", width="content"):
-                st.page_link(ROLE_PAGES[r["key"]], label=f"{mark} {r['icon']} {r['name']}")
+                st.page_link(ROLE_PAGES[r["key"]], label=r["name"] + (" ✓" if state == "done" else ""),
+                             icon=MATERIAL[r["key"]])
         state = "now" if current == "takehome" else ("done" if n_cards else "todo")
         with st.container(key=f"stp_{state}_takehome", width="content"):
-            st.page_link("views/takehome.py", label=f"📦 가져가기 {n_cards}")
+            st.page_link("views/takehome.py", label=f"가져가기 {n_cards}", icon=MATERIAL["takehome"])
 
 
 def role_header(key: str) -> None:
     r = next(x for x in data.roles()["roles"] if x["key"] == key)
-    color = ROLE_COLORS[key]
     st.markdown(
-        f'<div class="clover-role-head"><div class="clover-role-icon" style="background:{color}1A">{r["icon"]}</div>'
+        f'<div class="clover-role-head">{role_badge(key, 60)}'
         f'<div><h1>{r["name"]} · {r["ko"]}</h1><div class="sub">{r["one_line"]}</div></div></div>',
         unsafe_allow_html=True,
     )
@@ -293,7 +333,7 @@ def _reset_all() -> None:
 
 
 def _settings() -> None:
-    with st.popover("⚙️ 설정", use_container_width=False):
+    with st.popover("", icon=MATERIAL["settings"], help="시연 설정 · 처음부터 다시"):
         if llm.is_available():
             st.caption("AI 연결: ✅ 사용 가능")
         else:
@@ -316,24 +356,37 @@ def _settings() -> None:
                   help="모든 체험 기록과 가져가기를 지우고 체험관 첫 화면으로 가요. 시연 모드와 AI 응답 녹화는 남아요.")
 
 
-def setup(title: str, role: str | None = None) -> None:
+def settings_button() -> None:
+    """시연 설정(톱니바퀴) 버튼. 페이지가 직접 자리를 정할 때 쓴다."""
+    _settings()
+
+
+def setup(title: str, role: str | None = None, tools: str | None = None) -> None:
+    """role: 역할 키(진행 표시줄 + 역할 머리) 또는 'hub'(진행 표시줄만).
+    tools: 시연 설정 버튼 자리. 'top'(기본, 체험 화면) · 'footer'(홈·체험관 같은 사이트 화면) · 'none'(페이지가 직접)."""
     st.markdown(CSS, unsafe_allow_html=True)
     if st.session_state.pop("_go_home", False):
-        st.switch_page("views/home.py")
+        st.switch_page("views/landing.py")
     if msg := st.session_state.pop("_reset_msg", None):
         st.toast(msg, icon="🔄")
-    # 한 줄: (역할 화면이면) 진행 표시줄 ········ ⚙️ 설정
-    with st.container(horizontal=True, key="clover_topbar", vertical_alignment="center", gap="small",
-                      horizontal_alignment="distribute" if role else "right"):
-        if role:
-            steps(role)
-        _settings()
-    if role:
+    tools = tools or "top"
+    st.session_state._tools_footer = tools == "footer"
+    if tools == "top":
+        # 한 줄: (체험 화면이면) 진행 표시줄 ········ ⚙
+        with st.container(horizontal=True, key="clover_topbar", vertical_alignment="center", gap="small",
+                          horizontal_alignment="distribute" if role else "right"):
+            if role:
+                steps(role)
+            _settings()
+    if role and role != "hub":
         role_header(role)
 
 
 def footer() -> None:
-    st.markdown('<div class="clover-footer">🍀 팀 네잎클로버 · 창의융합프로젝트 2026<br>'
+    st.markdown('<div class="clover-footer">팀 네잎클로버 · 창의융합프로젝트 2026<br>'
                 'AI 응답은 Google Gemini로 만들어요 · 이름·연락처 같은 개인정보는 넣지 마세요<br>'
                 '자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)</div>', unsafe_allow_html=True)
-    st.page_link("views/feedback.py", label="💬 의견 보내기")
+    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+        st.page_link("views/feedback.py", label="의견 보내기", icon=MATERIAL["feedback"])
+        if st.session_state.get("_tools_footer"):
+            _settings()
