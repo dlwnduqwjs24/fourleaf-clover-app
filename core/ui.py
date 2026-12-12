@@ -15,23 +15,26 @@ from core import data, llm, replay, state
 
 # ---------------------------------------------------------------- 스타일 토큰
 TOKENS = {
-    "primary": "#059669",      # 클로버 그린 (주요 버튼·강조)
-    "primary_dark": "#065F46",
-    "primary_soft": "#ECFDF5",
+    # 디자인 팀 시안(Figma '디자인 첫 화면 초안')에 맞춘 색
+    "primary": "#133E2D",      # 진초록 (주요 버튼·강조)
+    "primary_dark": "#0B2A1E",
+    "primary_soft": "#E6EFE8",
+    "mint": "#D4E4D9",
+    "lime": "#D5F77A",         # 라임 (형광펜 강조·띠)
     "accent": "#F59E0B",       # 앰버 (AI가 만든 것 표시)
     "accent_soft": "#FFFBEB",
-    "bg": "#FFFFFF",
-    "soft": "#F6F7F9",         # 옅은 면(상자 대신 구분)
+    "bg": "#FAF9F4",           # 크림 바탕
+    "soft": "#F2F0E8",         # 옅은 면(상자 대신 구분)
     "card": "#FFFFFF",
-    "border": "#ECEEF1",
-    "text": "#111827",
-    "muted": "#6B7280",
-    "radius": "16px",
-    "radius_sm": "10px",
+    "border": "#E7E4DA",
+    "text": "#16231C",
+    "muted": "#66706A",
+    "radius": "18px",
+    "radius_sm": "12px",
 }
 ROLE_COLORS = {
-    "advisor": "#2563EB", "librarian": "#7C3AED", "tutor": "#059669",
-    "examiner": "#DC2626", "roommate": "#D97706", "takehome": "#0F766E",
+    "advisor": "#2F6BD8", "librarian": "#7C3AED", "tutor": "#16946A",
+    "examiner": "#D9483B", "roommate": "#D98A0B", "takehome": "#0F766E",
 }
 ROLE_PAGES = {
     "advisor": "views/advisor.py", "librarian": "views/librarian.py", "tutor": "views/tutor.py",
@@ -72,11 +75,27 @@ T = TOKENS
 CSS = f"""
 <style>
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+/* 제목 글꼴: 원티드 산스(OFL) — static/fonts. 바꾸려면 아래 두 줄의 파일만 바꾸면 된다 */
+@font-face {{ font-family: "Clover Display"; src: url("app/static/fonts/WantedSans-ExtraBold.woff2") format("woff2"); font-weight: 750 900; font-display: swap; }}
+@font-face {{ font-family: "Clover Display"; src: url("app/static/fonts/WantedSans-Bold.woff2") format("woff2"); font-weight: 400 749; font-display: swap; }}
 html, body, [class*="css"], .stMarkdown, button, input, textarea {{
   font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif !important;
 }}
+h1, h2, h3, .clover-display {{ font-family: "Clover Display", "Pretendard Variable", Pretendard, sans-serif !important; }}
+.hand {{ background: linear-gradient(transparent 58%, {T['lime']} 58%, {T['lime']} 92%, transparent 92%); padding: 0 .12em; }}
 html, body {{ font-size: 17px; }}
 .stApp {{ background: {T['bg']}; }}
+/* 맨 위 메뉴: 시안처럼 알약 모양, 지금 화면은 진초록 */
+[data-testid="stHeader"] {{ background: rgba(250,249,244,.92); backdrop-filter: blur(8px); border-bottom: 1px solid {T['border']}; }}
+[data-testid="stTopNavLink"] {{ border-radius: 999px; padding: 5px 14px !important; transition: background .12s; }}
+[data-testid="stTopNavLink"]:hover {{ background: {T['primary_soft']}; }}
+[data-testid="stTopNavLink"] p {{ font-weight: 600; }}
+[data-testid="stTopNavLink"][aria-current="page"] {{ background: {T['primary']}; }}
+[data-testid="stTopNavLink"][aria-current="page"] p, [data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color: #fff !important; }}
+/* 버튼: 주요 = 진초록 알약, 보조 = 테두리 알약 */
+.stButton > button, .stDownloadButton > button, [data-testid="stPageLink"] a {{ border-radius: 999px !important; }}
+.stButton > button[kind="secondary"] {{ background: transparent; border-color: {T['primary']}33; color: {T['primary']}; }}
+.stButton > button[kind="secondary"]:hover {{ border-color: {T['primary']}; color: {T['primary']}; background: #fff; }}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {{ display: none !important; }}
 .block-container {{ padding-top: 4.2rem; padding-bottom: 3rem; max-width: 1120px; }}
 h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
@@ -126,8 +145,8 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-steps {{ display:flex; gap:8px; flex-wrap: wrap; margin-bottom: 10px; }}
 .clover-step {{ display:flex; align-items:center; gap:6px; padding: 5px 12px; border-radius: 999px; font-size: .82rem;
   border: 1px solid {T['border']}; background: {T['card']}; color: {T['muted']}; font-weight: 600; }}
-.clover-step.done {{ background: {T['primary_soft']}; border-color: #A7F3D0; color: {T['primary_dark']}; }}
-.clover-step.now {{ background: {T['text']}; border-color: {T['text']}; color: #fff; }}
+.clover-step.done {{ background: {T['primary_soft']}; border-color: {T['mint']}; color: {T['primary_dark']}; }}
+.clover-step.now {{ background: {T['primary']}; border-color: {T['primary']}; color: #fff; }}
 
 /* 역할 진행 표시줄 = 체험 안의 이동 메뉴 (누르면 그 화면으로) */
 .st-key-clover_steps {{ margin-bottom: 6px; }}
@@ -135,16 +154,16 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
   border: 1px solid {T['border']}; background: {T['card']}; transition: background .12s, border-color .12s; }}
 [class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] p {{ font-size: .8rem; white-space: nowrap; font-weight: 600; color: {T['muted']}; }}
 [class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"]:hover {{ border-color: {T['primary']}; background: {T['card']}; }}
-[class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['primary_soft']}; border-color: #A7F3D0; }}
+[class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['primary_soft']}; border-color: {T['mint']}; }}
 [class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] p {{ color: {T['primary_dark']}; }}
-[class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['text']}; border-color: {T['text']}; }}
+[class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] {{ background: {T['primary']}; border-color: {T['primary']}; }}
 [class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
 [class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {{ color: {T['muted']}; font-size: 1.05rem; }}
 [class*="st-key-stp_done_"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {{ color: {T['primary']}; }}
 [class*="st-key-stp_now_"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"],
 .st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] {{ color: #fff; }}
 .st-key-stp_hub_home {{ margin-right: 6px; }}
-.st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] {{ background: {T['text']}; border: 1px solid {T['text']}; }}
+.st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] {{ background: {T['primary']}; border: 1px solid {T['primary']}; }}
 .st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
 
 /* Librarian 도미노 맵: 진짜 도미노처럼 — 점 무늬 · 기울어짐 · 쓰러지는 애니메이션 */
@@ -205,7 +224,7 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 
 .dmn-ask {{ font-size: 1.2rem; font-weight: 800; margin: 6px 0 12px; line-height: 1.45; }}
 .dmn-ask .eb {{ display:block; font-size: .8rem; color: #7C3AED; font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }}
-[class*="st-key-dmnopts"] .stButton > button {{ min-height: 92px; border-radius: 16px; border: 1.5px solid {T['border']};
+[class*="st-key-dmnopts"] .stButton > button {{ min-height: 92px; border-radius: 16px !important; border: 1.5px solid {T['border']};
   background: #fff; justify-content: flex-start; text-align: left; padding: 14px 18px; font-weight: 600;
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }}
 [class*="st-key-dmnopts"] .stButton > button > div {{ justify-content: flex-start; width: 100%; }}
@@ -340,6 +359,9 @@ def _settings() -> None:
             st.caption("AI 연결: ⚠️ API 키 없음 → 준비된 대체 응답으로 동작")
         st.toggle("시연 모드 (리허설 응답 재생)", key="demo_mode", disabled=not replay.has_recording(),
                   help="data/demo/recording.json 에 저장된 실제 AI 응답을 재생해요. 녹화가 없으면 꺼져 있어요.")
+        st.session_state.setdefault("input_lock", True)
+        st.toggle("직접 입력 잠금 (시연용)", key="input_lock",
+                  help="켜 두면 맞춤형 대학의 '다른 주제 직접 입력'을 쓸 수 없어요. 시연 중에는 준비된 주제로만 진행해요.")
         if st.session_state.get("llm_log"):
             st.download_button("이번 AI 응답 기록 내려받기", data=replay.export_json(), file_name="recording.json",
                                mime="application/json")

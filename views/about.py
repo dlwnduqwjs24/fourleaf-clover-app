@@ -8,13 +8,13 @@ site = data.site()
 
 st.markdown("""
 <style>
-.ab-sec { font-size: .8rem; font-weight: 800; color: #059669; letter-spacing: .06em; margin: 36px 0 4px; }
+.ab-sec { font-size: .8rem; font-weight: 800; color: #133E2D; letter-spacing: .06em; margin: 36px 0 4px; }
 .ab-h { font-size: 1.5rem; font-weight: 800; line-height: 1.35; margin: 0 0 14px; word-break: keep-all; }
 .ab-card { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:18px 20px; height:100%; word-break: keep-all; }
 .ab-card .i { display:flex; }
 .ab-card .t { font-weight: 800; font-size: 1.05rem; margin: 6px 0 4px; }
 .ab-card .d { color:#6B7280; font-size: .93rem; line-height: 1.55; }
-.ab-num { width:30px; height:30px; border-radius:50%; background:#ECFDF5; color:#059669; display:flex; align-items:center;
+.ab-num { width:30px; height:30px; border-radius:50%; background:#E6EFE8; color:#133E2D; display:flex; align-items:center;
   justify-content:center; font-weight:800; margin-bottom:8px; }
 .ab-role { display:flex; gap:12px; align-items:flex-start; padding: 12px 0; border-top: 1px solid #F3F4F6; word-break: keep-all; }
 .ab-role:first-child { border-top: none; padding-top: 0; }

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="220" height="48" viewBox="0 0 220 48">
   <g transform="translate(24,24)">
-    <g fill="#059669">
+    <g fill="#133E2D">
       <circle cx="-7" cy="-7" r="8"/><circle cx="7" cy="-7" r="8"/>
       <circle cx="-7" cy="7" r="8"/><circle cx="7" cy="7" r="8"/>
     </g>
-    <circle cx="0" cy="0" r="3.2" fill="#ECFDF5"/>
-    <path d="M2 4 Q6 14 12 18" stroke="#065F46" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="3.2" fill="#D5F77A"/>
+    <path d="M2 4 Q6 14 12 18" stroke="#133E2D" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   </g>
-  <text x="52" y="31" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="20" font-weight="800" fill="#111827">네잎클로버</text>
+  <text x="52" y="31" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="20" font-weight="800" fill="#133E2D">네잎클로버</text>
 </svg>

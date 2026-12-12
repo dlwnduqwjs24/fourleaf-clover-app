@@ -20,13 +20,13 @@ st.markdown("""<style>
 .qc-top .clover-step { gap:5px; }
 .qc-top .clover-step.now svg { stroke:#fff; }
 .qc-topic { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; margin:6px 0 2px; }
-.qc-topic .ico { width:38px; height:38px; border-radius:11px; background:#ECFDF5; display:flex; align-items:center; justify-content:center; }
+.qc-topic .ico { width:38px; height:38px; border-radius:11px; background:#E6EFE8; display:flex; align-items:center; justify-content:center; }
 .qc-week .m svg, .qc-week .c svg { margin-right:3px; }
 .qc-head { display:flex; gap:14px; align-items:center; margin: 4px 0 12px; }
 .qc-head .t { font-size:1.45rem; font-weight:800; line-height:1.2; }
 .qc-head .d { color:#6B7280; margin-top:2px; }
 .qc-week { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:14px 16px; height:100%; word-break:keep-all; }
-.qc-week .w { font-size:.78rem; font-weight:800; color:#059669; }
+.qc-week .w { font-size:.78rem; font-weight:800; color:#133E2D; }
 .qc-week .t { font-weight:800; font-size:1.02rem; margin:4px 0 8px; }
 .qc-week .m { font-size:.85rem; color:#374151; margin-bottom:6px; }
 .qc-week .c { font-size:.85rem; color:#6B7280; }
@@ -40,9 +40,9 @@ st.markdown("""<style>
 .qc-ana table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem; }
 .qc-ana td { padding:8px 10px; border-top:1px solid #F3F4F6; }
 .qc-ana td.arrow { color:#9CA3AF; width:30px; text-align:center; }
-.qc-ana td.c { font-weight:700; color:#065F46; }
+.qc-ana td.c { font-weight:700; color:#0B2A1E; }
 .qc-ana .lim { background:#F9FAFB; border-radius:12px; padding:10px 14px; font-size:.9rem; color:#374151; }
-.qc-ana .one { margin-top:12px; font-weight:800; font-size:1.05rem; color:#065F46; }
+.qc-ana .one { margin-top:12px; font-weight:800; font-size:1.05rem; color:#0B2A1E; }
 .qc-sum { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:14px 16px; height:100%; word-break:keep-all; }
 .qc-sum .k { font-size:.8rem; font-weight:800; color:#6B7280; }
 .qc-sum .v { font-weight:700; margin-top:4px; line-height:1.5; }
@@ -113,6 +113,12 @@ def choice_cards(key: str, labels: list[str]) -> int | None:
                 return i
     return None
 
+
+# 체험 소개(hub)에서 주제를 고르고 왔으면 주제 고르기를 건너뛴다
+if jump := ss.pop("_qc_jump", None):
+    clear_topic_state()
+    ss.qc_topic = jump
+    ss.qc_step = 1
 
 step = ss.qc_step
 stepper(step)

@@ -17,6 +17,8 @@ pages = [
     st.Page("views/home.py", title="체험관", icon=":material/grid_view:", url_path="experiences"),
     st.Page("views/takehome.py", title="가져가기", icon=":material/inventory_2:", url_path="takehome"),
     st.Page("views/about.py", title="소개", icon=":material/info:", url_path="about"),
+    st.Page("views/category.py", title="분야별 체험", icon=":material/category:", url_path="category",
+            visibility="hidden"),
     st.Page("views/hub.py", title="AI로 나만의 맞춤형 대학 만들기", icon=":material/school:", url_path="university",
             visibility="hidden"),
     st.Page("views/quick.py", title="빠른 코스", icon=":material/bolt:", url_path="quick", visibility="hidden"),

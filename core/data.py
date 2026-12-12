@@ -18,8 +18,18 @@ def site() -> dict:
     return _load("site.json")
 
 
+def categories() -> list[dict]:
+    """체험관 분야(개인 학습 · 시험 준비 · …)와 분야별 체험"""
+    return _load("experiences.json")["categories"]
+
+
+def category(key: str | None) -> dict | None:
+    return next((c for c in categories() if c["key"] == key), None)
+
+
 def experiences() -> list[dict]:
-    return _load("experiences.json")["experiences"]
+    """모든 체험을 한 줄로 (각 체험에 category 키를 붙여서)"""
+    return [{**e, "category": c["key"]} for c in categories() for e in c["experiences"]]
 
 
 def concepts() -> list[dict]:

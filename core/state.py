@@ -64,8 +64,8 @@ def reset(roles: list[str] | None = None) -> None:
     시연 모드·AI 응답 기록(llm_log)은 남긴다(리허설 녹화를 잃지 않게)."""
     ss = st.session_state
     targets = list(RESET_KEYS) if roles is None else [r for r in roles if r in RESET_KEYS]
-    if roles is None:   # 다음 사람: 설문 입력도 비운다
-        for k in [k for k in ss.keys() if k.startswith("fb_")]:
+    if roles is None:   # 다음 사람: 설문 입력·고른 주제도 비운다
+        for k in [k for k in ss.keys() if k.startswith("fb_") or k in ("topic_key", "topic_custom", "_last_cat")]:
             del ss[k]
     for r in targets:
         keys, prefixes = RESET_KEYS[r]
