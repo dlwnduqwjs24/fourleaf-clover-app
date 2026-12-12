@@ -11,7 +11,8 @@ st.caption(f"키 설정: {'있음' if llm.is_available() else '없음'} · 모�
            f" · 빠른 호출: {', '.join(llm.fast_models())}")
 st.markdown("##### 최근 AI 호출 (이 서버 기준, 최근 40개)")
 if llm.CALL_LOG:
-    st.dataframe(list(reversed(llm.CALL_LOG)), hide_index=True, use_container_width=True)
+    for r in reversed(llm.CALL_LOG):
+        st.markdown(f"`{r['시각']}` **{r['걸린 시간']}** · {r['호출']} · {r['모델']} ({r['생각']}) · {r['결과']}")
 else:
     st.caption("아직 호출이 없어요.")
 if st.button("모델별 응답 속도 재기", type="primary") and llm.is_available():

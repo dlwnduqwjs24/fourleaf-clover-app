@@ -81,6 +81,9 @@ def week_minutes(week: dict) -> int:
     return m
 
 
+SOFT = "[권장] "   # 이 표시가 붙은 오류만 남으면, 다시 만든 AI 결과를 그대로 쓴다
+
+
 def validate(plan: dict, profile: dict) -> list[str]:
     errors = []
     res = data.all_resources_by_id()
@@ -103,6 +106,9 @@ def validate(plan: dict, profile: dict) -> list[str]:
         total = week_minutes(w)
         if total > budget:
             errors.append(f"{n}주차: 총 {total}분으로 주당 예산 {budget}분을 넘어요.")
+        elif total < budget * 0.5:
+            errors.append(SOFT + f"{n}주차: 총 {total}분으로 주당 예산 {budget}분의 절반도 안 돼요. "
+                                 "자료나 활동을 더 넣어 예산의 70% 이상을 채워 주세요.")
     if len(plan.get("rationale") or []) < 1:
         errors.append("rationale이 비어 있어요.")
     return errors
@@ -142,7 +148,7 @@ def generate(profile: dict) -> dict:
                 fast=attempt == 0,   # 먼저 빠른 모델로, 검사에 걸리면 더 좋은 모델로 다시
             )
             errors = validate(plan, profile)
-            if not errors:
+            if not errors or (attempt == 1 and all(e.startswith(SOFT) for e in errors)):
                 return {"plan": plan, "source": "ai" if attempt == 0 else "ai_retry",
                         "checks": checks_summary(plan, profile), "ai_error": None}
         except llm.LLMError as e:
