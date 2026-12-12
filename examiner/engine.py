@@ -65,7 +65,10 @@ NOTE_SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 �
 2. weaknesses: 약한 개념을 약한 순서대로. diagnosis는 학생이 고른 오답의 공통된 오해를 짚는 한 문장.
 3. wrong_notes: 틀린 문제마다 why_wrong(왜 그 답을 골랐을지)과 key_point(다음에 기억할 한 줄).
 4. confusion_notes: 학생이 '헷갈렸어요'로 표시한 문제와 메모, 그리고 자유 메모(free_memo)에 하나씩 답한다.
-   about은 qid 또는 "memo". answer는 학생의 헷갈림을 풀어 주는 2~3문장 설명.
+   about은 qid 또는 "memo". 헷갈린 만큼 친절하게, 세 부분으로 쓴다.
+   - explain: 개념 설명 2~3문장. 학생이 왜 헷갈렸을지(두 보기가 비슷해 보인 이유 등)를 먼저 짚고 개념을 풀어 쓴다.
+   - example: 구체적인 상황 예시 1~2문장. 가능하면 숫자나 생활 장면(통장, 장보기, 여행 경비, 뉴스 제목)을 쓴다.
+   - summary: 다음에 같은 문제를 만나면 떠올릴 한 줄 정리.
 5. summary_notes: 약점이거나 헷갈린 개념마다 꼭 기억할 핵심 2~3줄(points).
 6. 사실과 다른 내용을 쓰지 않는다. 친근한 존댓말.
 출력은 지정한 JSON만."""
@@ -80,7 +83,8 @@ NOTE_SCHEMA = {
             "qid": {"type": "string"}, "why_wrong": {"type": "string"}, "key_point": {"type": "string"}},
             "required": ["qid", "why_wrong", "key_point"]}},
         "confusion_notes": {"type": "array", "items": {"type": "object", "properties": {
-            "about": {"type": "string"}, "answer": {"type": "string"}}, "required": ["about", "answer"]}},
+            "about": {"type": "string"}, "explain": {"type": "string"}, "example": {"type": "string"},
+            "summary": {"type": "string"}}, "required": ["about", "explain", "example", "summary"]}},
         "summary_notes": {"type": "array", "items": {"type": "object", "properties": {
             "concept_id": {"type": "string"}, "points": {"type": "array", "items": {"type": "string"}}},
             "required": ["concept_id", "points"]}},
@@ -225,17 +229,23 @@ def rule_note(graded: dict, confusions: dict, memo: str) -> dict:
         weaknesses.append({"concept_id": c, "diagnosis": reasons[0] if reasons else "틀린 문제가 있어요."})
     wrong_notes = [{"qid": r["q"]["id"], "why_wrong": _wrong_reason(r["q"], r["chosen"]),
                     "key_point": r["q"]["explain"]} for r in wrong]
-    conf = [{"about": r["q"]["id"], "answer": r["q"]["explain"]} for r in flagged]
+    tmaps = data.tutor_maps()["concepts"]
+
+    def _conf(about: str, cid: str, one_line: str) -> dict:
+        c = cmap[cid]
+        return {"about": about, "concept_id": cid, "explain": tmaps[cid]["key_idea"],
+                "example": c.get("example", ""), "summary": one_line or c["summary"]}
+
+    conf = [_conf(r["q"]["id"], r["q"]["concept"], r["q"]["explain"]) for r in flagged]
     if memo.strip():
         scored = sorted(((sum(len(k) for k in c.get("keywords", []) if k in memo), c) for c in data.concepts()),
                         key=lambda x: -x[0])
-        hit = [c for sc, c in scored if sc > 0][:2]
+        hit = [c for sc, c in scored if sc > 0][:1]
         if hit:
-            ans = " ".join(f"'{c['name']}': " + " ".join(_summary_points(c["id"])[:2]) for c in hit)
-            ans = "메모와 관련 있어 보이는 개념을 짚어 볼게요. " + ans
+            conf.append(_conf("memo", hit[0]["id"], hit[0]["summary"]))
         else:
-            ans = "메모 내용은 아래 개념 정리 노트와 함께 다시 확인해 보세요."
-        conf.append({"about": "memo", "answer": ans})
+            conf.append({"about": "memo", "explain": "메모 내용은 아래 개념 정리 노트와 함께 다시 확인해 보세요.",
+                         "example": "", "summary": ""})
     focus = weak + [r["q"]["concept"] for r in flagged if r["q"]["concept"] not in weak]
     summary = [{"concept_id": c, "points": _summary_points(c)} for c in dict.fromkeys(focus)]
     if not weak:
@@ -274,7 +284,7 @@ def make_note(graded: dict, confusions: dict, memo: str) -> dict:
               and all(w.get("concept_id") in ids for w in out.get("weaknesses", []))
               and all(n.get("qid") in qids for n in out.get("wrong_notes", []))
               and all(s.get("concept_id") in ids for s in out.get("summary_notes", []))
-              and all(c.get("about") in qids | {"memo"} for c in out.get("confusion_notes", [])))
+              and all(c.get("about") in qids | {"memo"} and c.get("explain") for c in out.get("confusion_notes", [])))
         if ok:
             rule = rule_note(graded, confusions, memo)
             have = {n["qid"] for n in out["wrong_notes"]}  # 빠진 오답은 규칙 노트로 채움

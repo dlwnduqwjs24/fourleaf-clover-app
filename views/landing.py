@@ -24,30 +24,32 @@ st.markdown(f"""
   line-height:1.35; margin:0 0 8px; color:{T['text']}; word-break: keep-all; }}
 .ld-lead {{ color:{T['muted']}; margin:0 0 26px; word-break: keep-all; }}
 
-/* 문제 → 해결 */
-.ld-ps {{ display:grid; grid-template-columns: 1fr 56px 1fr; align-items:stretch; }}
-.ld-p, .ld-s {{ border-radius:24px; padding:28px 30px; word-break: keep-all; }}
-.ld-p {{ background:#fff; border:1px solid {T['border']}; }}
-.ld-s {{ background:{T['primary']}; color:#E8F0EA; }}
-.ld-tag {{ display:inline-block; font-size:.75rem; font-weight:800; letter-spacing:.04em; border-radius:999px; padding:3px 11px; }}
-.ld-p .ld-tag {{ background:#F6E7E4; color:#B4412F; }}
-.ld-s .ld-tag {{ background:{T['lime']}; color:{T['primary']}; }}
-.ld-ps h3 {{ font-size:1.35rem; margin:12px 0 16px; line-height:1.4; padding:0; }}
-.ld-s h3 {{ color:#fff !important; }}
-.ld-chain {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }}
-.ld-chain span {{ display:inline-flex; align-items:center; gap:5px; font-size:.84rem; font-weight:600; border-radius:10px; padding:6px 10px; }}
-.ld-p .ld-chain span {{ background:{T['soft']}; color:#3F4A44; }}
-.ld-p .ld-chain span.q {{ background:#fff; border:1.5px dashed #D9483B; color:#B4412F; }}
-.ld-s .ld-chain span {{ background:rgba(255,255,255,.10); color:#fff; }}
-.ld-s .ld-chain span.ok {{ background:{T['lime']}; color:{T['primary']}; }}
-.ld-chain i {{ color:#B7BDB9; font-style:normal; }}
-.ld-s .ld-chain i {{ color:#7FA08D; }}
-.ld-fact {{ margin-top:18px; font-size:.88rem; line-height:1.6; color:#55605A; }}
-.ld-fact b {{ color:{T['text']}; }}
-.ld-s .ld-fact {{ color:#B9CFC1; }}
-.ld-s .ld-fact b {{ color:#fff; }}
-.ld-src {{ display:block; margin-top:6px; font-size:.74rem; color:#9AA39D; }}
-.ld-ps .mid {{ display:flex; align-items:center; justify-content:center; color:{T['primary']}; }}
+/* 왜 네잎클로버: 이런 적 있죠? → 여기서는 (열마다 짝) */
+.why {{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }}
+.why-col {{ display:flex; flex-direction:column; border-radius:26px; overflow:hidden; border:1px solid {T['border']}; background:#fff; }}
+.why-pain {{ padding:22px 22px 20px; word-break: keep-all; }}
+.why-pain .k {{ font-size:.74rem; font-weight:800; color:#A3AAA5; letter-spacing:.03em; }}
+.why-pain .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.18rem; color:#4B5650; margin:6px 0 14px; line-height:1.4; }}
+.why-mini {{ background:{T['soft']}; border-radius:16px; padding:12px 14px; height:124px; overflow:hidden; font-size:.78rem; color:#55605A; }}
+.why-fix {{ background:{T['primary']}; color:#D8E6DC; padding:20px 22px 22px; flex:1; word-break: keep-all; position:relative; }}
+.why-fix::before {{ content:""; position:absolute; top:-9px; left:28px; width:18px; height:18px; background:{T['primary']}; transform:rotate(45deg); }}
+.why-fix .k {{ font-size:.74rem; font-weight:800; color:{T['lime']}; letter-spacing:.03em; }}
+.why-fix .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.2rem; color:#fff; margin:6px 0 6px; line-height:1.4; }}
+.why-fix .d {{ font-size:.9rem; line-height:1.6; }}
+.vrow {{ display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed #E2DFD5; }}
+.vrow:last-child {{ border-bottom:none; }}
+.vthumb {{ width:44px; height:26px; border-radius:5px; background:#D9D6CC; position:relative; flex:0 0 auto; }}
+.vthumb::after {{ content:""; position:absolute; left:18px; top:8px; border-left:9px solid #fff; border-top:5px solid transparent; border-bottom:5px solid transparent; }}
+.vrow s {{ color:#9AA39D; }}
+.cb {{ border-radius:4px 12px 12px 12px; background:#fff; padding:6px 9px; margin-bottom:6px; width:fit-content; max-width:92%; line-height:1.4; }}
+.cb.me {{ margin-left:auto; border-radius:12px 4px 12px 12px; background:#C9D3CC; color:#33403A; }}
+.bar {{ height:7px; border-radius:4px; background:#E2DFD5; margin:5px 0; }}
+.prm {{ font-family: ui-monospace, Menlo, monospace; font-size:.72rem; line-height:1.55; background:#fff; border-radius:10px; padding:8px 10px; }}
+.prm mark {{ background:#F6E7E4; color:#B4412F; border-radius:4px; padding:0 3px; }}
+.why-end {{ display:flex; align-items:center; gap:16px; margin-top:18px; background:{T['lime']}; border-radius:22px; padding:18px 24px;
+  word-break: keep-all; }}
+.why-end .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.12rem; color:{T['primary']}; line-height:1.5; }}
+.why-end .t small {{ display:block; font-family:Pretendard, sans-serif; font-weight:600; font-size:.86rem; color:#2F4A3B; margin-top:2px; }}
 
 /* 이용 방법 */
 .ld-steps {{ display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; }}
@@ -68,7 +70,7 @@ st.markdown(f"""
 
 @media (max-width: 900px) {{
   .ld-h1 {{ font-size: 2.3rem; }}
-  .ld-ps {{ grid-template-columns: 1fr; gap:12px; }} .ld-ps .mid {{ transform: rotate(90deg); }}
+  .why {{ grid-template-columns: 1fr; }}
   .ld-steps {{ grid-template-columns: 1fr; }}
 }}
 </style>
@@ -93,27 +95,35 @@ with left:
 with right:
     st.markdown(art.claw_scene(), unsafe_allow_html=True)
 
-# ------------------------------------------------------------------ 문제 → 해결
-arrow = '<i>›</i>'
-pain = arrow.join(f'<span>{t}</span>' for t in ["AI 가입", "도구 연결", "권한 설정", "자료 올리기", "프롬프트 5개 쓰기"])
-pain += arrow + '<span class="q">효과는…?</span>'
-fix = arrow.join(f'<span>{t}</span>' for t in ["써 보고 효과 확인", "마음에 든 것만 고르기"]) + arrow + '<span class="ok">내 AI로 가져가기</span>'
+# ------------------------------------------------------------------ 왜 네잎클로버: 이런 적 있죠? → 여기서는
+videos = "".join(f'<div class="vrow"><span class="vthumb"></span><span>{t}</span></div>' for t in
+                 ["AI로 공부 계획 짜는 법 5가지", "시험 기간 AI 200% 활용", "<span style='color:#9AA39D'>나중에 볼 동영상 · 14개째</span>"])
+chat = ('<div class="cb me">이 문제 답 알려 줘</div><div class="cb"><div class="bar" style="width:150px"></div>'
+        '<div class="bar" style="width:110px;margin-bottom:0"></div></div>'
+        '<div class="cb me">고마워! …근데 나 뭘 알게 된 거지?</div>')
+prompt = ('<div class="prm">너는 <mark>[과목]</mark> 전문 튜터야.<br><mark>[내 수준]</mark>에 맞춰 <mark>[기간]</mark> 동안<br>'
+          '<mark>[목표]</mark>를 위한 계획을 짜 줘.<br>형식: <mark>[?]</mark></div>')
+cols = [
+    ("‘AI로 공부하는 법’ 영상, 저장만 하고 끝", videos,
+     "보지 말고, 바로 써 봐요", "가입·설정·프롬프트 없이, 고르고 답하기만 하면 그 활용법의 결과가 눈앞에 나와요."),
+    ("물어보면 답은 나오는데, 남는 게 없어요", chat,
+     "답 말고, 공부가 남게", "계획을 짜게 하고, 질문으로 빈틈을 찾게 하고, 시험으로 확인하는 ‘쓰는 법’ 자체를 체험해요."),
+    ("좋다는 프롬프트, 내 상황엔 안 맞아요", prompt,
+     "내 과목·내 시간으로", "빈칸은 내 답으로 채워져요. 마음에 들면 그 프롬프트를 그대로 내 AI로 가져가요."),
+]
 st.markdown(
     '<div class="ld-kicker">왜 네잎클로버인가요</div>'
-    '<div class="ld-h2">좋다는 AI 활용법, 왜 따라 하다 멈출까요?</div>'
-    '<p class="ld-lead">효과를 보기도 전에 준비할 게 너무 많아서예요. 네잎클로버는 그 순서를 뒤집었어요.</p>'
-    '<div class="ld-ps">'
-    f'<div class="ld-p"><span class="ld-tag">혼자 따라 할 때</span><h3>설정부터 하다가, 써 보기도 전에 지쳐요</h3>'
-    f'<div class="ld-chain">{pain}</div>'
-    '<div class="ld-fact">대학생 <b>95.9%</b>가 생성형 AI를 써 봤지만, 가장 많이 쓰는 곳은 '
-    '<b>개념 이해·문제 풀이(75.9%)</b>. 결국 답을 얻는 데 그쳐요.'
-    '<span class="ld-src">출처: 충북대 교육혁신본부 AI 교육·활용 인식조사(2026.5, 학부생 1,351명)</span></div></div>'
-    f'<div class="mid">{I("arrow-right", 30, T["primary"], 2)}</div>'
-    f'<div class="ld-s"><span class="ld-tag">네잎클로버에서는</span><h3>준비는 미리, 나는 써 보기만</h3>'
-    f'<div class="ld-chain">{fix}</div>'
-    '<div class="ld-fact">프롬프트·자료·AI 규칙은 <b>네잎클로버가 미리</b> 준비해 둬요. '
-    '나는 답하고 고르기만. 써 본 그대로 <b>프롬프트·규칙·체크리스트</b>를 받아 가요.</div></div>'
-    '</div>', unsafe_allow_html=True)
+    '<div class="ld-h2">AI는 매일 쓰는데, 쓰는 법은 늘 그대로라면</div>'
+    '<p class="ld-lead">좋은 활용법이 없어서가 아니라, 내 공부에 직접 써 볼 기회가 없었던 거예요.</p>'
+    '<div class="why">' + "".join(
+        f'<div class="why-col"><div class="why-pain"><div class="k">이런 적 있죠?</div><div class="t">{pt}</div>'
+        f'<div class="why-mini">{mini}</div></div>'
+        f'<div class="why-fix"><div class="k">네잎클로버에서는</div><div class="t">{ft}</div><div class="d">{fd}</div></div></div>'
+        for pt, mini, ft, fd in cols) + '</div>'
+    f'<div class="why-end">{I("clover", 40, T["primary"], 1.6)}<div class="t">세잎클로버 사이에서 네잎클로버를 찾듯,<br>'
+    '수많은 AI 활용법 중에서 나한테 맞는 하나를 찾게 도와요.'
+    '<small>써 보고 맞으면 가져가고, 안 맞으면 다른 걸 써 보면 돼요. 그게 네잎클로버예요.</small></div></div>',
+    unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ 분야 카드
 st.markdown('<div class="ld-kicker">체험관</div><div class="ld-h2">어떤 일에 AI를 써 볼까요?</div>'

@@ -3,8 +3,29 @@ import streamlit as st
 
 from core import data, state, ui
 from examiner import engine as ex
+from examiner import pdf as expdf
 
 ui.setup("Examiner", role="examiner")
+T, C = ui.TOKENS, ui.ROLE_COLORS["examiner"]
+st.markdown(f"""<style>
+.st-key-exchat {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; padding:0 22px 18px !important; }}
+.exc-top {{ display:flex; align-items:center; gap:10px; padding:14px 2px 12px; border-bottom:1px solid {T['border']};
+  margin:0 0 10px; }}
+.exc-top b {{ font-size:.98rem; }} .exc-top span {{ font-size:.8rem; color:{T['muted']}; }}
+.exc-top .live {{ margin-left:auto; font-size:.72rem; font-weight:800; color:{C}; background:{C}12; border-radius:999px; padding:3px 10px; }}
+.st-key-exchat [data-testid="stChatMessage"] {{ background:transparent; border:none; padding:.35rem 0; }}
+.st-key-exchat [data-testid="stChatMessageContent"] {{ background:{T['soft']}; border-radius:6px 16px 16px 16px; padding:10px 14px; }}
+.st-key-exchat [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {{
+  background:{T['primary']}; color:#fff; border-radius:16px 6px 16px 16px; }}
+.st-key-exchat [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p {{ color:#fff; }}
+.exfile {{ display:flex; gap:14px; align-items:center; background:#fff; border:1px solid {T['border']}; border-radius:16px;
+  padding:14px 16px; }}
+.exfile .n {{ font-weight:800; }} .exfile .m {{ font-size:.8rem; color:{T['muted']}; }}
+.st-key-exdoc {{ background:#fff; border:1px solid {T['border']}; border-radius:6px; padding:30px 36px !important;
+  box-shadow: 0 18px 40px -28px rgba(19,62,45,.5); }}
+.cf {{ border-radius:12px; padding:10px 14px; margin:6px 0; background:{T['soft']}; word-break: keep-all; line-height:1.6; }}
+.cf b {{ display:block; font-size:.76rem; color:{T['muted']}; margin-bottom:2px; }}
+</style>""", unsafe_allow_html=True)
 ss = st.session_state
 ss.setdefault("ex_step", "pick")
 ss.setdefault("examiner_results", {})
@@ -18,7 +39,7 @@ def go(step: str) -> None:
 
 
 def clear_exam() -> None:
-    for k in [k for k in ss.keys() if k.startswith(("ex_ans_", "ex_flag_", "ex_note_"))] + ["ex_memo"]:
+    for k in [k for k in ss.keys() if k.startswith(("ex_ans_", "ex_flag_", "ex_note_"))] + ["ex_memo", "ex_pdf", "ex_open"]:
         ss.pop(k, None)
 
 
@@ -52,55 +73,59 @@ if ss.ex_step == "pick":
                     go("exam")
     st.caption(f"주차마다 {ex.N_QUESTIONS}문항(객관식 위주 + OX) · 약 15분 · 헷갈린 문제는 표시하고 메모를 남길 수 있어요.")
 
-# ------------------------------------------------------------------ 시험
+# ------------------------------------------------------------------ 시험 (AI 채팅 안에서 보는 시험)
 elif ss.ex_step == "exam":
     w, qs = ss.ex_week, ss.ex_questions
     n_mcq = sum(q.get("type", "mcq") == "mcq" for q in qs)
-    st.markdown(f"#### 📝 {w['week']}주차 시험 · {', '.join(cmap[c]['name'] for c in w['concept_ids'])}")
-    tag = {"ai": ui.tag("이번 주 범위로 AI가 만든 문제", "amber"),
-           "ai+bank": ui.tag("AI가 만든 문제 + 준비된 문제", "amber"),
-           "bank": ui.tag("준비된 문제", "gray")}[ss.ex_source]
-    st.markdown(tag + ui.tag(f"객관식 {n_mcq} · OX {len(qs) - n_mcq}", "gray"), unsafe_allow_html=True)
+    names = ", ".join(cmap[c]["name"] for c in w["concept_ids"])
+    answered = sum(ss.get(f"ex_ans_{q['id']}") is not None for q in qs)
     if len(qs) < ex.N_QUESTIONS:
         st.caption(f"이번 주차는 준비된 문제가 {len(qs)}문항이에요. AI가 연결되면 {ex.N_QUESTIONS}문항으로 출제돼요.")
-    answered = sum(ss.get(f"ex_ans_{q['id']}") is not None for q in qs)
-    st.markdown(f'<div class="clover-progress">답한 문제 {answered} / {len(qs)}</div>', unsafe_allow_html=True)
-    st.progress(answered / len(qs))
-    st.caption("정답은 다 풀고 나서 알려 드려요. 모르면 가장 그럴듯한 것을 고르고 '🤔 헷갈렸어요'를 눌러 두세요. "
-               "그 표시가 정리 노트의 재료가 돼요.")
-
     answers, confusions = {}, {}
-    for i, q in enumerate(qs, 1):
-        if i == 1 and n_mcq:
-            st.markdown("##### Part 1. 객관식")
-        if i == n_mcq + 1 and n_mcq < len(qs):
-            st.markdown("##### Part 2. OX")
-        with st.container(border=True):
-            st.markdown(ui.tag(cmap[q["concept"]]["name"], "gray")
-                        + (ui.tag("선수 개념 복습", "amber") if q.get("review") else ""), unsafe_allow_html=True)
-            st.markdown(f"**Q{i}. {q['stem']}**")
-            pick = st.radio(f"Q{i}", q["options"], index=None, key=f"ex_ans_{q['id']}",
-                            horizontal=q.get("type") == "ox", label_visibility="collapsed")
+    with st.container(key="exchat"):
+        src = {"ai": "AI가 이번 주 범위로 출제", "ai+bank": "AI 출제 + 준비된 문제", "bank": "준비된 문제"}[ss.ex_source]
+        st.markdown(f'<div class="exc-top">{ui.role_badge("examiner", 36)}<div><b>시험관 AI</b><br>'
+                    f'<span>{w["week"]}주차 · {src} · 객관식 {n_mcq} · OX {len(qs) - n_mcq}</span></div>'
+                    f'<span class="live">답한 문제 {answered} / {len(qs)}</span></div>', unsafe_allow_html=True)
+        with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
+            st.markdown(f"{w['week']}주차 시험을 시작할게요. 범위는 **{names}**예요. 정답은 다 풀고 나서 알려 드려요. "
+                        "모르면 가장 그럴듯한 걸 고르고 **헷갈림**을 켜 주세요. 다 풀면 오답·정리 노트를 **파일로** 드릴게요.")
+        for i, q in enumerate(qs, 1):
+            with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
+                st.markdown(ui.tag(cmap[q["concept"]]["name"], "gray") + (ui.tag("선수 개념 복습", "amber") if q.get("review") else "")
+                            + (ui.tag("OX", "gray") if q.get("type") == "ox" else ""), unsafe_allow_html=True)
+                st.markdown(f"**Q{i}. {q['stem']}**")
+                pick = st.radio(f"Q{i}", q["options"], index=None, key=f"ex_ans_{q['id']}",
+                                horizontal=q.get("type") == "ox", label_visibility="collapsed")
             answers[q["id"]] = None if pick is None else q["options"].index(pick)
-            flag = st.checkbox("🤔 헷갈렸어요", key=f"ex_flag_{q['id']}")
-            note = st.text_input("어디가 헷갈렸나요? (선택)", key=f"ex_note_{q['id']}",
-                                 placeholder="예: 보기 2번과 3번이 둘 다 맞는 것 같았어요") if flag else ""
-            confusions[q["id"]] = {"flag": flag, "note": note.strip()}
-
-    st.markdown("##### 📝 헷갈렸던 것 · 더 알고 싶은 것")
-    memo = st.text_area("자유 메모", key="ex_memo", label_visibility="collapsed", height=110,
-                        placeholder="시험 보면서 헷갈렸던 개념, 더 알고 싶은 것을 자유롭게 적어 주세요. 정리 노트에 답을 달아 드려요.")
-
-    c1, c2, _ = st.columns([1.4, 1, 2])
-    if c1.button("제출하고 노트 받기", type="primary", use_container_width=True):
+            flag, note = bool(ss.get(f"ex_flag_{q['id']}")), ""
+            if pick is not None:
+                with st.chat_message("user", avatar=":material/person:"):
+                    st.markdown(pick)
+                    flag = st.toggle("헷갈렸어요", key=f"ex_flag_{q['id']}")
+                    if flag:
+                        note = st.text_input("어디가 헷갈렸나요? (선택)", key=f"ex_note_{q['id']}",
+                                             placeholder="예: 보기 2번과 3번이 둘 다 맞는 것 같았어요")
+            confusions[q["id"]] = {"flag": flag, "note": (note or "").strip()}
+        with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
+            st.markdown("다 풀었으면, 헷갈렸던 것이나 더 알고 싶은 걸 적어 주세요. 노트에 답을 달아 드릴게요. (선택)")
+        memo = st.text_area("자유 메모", key="ex_memo", label_visibility="collapsed", height=90,
+                            placeholder="예: 실질금리가 마이너스면 왜 예금이 손해인지 아직 헷갈려요")
+        c1, c2, _ = st.columns([1.4, 1, 2])
+        submit = c1.button(f"제출하고 노트 파일 받기 ({answered}/{len(qs)})", type="primary", use_container_width=True)
+        back = c2.button("주차 다시 고르기", use_container_width=True)
+    if back:
+        go("pick")
+    if submit:
         left = [i for i, q in enumerate(qs, 1) if answers[q["id"]] is None]
         if left:
             st.warning("아직 안 푼 문제가 있어요: " + ", ".join(f"Q{i}" for i in left)
-                       + ". 모르면 가장 그럴듯한 것을 고르고 '헷갈렸어요'를 눌러 주세요.")
+                       + ". 모르면 가장 그럴듯한 것을 고르고 '헷갈렸어요'를 켜 주세요.")
             st.stop()
         graded = ex.grade(qs, answers)
-        with st.spinner("틀린 이유와 헷갈린 지점을 묶어서 오답·정리 노트를 만드는 중…"):
+        with st.spinner("틀린 이유와 헷갈린 지점을 묶어서 오답·정리 노트 파일을 만드는 중…"):
             res = ex.make_note(graded, confusions, memo)
+            ss.ex_pdf = expdf.build(w["week"], w["concept_ids"], graded, res["note"], confusions, memo)
         ss.ex_graded, ss.ex_note, ss.ex_confusions, ss.ex_memo_saved = graded, res, confusions, memo
         ss.examiner_results = {**ss.examiner_results, **graded["accuracy"]}
         ss.examiner_weak = [x["concept_id"] for x in res["note"]["weaknesses"]]
@@ -109,17 +134,41 @@ elif ss.ex_step == "exam":
             {"label": "주차 시험관 프롬프트 — 이번 주 범위가 채워진 버전",
              "text": ex.takehome_prompt(w["week"], [cmap[c]["name"] for c in w["concept_ids"]])}])
         go("note")
-    if c2.button("주차 다시 고르기", use_container_width=True):
-        go("pick")
 
-# ------------------------------------------------------------------ 오답 및 정리 노트 (틀)
+# ------------------------------------------------------------------ 오답 및 정리 노트 (파일 + 열어 보기)
 else:
-    # 노트의 최종 모습은 추후 확정. 지금은 섹션 구조(요약 → 약점 → 오답 → 헷갈림 → 개념 정리)만 잡아 둔다.
     w, g, res = ss.ex_week, ss.ex_graded, ss.ex_note
     note, rows = res["note"], {r["q"]["id"]: r for r in ss.ex_graded["rows"]}
-    st.markdown(f"#### 📒 {w['week']}주차 오답 및 정리 노트")
+    fname = f"{w['week']}주차_오답정리노트.pdf"
+    if not ss.get("ex_pdf"):
+        ss.ex_pdf = expdf.build(w["week"], w["concept_ids"], g, note, ss.ex_confusions, ss.ex_memo_saved)
+    with st.container(key="exchat"):
+        st.markdown(f'<div class="exc-top">{ui.role_badge("examiner", 36)}<div><b>시험관 AI</b><br>'
+                    f'<span>{w["week"]}주차 시험 채점 완료</span></div><span class="live">{g["score"]} / {g["total"]}</span></div>',
+                    unsafe_allow_html=True)
+        with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
+            st.markdown(f"채점했어요. **{note['headline']}** 틀린 문제와 헷갈림 표시를 묶어 노트 파일로 정리했어요.")
+            st.markdown(f'<div class="exfile">{ui.icon("file-type-pdf", 34, C)}<div><div class="n">{fname}</div>'
+                        f'<div class="m">PDF · {max(1, len(ss.ex_pdf) // 1024)}KB · 오답 노트 · 헷갈림 노트 · 개념 정리</div></div></div>',
+                        unsafe_allow_html=True)
+            f1, f2, _ = st.columns([1, 1, 2])
+            opened = f1.toggle("열어 보기", key="ex_open", value=False)
+            f2.download_button("내려받기", data=ss.ex_pdf, file_name=fname, mime="application/pdf", icon=":material/download:",
+                               use_container_width=True)
     if res["source"] == "ai":
         ui.ai_label()
+    if not opened:
+        st.caption("‘열어 보기’를 켜면 파일 내용을 여기서 바로 볼 수 있어요.")
+        c1, c2, _ = st.columns([1, 1, 2])
+        if c1.button("다른 주차 시험", type="primary", use_container_width=True):
+            go("pick")
+        if c2.button("다음: Roommate", use_container_width=True, icon=":material/arrow_forward:"):
+            st.switch_page("views/roommate.py")
+        ui.footer()
+        st.stop()
+    _doc = st.container(key="exdoc")
+    _doc.__enter__()
+    st.markdown(f"#### {w['week']}주차 오답·정리 노트")
 
     # 요약
     with st.container(border=True):
@@ -165,7 +214,7 @@ else:
     for c in note["confusion_notes"]:
         with st.container(border=True):
             if c["about"] == "memo":
-                st.markdown("**📝 내 메모**")
+                st.markdown("**내 메모**")
                 st.markdown(f"> {ss.ex_memo_saved.strip()}")
             else:
                 r = rows.get(c["about"])
@@ -176,7 +225,9 @@ else:
                 memo_q = ss.ex_confusions.get(c["about"], {}).get("note")
                 if memo_q:
                     st.markdown(f"> {memo_q}")
-            st.write(c["answer"])
+            st.markdown("".join(f'<div class="cf"><b>{lab}</b>{txt}</div>' for lab, txt in
+                                (("개념 설명", c.get("explain") or c.get("answer", "")), ("이런 상황이에요", c.get("example", "")),
+                                 ("한 줄 정리", c.get("summary", ""))) if txt), unsafe_allow_html=True)
 
     # ④ 개념 정리 노트
     st.markdown("##### ④ 개념 정리 노트")
@@ -188,12 +239,13 @@ else:
             for p in s["points"]:
                 st.markdown(f"- {p}")
 
-    st.page_link("views/takehome.py", label="📦 이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기")
+    _doc.__exit__(None, None, None)
+    st.page_link("views/takehome.py", label="이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기", icon=ui.MATERIAL["takehome"])
 
     c1, c2, _ = st.columns([1, 1, 2])
     if c1.button("다른 주차 시험", type="primary", use_container_width=True):
         go("pick")
-    if c2.button("교수진으로", use_container_width=True):
-        st.switch_page("views/hub.py")
+    if c2.button("다음: Roommate", use_container_width=True, icon=":material/arrow_forward:"):
+        st.switch_page("views/roommate.py")
 
 ui.footer()
