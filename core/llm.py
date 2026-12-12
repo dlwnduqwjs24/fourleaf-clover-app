@@ -109,7 +109,9 @@ def generate_json(
     from google.genai import types
 
     # 시연에서 오래 기다리지 않게: 생각(thinking)은 최소로, 한 번에 최대 20초
-    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=int(_secret("GEMINI_TIMEOUT_MS", 20000))))
+    # 빠른 호출(꼬리 질문·튜터 한 턴·개념별 출제)은 더 짧게 끊고 준비된 내용으로 넘어간다
+    timeout = int(_secret("GEMINI_FAST_TIMEOUT_MS", 9000)) if fast else int(_secret("GEMINI_TIMEOUT_MS", 20000))
+    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout))
     level = str(_secret("GEMINI_THINKING", "MINIMAL")).upper()
     last_error: Exception | None = None
     for model in (fast_models() if fast else models()):
@@ -144,6 +146,9 @@ def generate_json(
                     continue
                 if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) and attempt == 0:
                     time.sleep(2)
+                    continue
+                if ("503" in msg or "UNAVAILABLE" in msg) and attempt == 0:   # 잠깐 붐빔 → 같은 모델로 한 번 더
+                    time.sleep(0.6)
                     continue
                 break  # 없는 모델(404)·시간 초과·그 밖의 오류 → 다음 모델로
     raise LLMError(f"AI 호출 실패: {last_error}")
