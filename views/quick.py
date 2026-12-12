@@ -66,7 +66,7 @@ def next_person() -> None:   # 버튼 콜백: 전체 초기화 후 빠른 코스
 
 
 STEP_ICON = {"topic": "target", **ui.ROLE_ICON}
-TOPIC_ICON = {"rates": "chart-line", "derivative": "math-function", "newton": "apple", "python-loop": "brand-python"}
+TOPIC_ICON = {"rates": "chart-line", "derivative": "math-function", "english": "messages", "japanese": "language"}
 
 
 def topic_icon(t: dict, size: int = 20) -> str:
@@ -228,13 +228,17 @@ elif step == 3:
     last = len(rounds) - 1 if cur is None else cur
     for r in range(last + 1):
         opts = q.tutor_options(t, r)
-        with st.chat_message("assistant", avatar="💬"):
+        with st.chat_message("assistant", avatar=":material/forum:"):
+            st.markdown(f'<span class="clover-tag">{r + 1}단계 · {esc(rounds[r].get("level", ""))}</span>',
+                        unsafe_allow_html=True)
             st.markdown(rounds[r]["question"])
         for nth, p in enumerate(tut[r]):
-            with st.chat_message("user", avatar="🙋"):
+            with st.chat_message("user", avatar=":material/person:"):
                 st.markdown(opts[p]["text"])
-            with st.chat_message("assistant", avatar="💬"):
+            with st.chat_message("assistant", avatar=":material/forum:"):
                 st.markdown(opts[p]["reply"])
+                if opts[p]["ok"] and r < len(rounds) - 1:
+                    st.markdown("**좋아요, 조금 더 어려운 상황으로 가 볼게요.**")
                 if not opts[p]["ok"] and nth == 1:
                     right = next(o for o in opts if o["ok"])
                     st.markdown(f"**정답은 “{right['text']}”예요.**")
@@ -250,7 +254,7 @@ elif step == 3:
         rows = "".join(
             f'<div style="margin:4px 0"><b>{esc(rounds[r]["concept"])}</b> — '
             f'{q.STATUS_LABEL[q.tutor_status(tut[r], q.tutor_options(t, r))]}</div>' for r in range(len(rounds)))
-        st.markdown(f'<div class="qc-sheet"><div class="h">🩺 튜터의 이해도 진단</div>{rows}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="qc-sheet"><div class="h">튜터의 이해도 진단</div>{rows}</div>', unsafe_allow_html=True)
     real("tutor")
     nav(cur is None)
 

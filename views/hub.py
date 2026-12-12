@@ -12,7 +12,7 @@ ss = st.session_state
 roles = data.roles()["roles"]
 topics = q.topics()
 ss.setdefault("topic_key", topics[0]["key"])
-TOPIC_ICON = {"rates": "chart-line", "derivative": "math-function", "english": "language", "japanese": "language",
+TOPIC_ICON = {"rates": "chart-line", "derivative": "math-function", "english": "messages", "japanese": "language",
               "newton": "apple", "python-loop": "brand-python"}
 
 st.markdown(f"""
@@ -49,24 +49,18 @@ st.markdown(f"""
 [class*="st-key-tpc_"] .stButton {{ position:static !important; }}
 [class*="st-key-tpc_"] .stButton > button {{ position:absolute !important; inset:0; opacity:0; z-index:2; height:100%; }}
 [class*="st-key-tpc_"] [data-testid="stElementContainer"]:has(.stButton) {{ position:static !important; height:0; margin:0; }}
-/* 시작 방법 */
-.st-key-hub_go_quick_box, .st-key-hub_go_full {{ border-radius:24px; padding:24px 26px 22px !important; height:100%; }}
-.st-key-hub_go_quick_box {{ background:{T['lime']}; }}
-.st-key-hub_go_full {{ background:{T['primary']}; }}
-.go {{ word-break: keep-all; }}
-.go.f {{ color:#E3EEE6; }}
-.go .k {{ font-size:.78rem; font-weight:800; letter-spacing:.03em; }}
-.go .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.4rem; margin:6px 0 6px; }}
-.go.q .t {{ color:{T['primary']}; }} .go.f .t {{ color:#fff; }}
-.go .d {{ font-size:.92rem; line-height:1.6; }}
-.go.q .d {{ color:#2F4A3B; }}
-.go ul {{ margin:12px 0 0; padding-left:1.1rem; font-size:.86rem; line-height:1.7; }}
-.st-key-hub_go_full .stButton > button {{ background:#fff !important; color:{T['primary']} !important; border-color:#fff !important; }}
-/* 교수진 카드 (MBTI 결과 카드 느낌) */
+/* 시작: 큰 버튼 하나 */
+.st-key-hub_start {{ background:{T['primary']}; border-radius:26px; padding:30px 34px 28px !important; margin-top:40px; }}
+.st-key-hub_start .go-k {{ font-size:.8rem; font-weight:800; color:{T['lime']}; letter-spacing:.04em; }}
+.st-key-hub_start .go-t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.6rem; color:#fff; margin:6px 0 6px; word-break: keep-all; }}
+.st-key-hub_start .go-d {{ color:#B9CFC1; margin-bottom:14px; word-break: keep-all; }}
+.st-key-hub_start .stButton > button {{ background:{T['lime']} !important; color:{T['primary']} !important; border:none !important;
+  min-height:60px; font-size:1.15rem !important; font-weight:800 !important; }}
+.st-key-hub_start .stButton > button p {{ font-size:1.15rem !important; font-weight:800 !important; }}
+/* 교수진 캐릭터 카드 */
 .pc {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; overflow:hidden; height:100%; word-break: keep-all; }}
 .pc .top {{ position:relative; height:170px; display:flex; align-items:flex-end; justify-content:center; }}
-.pc .mb {{ position:absolute; top:14px; left:16px; font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.5rem;
-  letter-spacing:.04em; }}
+.pc .mb {{ position:absolute; top:14px; left:16px; font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.1rem; }}
 .pc .stg {{ position:absolute; top:18px; right:14px; font-size:.72rem; font-weight:800; background:#fff; border-radius:999px; padding:2px 9px; }}
 .pc .body {{ padding:16px 18px 18px; }}
 .pc .nm {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.15rem; color:{T['text']}; }}
@@ -89,7 +83,8 @@ st.markdown(f"""
 blocks.crumb([("체험관", "views/home.py", None), ("개인 학습", "views/category.py", {"c": "study"}),
               ("AI로 나만의 맞춤형 대학 만들기", None, None)], "hub")
 st.markdown('<div class="pg-h1">AI로 나만의 <span class="hand">맞춤형 대학</span> 만들기</div>'
-            '<p class="pg-lead">AI 하나에 대학의 다섯 역할을 맡겨서, 혼자서도 대학처럼 배우는 활용법이에요.</p>',
+            '<p class="pg-lead">AI 하나에 대학의 다섯 역할을 맡겨서, 혼자서도 대학처럼 배우는 활용법이에요. '
+            '아래에서 어떻게 쓰는지 보고, 주제를 골라 바로 시작해요.</p>',
             unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ 이렇게 써요
@@ -146,38 +141,26 @@ cur = next((t for t in topics if t["key"] == ss.topic_key), None)
 cur_title = cur["title"] if cur else (custom or "직접 입력한 주제")
 
 # ------------------------------------------------------------------ 시작
-st.markdown(f'<div class="sec-k">2. 시작하기</div><div class="sec-h">‘{cur_title}’로 어떻게 시작할까요?</div>',
-            unsafe_allow_html=True)
-a, b = st.columns(2, gap="medium")
-with a, st.container(key="hub_go_quick_box"):
-    st.markdown('<div class="go q"><div class="k">빠른 코스 · 2~3분</div><div class="t">고르기만 하며 다섯 역할 둘러보기</div>'
-                '<div class="d">AI가 미리 만들어 둔 결과를 보면서, 선택지를 눌러 한 바퀴를 빠르게 돌아요.</div>'
-                '<ul><li>기다림 없음 · 처음이라면 추천</li><li>끝에서 내 AI용 프롬프트를 받아 가요</li></ul></div>',
+with st.container(key="hub_start"):
+    st.markdown(f'<div class="go-k">2. 체험 시작</div><div class="go-t">‘{cur_title}’로 지도교수부터 만나 볼게요</div>'
+                '<div class="go-d">질문에 답하면 AI가 그 자리에서 커리큘럼·질문·시험·비유를 만들어요. 역할마다 3~5분이에요.</div>',
                 unsafe_allow_html=True)
-    if st.button("빠른 코스 시작", key="hub_quick", type="primary", icon=ui.MATERIAL["quick"], disabled=cur is None,
-                 use_container_width=True):
-        ss._qc_jump = cur["key"]
-        st.switch_page("views/quick.py")
-with b, st.container(key="hub_go_full"):
-    st.markdown('<div class="go f"><div class="k">직접 해보기</div><div class="t">AI가 그 자리에서 만들어 주기</div>'
-                '<div class="d">내 답을 AI가 읽고 커리큘럼·질문·시험·비유를 새로 만들어요. 지도교수부터 차례로 진행해요.</div>'
-                '<ul><li>역할마다 3~5분</li><li>원하는 역할만 골라 써도 돼요</li></ul></div>', unsafe_allow_html=True)
-    if st.button("지도교수부터 시작", key="hub_full", icon=ui.MATERIAL["advisor"], use_container_width=True):
+    if st.button("체험 시작하기", key="hub_full", type="primary", icon=":material/arrow_forward:", use_container_width=True):
         st.switch_page("views/advisor.py")
 
 # ------------------------------------------------------------------ 교수진
 st.markdown('<div class="sec-k">교수진 소개</div><div class="sec-h">나만의 교수진 다섯 명</div>'
-            '<p class="sec-lead">성격으로 치면 이런 사람들이에요. 카드를 누르면 그 역할만 바로 써 볼 수 있어요.</p>',
+            '<p class="sec-lead">차례대로 만나도 되고, 카드를 눌러 한 명만 먼저 만나도 돼요.</p>',
             unsafe_allow_html=True)
-for row in (roles[:3], roles[3:]):
+for row in (list(enumerate(roles[:3], 1)), list(enumerate(roles[3:], 4))):
     cols = st.columns(3, gap="small")
-    for col, r in zip(cols, row):
+    for col, (i, r) in zip(cols, row):
         c = C[r["key"]]
         done = ' · ✓ 써 봤어요' if ui.role_done(r["key"]) else ""
         with col, st.container(key=f"pc_{r['key']}"):
             st.markdown(
                 f'<div class="pc"><div class="top" style="background:linear-gradient(180deg,{c}14,{c}2E)">'
-                f'<span class="mb" style="color:{c}">{r["mbti"]}</span><span class="stg" style="color:{c}">{r["stage"]}{done}</span>'
+                f'<span class="mb" style="color:{c}">0{i}</span><span class="stg" style="color:{c}">{r["stage"]}{done}</span>'
                 f'<div style="margin-bottom:-2px">{art.character(r["key"], 140)}</div></div>'
                 f'<div class="body"><div class="nm">{r["name"]}<small>{r["ko"]}</small></div>'
                 f'<div class="nk" style="color:{c}">{r["nick"]}</div><div class="qt">“{r["quote"]}”</div>'

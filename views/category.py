@@ -20,6 +20,14 @@ st.markdown(f"""
 .xp .meta .on {{ background:{T['lime']}; color:{T['primary']}; border-radius:999px; padding:3px 10px; }}
 .xp .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.45rem; font-weight:700; margin:12px 0 6px; color:{T['text']}; }}
 .xp .d {{ color:#4B5650; line-height:1.65; }}
+[class*="st-key-xp_"] {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; padding:26px 28px !important; }}
+.xpm {{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.8rem; font-weight:700; color:{T['muted']}; }}
+.xpm .on {{ background:{T['lime']}; color:{T['primary']}; border-radius:999px; padding:3px 10px; }}
+.xpt {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.55rem; font-weight:800; margin:12px 0 6px; color:{T['text']}; }}
+.xpd {{ color:#4B5650; line-height:1.65; margin-bottom:16px; word-break: keep-all; }}
+.xpn {{ font-size:.8rem; color:{T['muted']}; margin-top:2px; word-break: keep-all; }}
+[class*="st-key-xpb_"] .stButton > button {{ min-height:58px !important; }}
+[class*="st-key-xpb_"] .stButton > button p {{ font-size:1.1rem !important; font-weight:800 !important; }}
 .xp-soon {{ border:1.5px dashed {T['border']}; border-radius:20px; padding:18px 20px; height:100%; word-break: keep-all; }}
 .xp-soon b {{ display:flex; gap:7px; align-items:center; color:#4B5650; font-size:1rem; margin-bottom:6px; }}
 .xp-soon div {{ font-size:.86rem; color:#9AA39D; line-height:1.5; }}
@@ -51,17 +59,18 @@ soon = [e for e in cat["experiences"] if e["status"] != "ready"]
 st.write("")
 for e in ready:
     with st.container(key=f"xp_{e['key']}"):
-        a, b = st.columns([2.6, 1], gap="large", vertical_alignment="center")
         meta = '<span class="on">지금 체험 가능</span>' + "".join(f'<span>· {x}</span>' for x in [e.get("minutes")] + e.get("tags", []) if x)
-        a.markdown(f'<div class="xp"><div class="meta">{meta}</div><div class="t">{e["title"]}</div>'
-                   f'<div class="d">{e["one_line"]}</div></div>', unsafe_allow_html=True)
-        with b:
-            if st.button("체험 소개 보기", key=f"go_{e['key']}", type="primary", icon=":material/arrow_forward:",
-                         use_container_width=True):
+        st.markdown(f'<div class="meta xpm">{meta}</div><div class="t xpt">{e["title"]}</div>'
+                    f'<div class="d xpd">{e["one_line"]}</div>', unsafe_allow_html=True)
+        with st.container(horizontal=True, gap="small", key=f"xpb_{e['key']}"):
+            if st.button("체험하기", key=f"go_{e['key']}", type="primary", icon=":material/arrow_forward:", width="stretch"):
                 st.switch_page(e["page"])
-            if e["key"] == "ai-university" and st.button("바로 빠른 코스", key="go_quick", icon=ui.MATERIAL["quick"],
-                                                          use_container_width=True):
+            if e["key"] == "ai-university" and st.button("빠른 코스 · 2~3분", key="go_quick", icon=ui.MATERIAL["quick"],
+                                                          width="stretch"):
                 st.switch_page("views/quick.py")
+        if e["key"] == "ai-university":
+            st.markdown('<div class="xpn">체험하기: 활용 방식 소개 → 주제 고르기 → 역할별로 AI가 그 자리에서 만들어요 · '
+                        '빠른 코스: 미리 만든 결과를 고르기만 하며 2~3분 만에 둘러봐요</div>', unsafe_allow_html=True)
 
 if soon:
     st.markdown('<div class="sec-k">준비 중인 체험</div>', unsafe_allow_html=True)

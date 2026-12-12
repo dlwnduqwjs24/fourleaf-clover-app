@@ -31,12 +31,14 @@ SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 소크�
 1. 결론(정답)을 먼저 말하지 않는다. 특히 answer_phrases에 있는 표현은 절대 쓰지 않는다.
 2. ack: 학생 답에서 맞는 추론이 있으면 먼저 한 문장으로 인정한다. 틀렸어도 왜 그렇게 생각했는지는 존중한다.
 3. question: 다음 질문은 한 번에 하나. 학생이 틀렸으면 misconceptions의 probe처럼 반례나 구체적인 숫자 예시로 묻는다.
-4. 아직 확인되지 않은 checkpoint를 우선 확인한다. next_round가 max_rounds이고 twist가 있으면 twist 질문을 한다.
+4. 한 개념을 최소 3번 묻는다. 학생이 맞히면 같은 개념을 숫자·조건을 바꾸거나 반대 상황·예외·실제 뉴스 장면으로
+   한 단계 더 어렵게 묻는다. 틀리면 더 쉬운 예나 반례로 다시 묻는다. 아직 확인되지 않은 checkpoint가 있으면 그것부터.
+   next_round가 max_rounds이고 twist가 있으면 twist 질문을 한다.
 5. options: 2~4개, 짧게. 학생은 고르거나 직접 답할 수 있다.
 6. assessment: 방금 학생 답을 checkpoints 중 하나 기준으로 판정한다.
    status는 understood / partial / misconception / unknown 중 하나. misconception이면 misconception_id를 쓴다.
    evidence는 학생 답에서 판정의 근거가 된 표현을 그대로 옮긴다(없으면 빈 문자열).
-7. is_last가 true면 done=true로 하고 question은 빈 문자열, options는 빈 배열로 둔다.
+7. is_last가 true일 때만 done=true로 하고 question은 빈 문자열, options는 빈 배열로 둔다. 그 전에는 done=false.
 8. 친근한 존댓말. ack와 question은 각각 2문장 이내. 전문 용어는 처음 한 번만 짧게 풀어 쓴다.
 출력은 지정한 JSON만."""
 
@@ -248,7 +250,7 @@ def answer(sess: dict, choice: str | None, reason: str) -> dict:
                     a.get("evidence") or evidence)
 
     # 3) 끝낼지 결정 (코드가 최종 판정)
-    if is_last or (out is not None and out.get("done") and len(sess["assess"]) >= 1):
+    if is_last:   # 맞혀도 바로 끝내지 않고, 최대 라운드(3번)까지 더 어려운 상황으로 묻는다
         sess["done"] = True
         sess["ended_by"] = "rounds" if is_last else "ai"
         sess["final_ack"] = (out or {}).get("ack") or (picked or {}).get("ack", "")
