@@ -16,7 +16,8 @@ SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 룸메�
 규칙
 1. scene: 학생의 관심사에서 누구나 떠올릴 수 있는 구체적인 장면 한 줄.
 2. analogy: 그 장면으로 개념을 설명. 3~4문장. 마지막 문장에서 실제 개념으로 돌아와 연결한다.
-3. mapping: [비유 속 요소, 실제 개념 요소] 쌍 2~4개.
+3. mapping: 2~4개. 각 항목은 {"in_analogy": 비유(관심사) 속 요소, "in_concept": 그것에 해당하는 실제 개념 요소}.
+   in_analogy에는 관심사 쪽 말(예: 골드, 패치)만, in_concept에는 개념 쪽 말(예: 금리 인상)만 쓴다.
 4. limits: 비유가 안 맞는 지점 1~2개. 이 비유만 믿으면 생길 수 있는 오해를 막는다.
 5. one_liner: 한 줄 요약(25자 안팎).
 6. key_idea와 어긋나는 설명을 하지 않는다. 숫자를 쓰면 정확히 계산한다. 실존 인물·구단·브랜드 이름은 쓰지 않는다.
@@ -29,7 +30,9 @@ SCHEMA = {
     "properties": {
         "scene": {"type": "string"},
         "analogy": {"type": "string"},
-        "mapping": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}},
+        "mapping": {"type": "array", "items": {"type": "object", "properties": {
+            "in_analogy": {"type": "string"}, "in_concept": {"type": "string"}},
+            "required": ["in_analogy", "in_concept"]}},
         "limits": {"type": "array", "items": {"type": "string"}},
         "one_liner": {"type": "string"},
     },
@@ -49,7 +52,20 @@ def prepared_pairs() -> list[tuple[str, str]]:
     return [tuple(k.split("|")) for k in data.roommate_fallbacks()["items"]]
 
 
+def normalize(out: dict) -> dict:
+    """연결표를 [비유 속 요소, 실제 개념 요소] 쌍으로 맞춘다(AI는 이름 붙은 칸으로 받아 순서가 섞이지 않게)."""
+    pairs = []
+    for p in out.get("mapping") or []:
+        if isinstance(p, dict):
+            pairs.append([str(p.get("in_analogy", "")).strip(), str(p.get("in_concept", "")).strip()])
+        elif isinstance(p, list):
+            pairs.append(p)
+    out["mapping"] = [p for p in pairs if len(p) == 2 and all(p)]
+    return out
+
+
 def _valid(out: dict) -> bool:
+    out = normalize(out)
     m = out.get("mapping") or []
     return (bool(out.get("analogy")) and bool(out.get("limits")) and bool(out.get("one_liner"))
             and len(m) >= 2 and all(isinstance(p, list) and len(p) == 2 for p in m))
