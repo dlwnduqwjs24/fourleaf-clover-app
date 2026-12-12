@@ -7,13 +7,19 @@ from core import llm, ui
 
 ui.setup("점검", tools="footer")
 st.markdown("#### AI 연결 점검")
-st.caption(f"키 설정: {'있음' if llm.is_available() else '없음'} · 모델 순서: {', '.join(llm.models())}")
+st.caption(f"키 설정: {'있음' if llm.is_available() else '없음'} · 모델 순서: {', '.join(llm.models())}"
+           f" · 빠른 호출: {', '.join(llm.fast_models())}")
+st.markdown("##### 최근 AI 호출 (이 서버 기준, 최근 40개)")
+if llm.CALL_LOG:
+    st.dataframe(list(reversed(llm.CALL_LOG)), hide_index=True, use_container_width=True)
+else:
+    st.caption("아직 호출이 없어요.")
 if st.button("모델별 응답 속도 재기", type="primary") and llm.is_available():
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=llm.api_key(), http_options=types.HttpOptions(timeout=30000))
     rows = []
-    for model in llm.models():
+    for model in dict.fromkeys(llm.models() + llm.fast_models()):
         for level in ["MINIMAL", "LOW", None]:
             cfg = dict(response_mime_type="application/json", temperature=0.2)
             if level:

@@ -21,6 +21,16 @@ from core import replay
 DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"]
 
 
+# 최근 호출 기록(/diag에서 확인). 호출 이름·모델·걸린 시간만 남기고 내용은 남기지 않는다.
+CALL_LOG: list[dict] = []
+
+
+def _log(call_id: str, model: str, thinking, t0: float, status: str) -> None:
+    CALL_LOG.append({"시각": time.strftime("%H:%M:%S"), "호출": call_id, "모델": model,
+                     "생각": thinking or "기본", "걸린 시간": f"{time.time() - t0:.1f}초", "결과": status[:90]})
+    del CALL_LOG[:-40]
+
+
 class LLMError(Exception):
     """AI 호출이 실패했거나 결과를 쓸 수 없을 때."""
 
@@ -105,6 +115,7 @@ def generate_json(
     for model in (fast_models() if fast else models()):
         thinking = level if level in ("MINIMAL", "LOW", "MEDIUM", "HIGH") else None
         for attempt in range(3):
+            t0 = time.time()
             try:
                 config_kwargs = dict(
                     system_instruction=system,
@@ -121,11 +132,13 @@ def generate_json(
                     config=types.GenerateContentConfig(**config_kwargs),
                 )
                 data = _parse_json(resp.text)
+                _log(call_id, model, thinking, t0, "성공")
                 replay.record(call_id, data, model=model)
                 return data
             except Exception as e:  # 네트워크, 한도 초과(429), 형식 오류, 시간 초과 등
                 last_error = e
                 msg = str(e)
+                _log(call_id, model, thinking, t0, "오류: " + msg)
                 if thinking and ("thinking" in msg.lower() or "INVALID_ARGUMENT" in msg):
                     thinking = "LOW" if thinking == "MINIMAL" else None   # 이 모델이 그 설정을 안 받으면 낮춰서 다시
                     continue
