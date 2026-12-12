@@ -129,6 +129,11 @@ def _week_items(w: dict) -> list[dict]:
     return items
 
 
+def _short(text: str, n: int = 28) -> str:
+    text = (text or "").strip()
+    return text if len(text) <= n else text[:n].rstrip() + "…"
+
+
 def week_total(w: dict) -> int:
     return sum(it["m"] for it in _week_items(w))
 
@@ -159,7 +164,7 @@ def render(result: dict, profile: dict, topic_key: str = "rates", title: str | N
     html = (CSS + f'<div class="sy"><div class="sy-top"><div class="sy-code">{code}</div><div style="flex:1">'
             f'<div class="sy-k">강의계획서 · {subj}</div><div class="sy-t">{title}</div><div class="sy-meta">'
             f'<div><span>기간</span><b>{profile["weeks"]}주</b></div><div><span>공부 시간</span><b>{when}</b></div>'
-            f'<div><span>목표</span><b>{profile.get("goal", "")}</b></div><div><span>출발점</span><b>{known}</b></div>'
+            f'<div><span>목표</span><b>{_short(profile.get("goal", ""))}</b></div><div><span>출발점</span><b>{known}</b></div>'
             f'</div></div></div><div class="sy-path">{path}</div>{rows}</div>')
     st.markdown(re.sub(r"\n\s*", " ", html), unsafe_allow_html=True)
 

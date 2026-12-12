@@ -21,13 +21,14 @@ SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 지도�
 반드시 지킬 규칙
 1. 주차 수는 profile.weeks와 정확히 같다.
 2. resource_ids에는 제공된 자료 목록의 id만 쓴다. 목록에 없는 강의·영상·책을 절대 만들지 않는다.
-3. 각 주의 (자료 minutes 합 + 활동 minutes 합)은 budget_minutes_per_week 이하.
+3. 각 주의 (자료 minutes 합 + 활동 minutes 합)은 budget_minutes_per_week 이하. 그러면서 예산의 70% 이상은 채운다.
 4. 학생이 이미 설명할 수 있는 용어(known_terms)와 관련된 개념은 짧게 복습만 하고, 모르는 개념에 시간을 쓴다.
 5. 선호 방식(style)을 반영한다: 듣기→type '듣기' 자료, 보기→'영상'·'보기' 자료, 읽기→'읽기' 자료, 풀기→examiner 활동.
 6. avoid를 반영한다. 예: '긴 글'을 피하면 15분 넘는 읽기 자료를 넣지 않는다.
 7. focus(관심 포인트)와 관련된 개념을 가능한 한 앞 주차에 두되, 선수 개념(prereq)이 먼저 오게 한다.
 8. 각 주에 네잎클로버 역할 활동을 1~2개 넣는다. role은 librarian, tutor, examiner, roommate 중 하나.
-   활동 문장은 '무엇을 하는지'가 구체적이어야 한다. 예: "Tutor와 '금리가 오르면 주가는?' 문답 3번"
+   활동 문장은 '무엇을 하는지'가 구체적인 '~하기' 문장이어야 한다. 예: "Tutor와 '금리가 오르면 주가는?' 문답 3번 하기"
+   이미 resource_ids에 넣은 자료를 활동으로 한 번 더 적지 않는다.
 9. milestone은 그 주 끝에 스스로 확인할 수 있는 행동 문장. 예: "기준금리 인상이 대출이자를 거쳐 소비를 줄이는 과정을 3문장으로 설명할 수 있다"
 10. 결과는 강의계획서 모양으로 보여 준다. 그래서 주차 title은 강의 제목처럼 20자 안의 짧은 명사구로 쓴다.
     예: "기준금리가 뭐길래", "금리와 주가의 시소". 개념 이름을 쉼표로 늘어놓지 않는다.
@@ -138,6 +139,7 @@ def generate(profile: dict) -> dict:
                 prompt=_prompt(profile, errors if attempt else None),
                 schema=SCHEMA,
                 temperature=0.4,
+                fast=attempt == 0,   # 먼저 빠른 모델로, 검사에 걸리면 더 좋은 모델로 다시
             )
             errors = validate(plan, profile)
             if not errors:
