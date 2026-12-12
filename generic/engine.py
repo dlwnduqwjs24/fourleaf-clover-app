@@ -149,7 +149,7 @@ def exam_questions(t: dict, n: int = 6) -> tuple[list[dict], str]:
             out = llm.generate_json(call_id=f"generic.exam.{t['key']}", system=EX_SYSTEM, schema=EX_SCHEMA,
                                     prompt=json.dumps({"topic": t["title"], "core_concept": t["concept"], "n": n,
                                                        "examples": (t.get("examiner") or {}).get("questions", [])},
-                                                      ensure_ascii=False), temperature=0.5)
+                                                      ensure_ascii=False), temperature=0.5, fast=True)
             qs = [x for x in out.get("questions", []) if len(x.get("options", [])) >= 2
                   and isinstance(x.get("answer"), int) and 0 <= x["answer"] < len(x["options"]) and x.get("why")]
             if len(qs) >= 3:

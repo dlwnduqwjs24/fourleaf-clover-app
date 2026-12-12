@@ -154,33 +154,79 @@ def from_bank(concept_ids: list[str], n: int = N_QUESTIONS, exclude: set[str] = 
     return own + pad
 
 
-def generate(concept_ids: list[str], n: int = N_QUESTIONS) -> dict:
-    """반환: {"questions": [...], "source": "ai"|"ai+bank"|"bank", "error": str|None}"""
+def _split(total: int, k: int) -> list[int]:
+    return [total // k + (1 if i < total % k else 0) for i in range(k)]
+
+
+def _normalize(q: dict, cid: str) -> dict:
+    """빠른 모델이 자주 틀리는 형식(개념 이름 대신 ID, OX 보기 표기)을 고쳐 준다."""
+    q = dict(q)
+    q["concept"] = cid                       # 개념 하나씩 따로 만들므로 그 개념으로 고정
+    opts = [str(o).strip() for o in q.get("options") or []]
+    if q.get("type") == "ox" or (len(opts) == 2 and opts[0][:1].upper() == "O"):
+        q["type"] = "ox"
+        if len(opts) == 2:
+            q["options"] = ["O", "X"]
+    else:
+        q["type"] = "mcq"
+        q["options"] = opts
+    return q
+
+
+def _gen_one(cid: str, n: int, ox: int, example: dict, ctx) -> tuple[list[dict], str | None]:
+    """개념 하나 몫의 문제를 만든다(스레드에서 실행)."""
+    import threading
+    if ctx is not None:
+        from streamlit.runtime.scriptrunner import add_script_run_ctx
+        add_script_run_ctx(threading.current_thread(), ctx)
     maps = data.tutor_maps()["concepts"]
-    cmap = data.concept_by_id()
-    example = next(q for q in bank() if q["id"] == "Q09")
-    payload = {
-        "n": n, "ox": N_OX,
-        "concepts": [{"id": c, "name": cmap[c]["name"], "key_idea": maps[c]["key_idea"],
-                      "misconceptions": [m["belief"] for m in maps[c]["misconceptions"]]} for c in concept_ids],
-        "example": {k: example[k] for k in ("type", "stem", "options", "answer", "explain", "why_wrong")},
-    }
-    ai_qs: list[dict] = []
-    err = None
+    c = data.concept_by_id()[cid]
+    payload = {"n": n, "ox": ox,
+               "concepts": [{"id": cid, "name": c["name"], "key_idea": maps[cid]["key_idea"],
+                             "misconceptions": [m["belief"] for m in maps[cid]["misconceptions"]]}],
+               "example": example}
     try:
-        out = llm.generate_json(call_id="examiner.generate." + "-".join(concept_ids), system=GEN_SYSTEM,
-                                prompt=json.dumps(payload, ensure_ascii=False), schema=GEN_SCHEMA, temperature=0.7)
-        ai_qs = [q for q in out.get("questions", []) if _valid_question(q, set(concept_ids))][:n]
-        for i, q in enumerate(ai_qs):
-            q["id"] = f"AI{i + 1:02d}"
-            q.setdefault("type", "mcq")
-            q["why_wrong"] = {str(k): v for k, v in (q.get("why_wrong") or {}).items()}
-        if len(ai_qs) < n:
-            err = f"AI가 만든 문제 중 {len(ai_qs)}개만 검사를 통과해서, 나머지는 문제은행으로 채웠어요."
+        out = llm.generate_json(call_id=f"examiner.generate.{cid}.{n}", system=GEN_SYSTEM,
+                                prompt=json.dumps(payload, ensure_ascii=False), schema=GEN_SCHEMA,
+                                temperature=0.7, fast=True)
+        qs = [_normalize(q, cid) for q in out.get("questions", [])]
+        return [q for q in qs if _valid_question(q, {cid})][:n], None
     except llm.LLMError as e:
-        err = str(e)
+        return [], str(e)
     except Exception as e:
-        err = f"형식 오류: {e}"
+        return [], f"형식 오류: {e}"
+
+
+def generate(concept_ids: list[str], n: int = N_QUESTIONS) -> dict:
+    """반환: {"questions": [...], "source": "ai"|"ai+bank"|"bank", "error": str|None}
+
+    시연에서 오래 기다리지 않게, 개념마다 따로(동시에) 빠른 모델로 만든다.
+    20문항을 한 번에 만들면 20초를 넘겨 실패하는 일이 잦았다(2026-12-12 점검)."""
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+        ctx = get_script_run_ctx()
+    except Exception:
+        ctx = None
+    example_q = next(q for q in bank() if q["id"] == "Q09")
+    example = {k: example_q[k] for k in ("type", "stem", "options", "answer", "explain", "why_wrong")}
+    counts, oxs = _split(n, len(concept_ids)), _split(N_OX, len(concept_ids))
+    with ThreadPoolExecutor(max_workers=len(concept_ids)) as pool:
+        results = list(pool.map(lambda a: _gen_one(*a, example, ctx), zip(concept_ids, counts, oxs)))
+    per = {cid: r[0] for cid, r in zip(concept_ids, results)}
+    errors = [r[1] for r in results if r[1]]
+    ai_qs: list[dict] = []
+    while any(per.values()):                 # 개념을 돌아가며 섞는다
+        for cid in concept_ids:
+            if per[cid]:
+                ai_qs.append(per[cid].pop(0))
+    for i, q in enumerate(ai_qs):
+        q["id"] = f"AI{i + 1:02d}"
+        q["why_wrong"] = {str(k): v for k, v in (q.get("why_wrong") or {}).items()}
+    err = None
+    if len(ai_qs) < n:
+        err = (errors[0] if errors and not ai_qs else
+               f"AI가 만든 문제 중 {len(ai_qs)}개만 검사를 통과해서, 나머지는 문제은행으로 채웠어요.")
     questions = ai_qs + from_bank(concept_ids, n - len(ai_qs))
     questions.sort(key=lambda q: 0 if q.get("type", "mcq") == "mcq" else 1)  # 객관식 먼저, OX 나중
     source = "ai" if len(ai_qs) == n else ("ai+bank" if ai_qs else "bank")
