@@ -61,6 +61,8 @@ def advisor(t: dict) -> None:
             st.markdown("**몇 주 동안 할까요?**")
             weeks = syllabus.weeks_picker("gadv", 4)
         goal = (gt or "").strip() or gp
+        if not (goal and lv):
+            st.caption("목적과 지금 수준을 고르면 강의계획서를 만들 수 있어요.")
         if st.button("강의계획서 만들기", type="primary", disabled=not (goal and lv), key="gadv_make"):
             ss.gadv_profile = {"goal": goal, "level": lv, "weekly_hours": hours, "weeks": weeks, "schedule": sched}
             ss.gadv_sched = sched

@@ -110,6 +110,10 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 }}
 .stButton > button[kind="primary"] {{ background: {T['primary']}; border-color: {T['primary']}; }}
 .stButton > button[kind="primary"]:hover {{ background: {T['primary_dark']}; border-color: {T['primary_dark']}; }}
+.stButton > button[kind="primary"]:disabled, .stButton > button[kind="primary"]:disabled:hover {{
+  background: {T['soft']}; border-color: {T['border']}; color: {T['muted']}; }}
+.stButton > button[kind="primary"]:disabled p {{ color: {T['muted']}; }}
+.stButton > button[kind="secondary"]:disabled {{ border-color: {T['border']}; color: {T['muted']}; }}
 /* 말풍선 */
 [data-testid="stChatMessage"] {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: {T['radius']}; padding: .9rem 1rem; }}
 /* 진행 막대 */
