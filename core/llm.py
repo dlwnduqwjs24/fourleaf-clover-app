@@ -47,6 +47,14 @@ def models() -> list[str]:
     return DEFAULT_MODELS
 
 
+def fast_models() -> list[str]:
+    """주고받는 대화(면담 꼬리 질문·튜터 한 턴)처럼 빨라야 하는 호출용"""
+    raw = _secret("GEMINI_FAST_MODELS")
+    if raw:
+        return [m.strip() for m in raw.split(",") if m.strip()] if isinstance(raw, str) else list(raw)
+    return ["gemini-3.5-flash-lite", "gemini-3.6-flash"]
+
+
 def is_available() -> bool:
     return bool(api_key())
 
@@ -73,6 +81,7 @@ def generate_json(
     prompt: str,
     schema: dict | None = None,
     temperature: float = 0.5,
+    fast: bool = False,
 ) -> dict:
     """JSON 응답을 dict로 돌려준다. 실패하면 LLMError.
 
@@ -93,7 +102,7 @@ def generate_json(
     client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=int(_secret("GEMINI_TIMEOUT_MS", 20000))))
     level = str(_secret("GEMINI_THINKING", "MINIMAL")).upper()
     last_error: Exception | None = None
-    for model in models():
+    for model in (fast_models() if fast else models()):
         thinking = level if level in ("MINIMAL", "LOW", "MEDIUM", "HIGH") else None
         for attempt in range(3):
             try:

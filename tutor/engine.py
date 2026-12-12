@@ -123,6 +123,7 @@ def match_concept(question: str) -> tuple[str | None, str]:
                                                            for c in data.concepts()]}, ensure_ascii=False),
             schema=CLASSIFY_SCHEMA,
             temperature=0.0,
+            fast=True,
         )
         cid = out.get("concept_id")
         if cid in maps()["concepts"]:
@@ -198,6 +199,7 @@ def _ai_turn(sess: dict, m: dict, is_last: bool, extra_note: str = "") -> dict:
         prompt=prompt,
         schema=SCHEMA,
         temperature=0.6,
+        fast=True,
     )
 
 

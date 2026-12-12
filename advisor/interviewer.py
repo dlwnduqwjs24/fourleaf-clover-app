@@ -220,6 +220,7 @@ def next_step(profile: dict, history: list[dict], last_question: dict, last_answ
                 prompt=prompt,
                 schema=SCHEMA,
                 temperature=0.6,
+                fast=True,
             )
             ai_used = True
             profile = _merge_ai_slots(profile, out.get("slots_update"), protected=last_question["target_slot"])
