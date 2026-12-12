@@ -62,7 +62,6 @@ def category_card_html(c: dict, big: bool = False) -> str:
     badge = f'<span class="st on">{n_open}개 열림</span>' if n_open else '<span class="st off">준비 중</span>'
     size = 28 if big else 24
     ic = (f'<div class="ic" style="background:{c["color"]}17">{I(c["icon"], size, c["color"])}</div>')
-    ic = ui.dz(ic, "분야 아이콘", f"‘{c['name']}’ 분야 아이콘·작은 그림 (5개 분야 통일감 있게)", inline=True)
     return (f'<div class="cat-card{" big" if big else ""}">{ic}<div class="n">{c["name"]}{sub}</div><div class="d">{c["one_line"]}</div>'
             f'{badge}<ul>{items}</ul></div>')
 

@@ -291,7 +291,7 @@ def tag(text: str, kind: str = "") -> str:
 
 
 # ---------------------------------------------------------------- <디자인> 표시
-DESIGN_DEFAULT = True   # 디자인 작업이 끝나면 False로 (또는 secrets에 DESIGN_MARKS = "off")
+DESIGN_DEFAULT = False  # 기본은 꺼짐. 켜려면 설정(톱니바퀴) 또는 주소 끝 ?design=1
 
 
 def design_on() -> bool:

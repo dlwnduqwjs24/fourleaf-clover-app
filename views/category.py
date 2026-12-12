@@ -39,9 +39,8 @@ st.markdown(f"""
 blocks.crumb([("체험관", "views/home.py", None), (cat["name"], None, None)], "cat")
 sub = f' <span style="font-size:1rem;color:{T["muted"]};font-weight:600">({cat["sub"]})</span>' if cat.get("sub") else ""
 st.markdown(f'<div style="display:flex;gap:14px;align-items:center;margin-top:6px">'
-            + ui.dz(f'<span style="width:54px;height:54px;border-radius:16px;background:{cat["color"]}17;display:flex;align-items:center;'
-                    f'justify-content:center">{I(cat["icon"], 28, cat["color"])}</span>', "분야 아이콘",
-                    "분야 카드와 같은 아이콘", inline=True) +
+            f'<span style="width:54px;height:54px;border-radius:16px;background:{cat["color"]}17;display:flex;align-items:center;'
+            f'justify-content:center">{I(cat["icon"], 28, cat["color"])}</span>'
             f'<div><div class="pg-h1" style="margin:0">{cat["name"]}{sub}</div>'
             f'<div style="color:{T["muted"]}">{cat["one_line"]}</div></div></div>', unsafe_allow_html=True)
 
