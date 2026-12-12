@@ -17,7 +17,8 @@ import streamlit as st
 from core import replay
 
 # 신규 프로젝트 권장 모델 순서 (Google AI Studio 모델 문서 기준, 2026-12 확인)
-DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+# 2026-12-12 점검(/diag): 3.8-flash는 MINIMAL 미지원·응답 18초·503 혼잡 → 빠르고 안정적인 3.6-flash를 먼저
+DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"]
 
 
 class LLMError(Exception):
@@ -88,8 +89,8 @@ def generate_json(
     from google import genai
     from google.genai import types
 
-    # 시연에서 오래 기다리지 않게: 생각(thinking)은 최소로, 한 번에 최대 30초
-    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=int(_secret("GEMINI_TIMEOUT_MS", 30000))))
+    # 시연에서 오래 기다리지 않게: 생각(thinking)은 최소로, 한 번에 최대 20초
+    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=int(_secret("GEMINI_TIMEOUT_MS", 20000))))
     level = str(_secret("GEMINI_THINKING", "MINIMAL")).upper()
     last_error: Exception | None = None
     for model in models():

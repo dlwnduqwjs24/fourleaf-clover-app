@@ -25,5 +25,6 @@ if st.button("모델별 응답 속도 재기", type="primary") and llm.is_availa
                 rows.append((model, level or "기본", f"{time.time() - t0:.1f}초", (r.text or "")[:40]))
             except Exception as e:
                 rows.append((model, level or "기본", f"{time.time() - t0:.1f}초", "오류: " + str(e)[:120]))
+            st.write(" · ".join(rows[-1]))
     st.table({"모델": [r[0] for r in rows], "생각 수준": [r[1] for r in rows], "걸린 시간": [r[2] for r in rows],
               "결과": [r[3] for r in rows]})
