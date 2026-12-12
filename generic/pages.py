@@ -13,6 +13,17 @@ ss = st.session_state
 T = ui.TOKENS
 
 
+
+def _take(role: str, title: str, items: list[dict], rerun: bool = True) -> None:
+    """가져가기에 프롬프트를 담고 안내 링크를 보인다. 처음 담을 때는 위쪽 '가져가기 n' 숫자가 바뀌게 한 번 다시 그린다."""
+    ss = st.session_state
+    new = not any(c["role"] == role for c in ss.get("setting_cards", []))
+    state.add_setting_card(role, title, items)
+    if new and rerun:
+        st.rerun()
+    st.page_link("views/takehome.py", label="이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기",
+                 icon=ui.MATERIAL["takehome"])
+
 def _topic_bar(t: dict, role: str) -> None:
     c1, c2 = st.columns([4, 1.2], vertical_alignment="center")
     c1.markdown(f'<div class="clover-muted">주제 · <b style="color:{T["text"]}">{t["title"]}</b> ({t["subject"]})</div>',
@@ -99,7 +110,7 @@ def advisor(t: dict) -> None:
             st.markdown(f"- {line}")
     ss.curriculum_generic = res
     from advisor import takehome as adv_take
-    state.add_setting_card("advisor", "🧭 Advisor · 지도교수", [
+    _take("advisor", "🧭 Advisor · 지도교수", [
         {"label": "면담관 프롬프트 — 내 AI가 먼저 질문하게", "text": adv_take.interviewer_prompt(t["title"])}])
     c1, c2, c3 = st.columns(3)
     if c1.button("다시 만들기", use_container_width=True, icon=":material/refresh:", key="gadv_re"):
@@ -164,7 +175,7 @@ def tutor(t: dict) -> None:
         st.markdown(f'<div class="clover-callout"><div class="eyebrow">튜터의 이해도 진단</div>{rows}</div>',
                     unsafe_allow_html=True)
         from tutor import engine as tu
-        state.add_setting_card("tutor", "💬 Tutor · 개인 튜터", [
+        _take("tutor", "💬 Tutor · 개인 튜터", [
             {"label": "소크라테스식 튜터 프롬프트", "text": tu.takehome_text(t["concept"], rounds[0]["question"])}])
         ss.gtut_done = True
         c1, c2, _ = st.columns([1, 1, 2])
@@ -267,6 +278,8 @@ def examiner(t: dict) -> None:
             st.markdown("##### ③ 핵심 정리")
             for s in note["summary"]:
                 st.markdown(f"- {s}")
+    st.page_link("views/takehome.py", label="이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기",
+                 icon=ui.MATERIAL["takehome"])
     c1, c2, _ = st.columns([1, 1, 2])
     if c1.button("다시 시험 보기", key="gex_again", use_container_width=True):
         ss.gex_step = "intro"
@@ -297,7 +310,7 @@ def roommate(t: dict) -> None:
         return
     r = res["result"]
     ss.grm_done = True
-    state.add_setting_card("roommate", "🛋️ Roommate · 룸메이트", [
+    _take("roommate", "🛋️ Roommate · 룸메이트", [
         {"label": "룸메이트 비유 프롬프트 — 내 개념·관심사가 채워진 버전", "text": rm.takehome_prompt(t["concept"], res["interest"])}])
     st.markdown(f"#### {res['interest']}(으)로 풀어 본 ‘{t['concept']}’")
     if res["source"] == "ai":

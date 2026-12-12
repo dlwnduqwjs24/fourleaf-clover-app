@@ -406,7 +406,7 @@ def setup(title: str, role: str | None = None, tools: str | None = None) -> None
 def footer() -> None:
     st.markdown('<div class="clover-footer">팀 네잎클로버 · 창의융합프로젝트 2026<br>'
                 'AI 응답은 Google Gemini로 만들어요 · 이름·연락처 같은 개인정보는 넣지 마세요<br>'
-                '자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)</div>', unsafe_allow_html=True)
+                '금리 주제 자료 출처: 한국은행, KDI 경제교육·정보센터, 정책브리핑(공식 링크로 연결)</div>', unsafe_allow_html=True)
     with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         st.page_link("views/feedback.py", label="의견 보내기", icon=MATERIAL["feedback"])
         if st.session_state.get("_tools_footer"):

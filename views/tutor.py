@@ -195,7 +195,7 @@ else:
         st.markdown(f"- 📚 공식 자료로 다시 보기: [{res['title']}]({res['url']}) "
                     f"<span class='clover-muted'>· {res['org']}</span>", unsafe_allow_html=True)
 
-    st.page_link("views/takehome.py", label="📦 이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기")
+    st.page_link("views/takehome.py", label="이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기", icon=ui.MATERIAL["takehome"])
 
     c1, c2, _ = st.columns([1, 1, 2])
     if c1.button("다른 질문하기", type="primary", use_container_width=True):
