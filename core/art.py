@@ -120,8 +120,8 @@ def has_character(key: str) -> bool:
     return _char_file(key) is not None
 
 
-def character(key: str, size: int = 120, mark: bool = True) -> str:
-    """교수진 캐릭터: static/characters/<key>.png 가 있으면 그 그림, 없으면 역할 색 배지(자리 표시 + <디자인> 표시)."""
+def character(key: str, size: int = 120, mark: bool = False) -> str:
+    """교수진 캐릭터: static/characters/<key>.png 가 있으면 그 그림, 없으면 역할 색 배지(자리 표시)."""
     f = _char_file(key)
     if f:
         return (f'<img src="app/static/characters/{f}" alt="" width="{size}" height="{size}" '
@@ -129,5 +129,4 @@ def character(key: str, size: int = 120, mark: bool = True) -> str:
     c = ui.ROLE_COLORS.get(key, ui.TOKENS["primary"])
     ph = (f'<div style="width:{size}px;height:{size}px;border-radius:{size // 3}px;background:{c}1A;display:flex;'
           f'align-items:center;justify-content:center">{ui.icon(ui.ROLE_ICON.get(key, "clover"), int(size * .46), c, 1.6)}</div>')
-    return ui.dz(ph, "캐릭터", f"static/characters/{key}.png · 정사각 투명 PNG 512px · 넣으면 자동으로 바뀜",
-                 inline=True) if mark else ph
+    return ph

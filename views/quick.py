@@ -87,7 +87,7 @@ def stepper(cur: int) -> None:
 def head(key: str, what: str) -> None:
     r = roles[key]
     face = (art.character(key, 56, mark=False) if art.has_character(key)
-            else ui.dz(ui.role_badge(key, 52), "역할 캐릭터", "캐릭터 그림이 생기면 자동으로 바뀜", inline=True))
+            else ui.role_badge(key, 52))
     st.markdown(f'<div class="qc-head">{face}'
                 f'<div><div class="t">{r["name"]} · {r["ko"]}</div><div class="d">{what}</div></div></div>',
                 unsafe_allow_html=True)
@@ -136,7 +136,7 @@ if step == 0 or not ss.get("qc_topic"):
         for col, t in zip(st.columns(2), ts[row:row + 2]):
             with col, st.container(border=True):
                 st.markdown(ui.tag(t["subject"], "gray"), unsafe_allow_html=True)
-                st.markdown(f'<div class="qc-topic"><span class="ico">{ui.dz(topic_icon(t), "주제 아이콘", "맞춤형 대학의 주제 아이콘과 같은 것", inline=True)}</span>{esc(t["title"])}</div>',
+                st.markdown(f'<div class="qc-topic"><span class="ico">{topic_icon(t)}</span>{esc(t["title"])}</div>',
                             unsafe_allow_html=True)
                 st.markdown(f'<div class="clover-muted">{esc(t["one_line"])}</div>', unsafe_allow_html=True)
                 if st.button("이 주제로 시작", key=f"qc_pick_{t['key']}", icon=":material/arrow_forward:",

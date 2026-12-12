@@ -86,15 +86,13 @@ st.markdown('<div class="pg-h1">AI로 나만의 <span class="hand">맞춤형 대
             '<p class="pg-lead">AI 하나에 대학의 다섯 역할을 맡겨서, 혼자서도 대학처럼 배우는 활용법이에요. '
             '아래에서 어떻게 쓰는지 보고, 주제를 골라 바로 시작해요.</p>',
             unsafe_allow_html=True)
-ui.dz_note("상단 배너 그림", "학교 건물 말고, 다섯 교수진이 한 팀으로 모인 느낌 · 가로형 약 1200×320 · 지금은 없음")
 
 # ------------------------------------------------------------------ 이렇게 써요
 flow = []
 for r in roles:
     c = C[r["key"]]
     face = (art.character(r["key"], 56, mark=False) if art.has_character(r["key"])
-            else ui.dz(f'<div class="b" style="background:{c}17">{I(ui.ROLE_ICON[r["key"]], 28, c)}</div>', "역할 아이콘",
-                       "캐릭터 얼굴이 생기면 자동으로 바뀜", inline=True))
+            else f'<div class="b" style="background:{c}17">{I(ui.ROLE_ICON[r["key"]], 28, c)}</div>')
     flow.append(f'<div class="st">{face}'
                 f'<div class="k" style="color:{c}">{r["stage"]}</div><div class="n">{r["name"]}</div>'
                 f'<div class="d">{r["one_line"]}</div></div>')
@@ -126,8 +124,7 @@ for col, t in zip(st.columns(len(topics), gap="small"), topics):
     on = ss.topic_key == t["key"]
     with col, st.container(key=f"tpc_{t['key']}"):
         st.markdown(f'<div class="tpc{" on" if on else ""}"><span class="ck">{I("check", 15, "#fff", 2.6) if on else ""}</span>'
-                    + ui.dz(f'<div class="ic">{I(TOPIC_ICON.get(t["key"], "notebook"), 22, T["primary"])}</div>', "주제 아이콘",
-                            f"‘{t['title']}’ 주제 아이콘", inline=True) +
+                    f'<div class="ic">{I(TOPIC_ICON.get(t["key"], "notebook"), 22, T["primary"])}</div>'
                     f'<div class="s">{t["subject"]}</div><div class="t">{t["title"]}</div>'
                     f'<div class="d">{t["one_line"]}</div></div>', unsafe_allow_html=True)
         st.button(f"{t['title']} 고르기", key=f"tpcb_{t['key']}", on_click=_pick, args=(t["key"],))
@@ -157,30 +154,37 @@ with st.container(key="hub_start"):
 st.markdown('<div class="sec-k">교수진 소개</div><div class="sec-h">나만의 교수진 다섯 명</div>'
             '<p class="sec-lead">차례대로 만나도 되고, 카드를 눌러 한 명만 먼저 만나도 돼요.</p>',
             unsafe_allow_html=True)
-for row in (list(enumerate(roles[:3], 1)), list(enumerate(roles[3:], 4))):
-    cols = st.columns(3, gap="small")
-    for col, (i, r) in zip(cols, row):
-        c = C[r["key"]]
-        done = ' · ✓ 써 봤어요' if ui.role_done(r["key"]) else ""
-        with col, st.container(key=f"pc_{r['key']}"):
-            st.markdown(
-                f'<div class="pc"><div class="top" style="background:linear-gradient(180deg,{c}14,{c}2E)">'
-                f'<span class="mb" style="color:{c}">0{i}</span><span class="stg" style="color:{c}">{r["stage"]}{done}</span>'
-                f'<div style="margin-bottom:-2px">{art.character(r["key"], 140)}</div></div>'
-                f'<div class="body"><div class="nm">{r["name"]}<small>{r["ko"]}</small></div>'
-                f'<div class="nk" style="color:{c}">{r["nick"]}</div><div class="qt">“{r["quote"]}”</div>'
-                f'<div class="pp">{r["one_line"]}</div>'
-                f'<div class="tg">{"".join(f"<span>#{x}</span>" for x in r["tags"])}</div></div></div>',
+ui.dz_note("교수진 카드 다섯 장 (카드 자체 디자인 · 캐릭터 말고)",
+           "다섯 카드가 따로 있는 게 아니라, 다섯 가지가 만나서 하나의 의미가 생기는 느낌으로 디자인한다 "
+           "(예: 나란히 놓으면 하나의 그림·모양이 완성되는 식)")
+if ui.design_on():
+    st.markdown('<style>.st-key-profs_all { outline: 2px dashed #E5007E; outline-offset: 8px; border-radius: 16px; }</style>',
                 unsafe_allow_html=True)
-            st.page_link(ui.ROLE_PAGES[r["key"]], label=f"{r['name']} 써 보기")
-    if len(row) < 3:
-        with cols[2]:
-            st.markdown(f'<div class="pc" style="display:flex;flex-direction:column;justify-content:center;padding:26px;'
-                        f'background:{T["soft"]};border-style:dashed">'
-                        f'<div>{I("package", 30, T["primary"])}</div><div class="nm" style="margin-top:10px">다 써 봤다면</div>'
-                        f'<div class="pp">써 본 역할의 프롬프트·규칙·순서를 모아 내 AI로 가져가요.</div></div>',
-                        unsafe_allow_html=True)
-            if st.button("가져가기", key="hub_take", icon=ui.MATERIAL["takehome"]):
-                st.switch_page("views/takehome.py")
+with st.container(key="profs_all"):
+    for row in (list(enumerate(roles[:3], 1)), list(enumerate(roles[3:], 4))):
+        cols = st.columns(3, gap="small")
+        for col, (i, r) in zip(cols, row):
+            c = C[r["key"]]
+            done = ' · ✓ 써 봤어요' if ui.role_done(r["key"]) else ""
+            with col, st.container(key=f"pc_{r['key']}"):
+                st.markdown(
+                    f'<div class="pc"><div class="top" style="background:linear-gradient(180deg,{c}14,{c}2E)">'
+                    f'<span class="mb" style="color:{c}">0{i}</span><span class="stg" style="color:{c}">{r["stage"]}{done}</span>'
+                    f'<div style="margin-bottom:-2px">{art.character(r["key"], 140)}</div></div>'
+                    f'<div class="body"><div class="nm">{r["name"]}<small>{r["ko"]}</small></div>'
+                    f'<div class="nk" style="color:{c}">{r["nick"]}</div><div class="qt">“{r["quote"]}”</div>'
+                    f'<div class="pp">{r["one_line"]}</div>'
+                    f'<div class="tg">{"".join(f"<span>#{x}</span>" for x in r["tags"])}</div></div></div>',
+                    unsafe_allow_html=True)
+                st.page_link(ui.ROLE_PAGES[r["key"]], label=f"{r['name']} 써 보기")
+        if len(row) < 3:
+            with cols[2]:
+                st.markdown(f'<div class="pc" style="display:flex;flex-direction:column;justify-content:center;padding:26px;'
+                            f'background:{T["soft"]};border-style:dashed">'
+                            f'<div>{I("package", 30, T["primary"])}</div><div class="nm" style="margin-top:10px">다 써 봤다면</div>'
+                            f'<div class="pp">써 본 역할의 프롬프트·규칙·순서를 모아 내 AI로 가져가요.</div></div>',
+                            unsafe_allow_html=True)
+                if st.button("가져가기", key="hub_take", icon=ui.MATERIAL["takehome"]):
+                    st.switch_page("views/takehome.py")
 
 ui.footer()

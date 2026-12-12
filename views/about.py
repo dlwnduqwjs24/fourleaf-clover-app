@@ -64,7 +64,7 @@ st.markdown('<div class="ab-sec">지금 열린 체험</div><div class="ab-h">AI�
 left, right = st.columns([1.5, 1], gap="large")
 with left:
     rows = "".join(
-        f'<div class="ab-role">{art.character(r["key"], 44, mark=False) if art.has_character(r["key"]) else ui.dz(ui.role_badge(r["key"], 40), "역할 캐릭터", "캐릭터 그림이 생기면 자동으로 바뀜", inline=True)}'
+        f'<div class="ab-role">{art.character(r["key"], 44, mark=False) if art.has_character(r["key"]) else ui.role_badge(r["key"], 40)}'
         f'<div><div class="n">{r["name"]} · {r["ko"]}</div><div class="o">{r["one_line"]}</div>'
         f'<div class="g">얻는 것: {r["you_get"]}</div></div></div>' for r in data.roles()["roles"])
     st.markdown(f'<div class="ab-card">{rows}</div>', unsafe_allow_html=True)

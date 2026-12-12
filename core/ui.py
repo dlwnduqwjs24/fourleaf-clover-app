@@ -369,7 +369,7 @@ def role_header(key: str) -> None:
     from core import art
     r = next(x for x in data.roles()["roles"] if x["key"] == key)
     face = (art.character(key, 64, mark=False) if art.has_character(key)
-            else dz(role_badge(key, 60), "역할 캐릭터", f"static/characters/{key}.png 를 넣으면 이 아이콘 대신 보여요", inline=True))
+            else role_badge(key, 60))
     st.markdown(
         f'<div class="clover-role-head">{face}'
         f'<div><h1>{r["name"]} · {r["ko"]}</h1><div class="sub">{r["one_line"]}</div></div></div>',
