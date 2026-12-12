@@ -29,7 +29,7 @@ if prefill:
 order = weak + [c["id"] for c in data.concepts() if c["id"] not in weak]
 labels = [("🔁 " if c in weak else "") + cmap[c]["name"] for c in order]
 label_to_id = dict(zip(labels, order))
-if "rm_concept" in ss and ss.rm_concept not in labels:  # 이름만 넘어온 경우 표시용 라벨로 맞춤
+if ss.get("rm_concept") and ss.rm_concept not in labels:  # 이름만 넘어온 경우 표시용 라벨로 맞춤
     ss.rm_concept = next((l for l in labels if l.endswith(ss.rm_concept)), labels[0])
 ss.setdefault("rm_concept", next((l for l in labels if l.endswith(cmap["C05"]["name"])), labels[0]))
 
