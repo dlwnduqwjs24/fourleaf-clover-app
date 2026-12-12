@@ -1,4 +1,4 @@
-"""Examiner · 시험관: 주차 고르기 → 20문항 시험(헷갈림 표시·메모) → 채점(코드) → 오답 및 정리 노트(틀)"""
+"""Examiner · 시험관: 주차·길이 고르기 → 5문항(부스용)/20문항 시험(헷갈림 표시·메모) → 채점(코드) → 오답 및 정리 노트"""
 import streamlit as st
 
 from core import data, state, ui
@@ -57,6 +57,10 @@ if ss.ex_step == "pick":
     ui.why_box("examiner")
     wk, is_default = ex.weeks(ss.get("curriculum"))
     st.markdown("#### 몇 주차 시험을 볼까요?")
+    length = st.segmented_control(
+        "시험 길이", list(ex.LENGTHS), default="short", key="ex_len", label_visibility="collapsed",
+        format_func=lambda k: f"{ex.LENGTHS[k]['label']} ({ex.LENGTHS[k]['time']})") or "short"
+    L = ex.LENGTHS[length]
     if is_default:
         st.caption("Advisor 커리큘럼이 아직 없어서 기본 4주 커리큘럼으로 보여줘요. "
                    "Advisor에서 나만의 커리큘럼을 만들면 그 주차로 바뀌어요.")
@@ -74,13 +78,15 @@ if ss.ex_step == "pick":
                 if st.button("시험 보기" if not done else "다시 보기", key=f"ex_week_{w['week']}",
                              type="primary" if not done else "secondary", use_container_width=True):
                     clear_exam()
-                    with st.spinner(f"{w['week']}주차 개념의 '흔한 오해'를 오답 보기로 넣어 {ex.N_QUESTIONS}문항을 만드는 중…"):
-                        res = ex.generate(w["concept_ids"])
+                    with st.spinner(f"{w['week']}주차 개념의 '흔한 오해'를 오답 보기로 넣어 {L['n']}문항을 만드는 중…"):
+                        res = ex.generate(w["concept_ids"], n=L["n"], n_ox=L["ox"])
+                    ss.ex_n = L["n"]
                     ss.ex_week = w
                     ss.ex_questions = res["questions"]
                     ss.ex_source = res["source"]
                     go("exam")
-    st.caption(f"주차마다 {ex.N_QUESTIONS}문항(객관식 위주 + OX) · 약 15분 · 헷갈린 문제는 표시하고 메모를 남길 수 있어요.")
+    st.caption(f"{L['n']}문항(객관식 위주 + OX) · {L['time']} · 헷갈린 문제는 표시하고 메모를 남길 수 있어요. "
+               "내 AI로 가져가는 프롬프트는 20문항 기준이에요.")
 
 # ------------------------------------------------------------------ 시험 (AI 채팅 안에서 보는 시험)
 elif ss.ex_step == "exam":
@@ -88,8 +94,8 @@ elif ss.ex_step == "exam":
     n_mcq = sum(q.get("type", "mcq") == "mcq" for q in qs)
     names = ", ".join(cmap[c]["name"] for c in w["concept_ids"])
     answered = sum(ss.get(f"ex_ans_{q['id']}") is not None for q in qs)
-    if len(qs) < ex.N_QUESTIONS:
-        st.caption(f"이번 주차는 준비된 문제가 {len(qs)}문항이에요. AI가 연결되면 {ex.N_QUESTIONS}문항으로 출제돼요.")
+    if len(qs) < ss.get("ex_n", ex.N_QUESTIONS):
+        st.caption(f"이번 주차는 준비된 문제가 {len(qs)}문항이에요. AI가 연결되면 {ss.get('ex_n', ex.N_QUESTIONS)}문항으로 출제돼요.")
     answers, confusions = {}, {}
     with st.container(key="exchat"):
         src = {"ai": "AI가 이번 주 범위로 출제", "ai+bank": "AI 출제 + 준비된 문제", "bank": "준비된 문제"}[ss.ex_source]

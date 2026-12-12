@@ -17,6 +17,9 @@ from core import data, llm
 
 N_QUESTIONS = 20
 N_OX = 4  # 20문항 중 OX 수 (나머지는 4지선다)
+# 시험 길이: 부스에서는 짧게(기본), 제대로 볼 때는 전체
+LENGTHS = {"short": {"n": 5, "ox": 1, "label": "짧게 · 5문항", "time": "약 3분"},
+           "full": {"n": 20, "ox": 4, "label": "전체 · 20문항", "time": "약 15분"}}
 
 DEFAULT_PROFILE = {
     "goal": "주식·투자 뉴스를 이해하고 싶어요", "known_terms": [], "weekly_hours": 2, "weeks": 4,
@@ -198,7 +201,7 @@ def _gen_one(cid: str, n: int, ox: int, example: dict, ctx) -> tuple[list[dict],
         return [], f"형식 오류: {e}"
 
 
-def generate(concept_ids: list[str], n: int = N_QUESTIONS) -> dict:
+def generate(concept_ids: list[str], n: int = N_QUESTIONS, n_ox: int | None = None) -> dict:
     """반환: {"questions": [...], "source": "ai"|"ai+bank"|"bank", "error": str|None}
 
     시연에서 오래 기다리지 않게, 개념마다 따로(동시에) 빠른 모델로 만든다.
@@ -211,7 +214,9 @@ def generate(concept_ids: list[str], n: int = N_QUESTIONS) -> dict:
         ctx = None
     example_q = next(q for q in bank() if q["id"] == "Q09")
     example = {k: example_q[k] for k in ("type", "stem", "options", "answer", "explain", "why_wrong")}
-    counts, oxs = _split(n, len(concept_ids)), _split(N_OX, len(concept_ids))
+    n_ox = round(n * N_OX / N_QUESTIONS) if n_ox is None else n_ox
+    counts, oxs = _split(n, len(concept_ids)), _split(n_ox, len(concept_ids))
+    oxs = [min(o, c) for o, c in zip(oxs, counts)]
     with ThreadPoolExecutor(max_workers=len(concept_ids)) as pool:
         results = list(pool.map(lambda a: _gen_one(*a, example, ctx), zip(concept_ids, counts, oxs)))
     per = {cid: r[0] for cid, r in zip(concept_ids, results)}
