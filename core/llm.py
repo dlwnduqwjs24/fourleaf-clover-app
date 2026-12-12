@@ -88,10 +88,13 @@ def generate_json(
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=key)
+    # 시연에서 오래 기다리지 않게: 생각(thinking)은 최소로, 한 번에 최대 30초
+    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=int(_secret("GEMINI_TIMEOUT_MS", 30000))))
+    level = str(_secret("GEMINI_THINKING", "MINIMAL")).upper()
     last_error: Exception | None = None
     for model in models():
-        for attempt in range(2):  # 모델마다 한 번 재시도(일시적 오류 대비)
+        thinking = level if level in ("MINIMAL", "LOW", "MEDIUM", "HIGH") else None
+        for attempt in range(3):
             try:
                 config_kwargs = dict(
                     system_instruction=system,
@@ -100,6 +103,8 @@ def generate_json(
                 )
                 if schema:
                     config_kwargs["response_json_schema"] = schema
+                if thinking:
+                    config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=thinking)
                 resp = client.models.generate_content(
                     model=model,
                     contents=prompt,
@@ -108,13 +113,14 @@ def generate_json(
                 data = _parse_json(resp.text)
                 replay.record(call_id, data, model=model)
                 return data
-            except Exception as e:  # 네트워크, 한도 초과(429), 형식 오류 등
+            except Exception as e:  # 네트워크, 한도 초과(429), 형식 오류, 시간 초과 등
                 last_error = e
                 msg = str(e)
-                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
-                    time.sleep(2 + attempt * 3)
+                if thinking and ("thinking" in msg.lower() or "INVALID_ARGUMENT" in msg):
+                    thinking = "LOW" if thinking == "MINIMAL" else None   # 이 모델이 그 설정을 안 받으면 낮춰서 다시
                     continue
-                if "404" in msg or "NOT_FOUND" in msg or "not found" in msg.lower():
-                    break  # 이 모델은 없음 → 다음 모델
-                continue
+                if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) and attempt == 0:
+                    time.sleep(2)
+                    continue
+                break  # 없는 모델(404)·시간 초과·그 밖의 오류 → 다음 모델로
     raise LLMError(f"AI 호출 실패: {last_error}")
