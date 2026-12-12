@@ -29,7 +29,9 @@ SYSTEM = """너는 대학생용 AI 학습 서비스 '네잎클로버'의 지도�
 8. 각 주에 네잎클로버 역할 활동을 1~2개 넣는다. role은 librarian, tutor, examiner, roommate 중 하나.
    활동 문장은 '무엇을 하는지'가 구체적이어야 한다. 예: "Tutor와 '금리가 오르면 주가는?' 문답 3번"
 9. milestone은 그 주 끝에 스스로 확인할 수 있는 행동 문장. 예: "기준금리 인상이 대출이자를 거쳐 소비를 줄이는 과정을 3문장으로 설명할 수 있다"
-10. rationale은 정확히 3개. 각각 학생의 어떤 답을 커리큘럼의 어디에 어떻게 반영했는지 한 문장으로.
+10. 결과는 강의계획서 모양으로 보여 준다. 그래서 주차 title은 강의 제목처럼 20자 안의 짧은 명사구로 쓴다.
+    예: "기준금리가 뭐길래", "금리와 주가의 시소". 개념 이름을 쉼표로 늘어놓지 않는다.
+11. rationale은 정확히 3개. 각각 학생의 어떤 답을 커리큘럼의 어디에 어떻게 반영했는지 한 문장으로.
 말투는 친근한 존댓말. 출력은 지정한 JSON만."""
 
 SCHEMA = {
@@ -259,16 +261,17 @@ def rule_based(profile: dict) -> dict:
                 remain -= r["minutes"]
         if remain >= 30 and act[0] != "examiner":  # 시간이 남으면 시험으로 확인
             activities.append({"role": "examiner", "text": "미니 시험(5문항)으로 이번 주 개념 확인", "minutes": 15})
-        names = ", ".join(c["name"] for c in chunk) or "복습"
-        review = [c["name"] for c in chunk if c["id"] in known]
-        title = names + (" (복습: " + ", ".join(review) + ")" if review else "")
+        new_names = [c["name"] for c in chunk if c["id"] not in known] or [c["name"] for c in chunk] or ["복습"]
+        title = new_names[0] if len(new_names) == 1 else f"{new_names[0]}에서 {new_names[-1]}까지"
+        if any(c["id"] in known for c in chunk):
+            title += " (아는 개념은 복습)"
         weeks.append({
             "week": i + 1,
             "title": title,
             "concept_ids": cids,
             "resource_ids": rids,
             "activities": activities,
-            "milestone": f"{chunk[-1]['name'] if chunk else '이번 주 개념'}이(가) 왜 그렇게 되는지 친구에게 3문장으로 설명할 수 있다",
+            "milestone": f"‘{chunk[-1]['name'] if chunk else '이번 주 개념'}’을 뉴스 한 장면에 빗대 친구에게 3문장으로 설명하기",
         })
     rationale = [
         f"주 {profile['weekly_hours']:g}시간({budget}분)에 맞춰 자료 길이를 더해 넘치지 않게 담았어요.",

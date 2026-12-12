@@ -68,7 +68,7 @@ weak = state.weak_concepts()
 ui.why_box("librarian")
 
 # ------------------------------------------------------------------ 주제 묶음 고르기
-st.markdown("#### 📚 주제 묶음 고르기")
+st.markdown("#### 주제 묶음 고르기")
 st.caption("묶음 하나 = Gemini Notebook(구 NotebookLM)의 노트북 하나예요. "
            "같은 자료(소스)로 만든 팟캐스트·도미노 맵·인포그래픽이 한곳에 모여 있어요.")
 

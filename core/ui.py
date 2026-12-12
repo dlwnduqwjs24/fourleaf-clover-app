@@ -323,14 +323,9 @@ def role_header(key: str) -> None:
 
 
 def why_box(key: str) -> None:
-    r = next(x for x in data.roles()["roles"] if x["key"] == key)
-    with st.container(border=True):
-        c1, c2 = st.columns([3, 2])
-        c1.markdown("**이 방식이 좋은 이유**")
-        c1.write(r["why_good"])
-        c2.markdown("**얻는 것**")
-        for item in r["you_get"].split(" · "):
-            c2.markdown(f"- {item}")
+    """역할 소개: 보통 방식과 이 활용법 비교 그림 · 한 줄 흐름 · 얻는 것 (core/intro.py)"""
+    from core import intro
+    intro.render_auto(key)
 
 
 RESET_LABELS = {"quick": "⚡ 빠른 코스", "advisor": "🧭 Advisor", "librarian": "📚 Librarian", "tutor": "💬 Tutor",
