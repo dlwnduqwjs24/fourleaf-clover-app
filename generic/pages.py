@@ -97,6 +97,7 @@ def advisor(t: dict) -> None:
         ui.ai_label()
     else:
         st.caption("AI를 쓸 수 없어서, 팀이 준비한 내용으로 같은 규칙(시간 예산·주차 수)에 맞춰 만들었어요.")
+    ui.dz_note("강의계획서·시간표 꾸밈", "과하지 않게 · 내용은 AI가 채움 · 색·글꼴·종이 느낌 정도만 (advisor/syllabus.py)")
     syllabus.render({"plan": res["plan"]}, {**p, "known_terms": [p["level"]]}, t["key"], title=t["title"])
     st.markdown("#### 이번 주 시간표")
     wk = st.segmented_control("주차", [w["week"] for w in res["plan"]["weeks"]], default=1,

@@ -193,6 +193,7 @@ elif ss.adv_step == "result":
         st.caption("⚠️ AI 응답을 쓸 수 없어서, 같은 규칙(자료 목록·시간 예산)으로 만든 기본 커리큘럼이에요.")
     else:
         ui.ai_label()
+    ui.dz_note("강의계획서·시간표 꾸밈", "과하지 않게 · 내용은 AI가 채움 · 색·글꼴·종이 느낌 정도만 (advisor/syllabus.py)")
     syllabus.render(result, p, ss.get("topic_key", "rates"))
 
     st.markdown("#### 이번 주 시간표")

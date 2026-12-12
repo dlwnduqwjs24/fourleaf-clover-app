@@ -300,17 +300,20 @@ def render(key: str) -> None:
     flow = '<span class="ar">›</span>'.join(f'<span class="st"><i>{i}</i>{s}</span>' for i, s in enumerate(d["flow"], 1))
     gets = "".join(f'<div class="ri-get"><div class="mini">{m}</div><div class="gt">{t}</div><div class="gd">{g}</div></div>'
                    for t, g, m in d["gets"])
-    html = (CSS + '<div class="ri-cmp">'
+    cmp_html = ('<div class="ri-cmp">'
             f'<div class="ri-side l"><div class="ri-lab"><span class="pill">보통은</span></div><div class="ri-t">{lt}</div>'
             f'<div class="ri-s">{ls}</div><div class="ri-stage">{lm}</div>'
             f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in lc)}</div></div>'
             f'<div class="ri-side r" style="border-color:{c}55;background:{c}0D"><div class="ri-lab">'
             f'<span class="pill" style="background:{c}">이 활용법</span></div><div class="ri-t">{rt}</div>'
             f'<div class="ri-s">{rs}</div><div class="ri-stage">{rm}</div>'
-            f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in rc)}</div></div></div>'
-            f'<div class="ri-flow"><span class="no">{I("keyboard", 15, "#B9CFC1")} 긴 프롬프트 직접 쓰기</span>'
+            f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in rc)}</div></div></div>')
+    html = (CSS + ui.dz(cmp_html, "비교 그림 ‘보통은 vs 이 활용법’",
+                        "지금은 화면 모형으로 그린 임시 그림 · 두 칸 그림으로 다듬기 (내용은 주제에 따라 바뀜)")
+            + f'<div class="ri-flow"><span class="no">{I("keyboard", 15, "#B9CFC1")} 긴 프롬프트 직접 쓰기</span>'
             f'<span class="ar">대신</span>{flow}</div>'
-            f'<div class="ri-gets-h">이 체험에서 얻는 것</div><div class="ri-gets">{gets}</div>')
+            f'<div class="ri-gets-h">이 체험에서 얻는 것</div>'
+            + ui.dz(f'<div class="ri-gets">{gets}</div>', "‘얻는 것’ 작은 그림 3개", "결과물을 보여 주는 작은 그림 · 지금은 임시 모형"))
     st.markdown(re.sub(r"\n\s*", " ", html), unsafe_allow_html=True)
 
 

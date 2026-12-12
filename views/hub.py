@@ -86,12 +86,16 @@ st.markdown('<div class="pg-h1">AI로 나만의 <span class="hand">맞춤형 대
             '<p class="pg-lead">AI 하나에 대학의 다섯 역할을 맡겨서, 혼자서도 대학처럼 배우는 활용법이에요. '
             '아래에서 어떻게 쓰는지 보고, 주제를 골라 바로 시작해요.</p>',
             unsafe_allow_html=True)
+ui.dz_note("상단 배너 그림", "학교 건물 말고, 다섯 교수진이 한 팀으로 모인 느낌 · 가로형 약 1200×320 · 지금은 없음")
 
 # ------------------------------------------------------------------ 이렇게 써요
 flow = []
 for r in roles:
     c = C[r["key"]]
-    flow.append(f'<div class="st"><div class="b" style="background:{c}17">{I(ui.ROLE_ICON[r["key"]], 28, c)}</div>'
+    face = (art.character(r["key"], 56, mark=False) if art.has_character(r["key"])
+            else ui.dz(f'<div class="b" style="background:{c}17">{I(ui.ROLE_ICON[r["key"]], 28, c)}</div>', "역할 아이콘",
+                       "캐릭터 얼굴이 생기면 자동으로 바뀜", inline=True))
+    flow.append(f'<div class="st">{face}'
                 f'<div class="k" style="color:{c}">{r["stage"]}</div><div class="n">{r["name"]}</div>'
                 f'<div class="d">{r["one_line"]}</div></div>')
 arrow = f'<div class="ar">{I("chevron-right", 20)}</div>'
@@ -122,7 +126,8 @@ for col, t in zip(st.columns(len(topics), gap="small"), topics):
     on = ss.topic_key == t["key"]
     with col, st.container(key=f"tpc_{t['key']}"):
         st.markdown(f'<div class="tpc{" on" if on else ""}"><span class="ck">{I("check", 15, "#fff", 2.6) if on else ""}</span>'
-                    f'<div class="ic">{I(TOPIC_ICON.get(t["key"], "notebook"), 22, T["primary"])}</div>'
+                    + ui.dz(f'<div class="ic">{I(TOPIC_ICON.get(t["key"], "notebook"), 22, T["primary"])}</div>', "주제 아이콘",
+                            f"‘{t['title']}’ 주제 아이콘", inline=True) +
                     f'<div class="s">{t["subject"]}</div><div class="t">{t["title"]}</div>'
                     f'<div class="d">{t["one_line"]}</div></div>', unsafe_allow_html=True)
         st.button(f"{t['title']} 고르기", key=f"tpcb_{t['key']}", on_click=_pick, args=(t["key"],))

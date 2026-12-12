@@ -163,6 +163,7 @@ else:
                     unsafe_allow_html=True)
         with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
             st.markdown(f"채점했어요. **{note['headline']}** 틀린 문제와 헷갈림 표시를 묶어 노트 파일로 정리했어요.")
+            ui.dz_note("오답·정리 노트 PDF 디자인", "표지·색·글꼴·구성 (examiner/pdf.py에서 바꿈) · 지금은 기본 문서 모양")
             st.markdown(f'<div class="exfile">{ui.icon("file-type-pdf", 34, C)}<div><div class="n">{fname}</div>'
                         f'<div class="m">PDF · {max(1, len(ss.ex_pdf) // 1024)}KB · 오답 노트 · 헷갈림 노트 · 개념 정리</div></div></div>',
                         unsafe_allow_html=True)

@@ -80,9 +80,11 @@ st.markdown(f"""
 left, right = st.columns([1.02, 1], gap="large", vertical_alignment="center")
 with left:
     st.markdown(
-        '<div class="ld-eb">네잎클로버</div>'
-        '<div class="ld-h1">대학생을 위한<br>AI 활용 <span class="hand">체험</span> 플랫폼</div>'
-        '<p class="ld-sub">공부·시험·일정·팀플에 쓸모 있는 AI 활용법을 설정 없이 먼저 써 보고, '
+        ui.dz('<div class="ld-eb">네잎클로버</div>', "로고·브랜드 마크",
+              "상단 왼쪽 로고와 탭 아이콘(파비콘) · assets/logo.svg 를 바꾸면 전체에 반영", inline=True)
+        + ui.dz('<div class="ld-h1">대학생을 위한<br>AI 활용 <span class="hand">체험</span> 플랫폼</div>',
+                "제목 글꼴·강조 표시", "지금은 원티드 산스 + ‘체험’ 라임 형광펜 · 글꼴·강조 방식 정해 주기")
+        + '<p class="ld-sub">공부·시험·일정·팀플에 쓸모 있는 AI 활용법을 설정 없이 먼저 써 보고, '
         '마음에 들면 내 AI로 그대로 가져가세요.</p>',
         unsafe_allow_html=True)
     with st.container(horizontal=True, gap="small", key="ld_cta"):
@@ -93,7 +95,9 @@ with left:
     st.markdown(f'<div class="ld-note"><span>{I("lock", 14)} 회원가입 없이</span><span>{I("circle-check", 14)} 무료</span>'
                 f'<span>{I("hand-click", 14)} 고르고 답하기만</span></div>', unsafe_allow_html=True)
 with right:
-    st.markdown(art.claw_scene(), unsafe_allow_html=True)
+    st.markdown(ui.dz(art.claw_scene(), "히어로 움직이는 그림",
+                      "사람이 체험관에서 체험을 낚아 내 노트북으로 넘기는 장면(시안 있음) · 약 560×420 · SVG/Lottie/GIF"),
+                unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ 왜 네잎클로버: 이런 적 있죠? → 여기서는
 videos = "".join(f'<div class="vrow"><span class="vthumb"></span><span>{t}</span></div>' for t in
@@ -117,10 +121,11 @@ st.markdown(
     '<p class="ld-lead">좋은 활용법이 없어서가 아니라, 내 공부에 직접 써 볼 기회가 없었던 거예요.</p>'
     '<div class="why">' + "".join(
         f'<div class="why-col"><div class="why-pain"><div class="k">이런 적 있죠?</div><div class="t">{pt}</div>'
-        f'<div class="why-mini">{mini}</div></div>'
+        + ui.dz(f'<div class="why-mini">{mini}</div>', f"‘이런 적 있죠?’ 그림 {i}",
+                "지금은 임시 화면 모형 · 가로 약 300×120 일러스트") + '</div>'
         f'<div class="why-fix"><div class="k">네잎클로버에서는</div><div class="t">{ft}</div><div class="d">{fd}</div></div></div>'
-        for pt, mini, ft, fd in cols) + '</div>'
-    f'<div class="why-end">{I("clover", 40, T["primary"], 1.6)}<div class="t">세잎클로버 사이에서 네잎클로버를 찾듯,<br>'
+        for i, (pt, mini, ft, fd) in enumerate(cols, 1)) + '</div>'
+    f'<div class="why-end">{ui.dz(I("clover", 40, T["primary"], 1.6), "네잎클로버 그림", "마무리 문구 옆 상징 그림", inline=True)}<div class="t">세잎클로버 사이에서 네잎클로버를 찾듯,<br>'
     '수많은 AI 활용법 중에서 나한테 맞는 하나를 찾게 도와요.'
     '<small>써 보고 맞으면 가져가고, 안 맞으면 다른 걸 써 보면 돼요. 그게 네잎클로버예요.</small></div></div>',
     unsafe_allow_html=True)
@@ -137,7 +142,8 @@ steps = [("layout-grid", "분야와 체험 고르기", "공부·시험·일정·
          ("package", "내 AI로 가져가기", "써 본 그대로 프롬프트·AI 규칙·설정 순서를 받아, 내가 쓰는 AI에서 이어 가요.")]
 st.markdown('<div class="ld-kicker">이용 방법</div><div class="ld-h2">고르고, 써 보고, 가져가요</div>'
             '<p class="ld-lead">어떤 체험이든 같은 세 단계로 진행돼요.</p><div class="ld-steps">' + "".join(
-                f'<div class="ld-step"><div class="top"><span class="ic">{I(ic, 22, T["primary"])}</span>'
+                f'<div class="ld-step"><div class="top"><span class="ic">'
+                f'{ui.dz(I(ic, 22, T["primary"]), f"단계 아이콘 {i}", "지금은 선 아이콘 · 작은 일러스트로 바꿔도 됨", inline=True)}</span>'
                 f'<span class="n">0{i}</span></div><div class="t">{t}</div><div class="d">{d}</div></div>'
                 for i, (ic, t, d) in enumerate(steps, 1)) + '</div>', unsafe_allow_html=True)
 
@@ -145,8 +151,9 @@ st.markdown('<div class="ld-kicker">이용 방법</div><div class="ld-h2">고르
 with st.container(key="ld_band"):
     st.markdown(f'<span class="ld-leaf" style="left:-56px;top:-60px">{I("clover", 160, T["primary"], 1.2)}</span>'
                 f'<span class="ld-leaf" style="right:-24px;bottom:-40px">{I("clover", 180, T["primary"], 1.2)}</span>'
-                '<div class="bt">2~3분이면 충분해요</div>'
-                '<div class="bd">주제 하나만 고르면, 다섯 가지 AI 활용법을 기다림 없이 바로 둘러봐요.</div>',
+                + ui.dz('<div class="bt">2~3분이면 충분해요</div>', "띠 장식",
+                        "라임 띠 양옆 네잎클로버 잎 장식 · 지금은 선 아이콘을 크게 키운 것", inline=True)
+                + '<div class="bd">주제 하나만 고르면, 다섯 가지 AI 활용법을 기다림 없이 바로 둘러봐요.</div>',
                 unsafe_allow_html=True)
     with st.container(horizontal=True, horizontal_alignment="center"):
         if st.button("빠른 코스 시작", key="ld_quick2", type="primary", icon=ui.MATERIAL["quick"]):

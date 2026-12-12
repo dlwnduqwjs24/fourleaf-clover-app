@@ -268,6 +268,18 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-soon {{ border: 1.5px dashed {T['border']}; border-radius: {T['radius']}; padding: 18px 22px; background: #FCFCFD; }}
 
 .clover-footer {{ margin-top: 48px; padding-top: 18px; border-top: 1px solid {T['border']}; color: {T['muted']}; font-size: .85rem; }}
+/* <디자인> 표시: 디자인팀이 만들 그림·캐릭터·아이콘 자리 (설정에서 켜고 끔) */
+.dz-box {{ position: relative; outline: 2px dashed #E5007E; outline-offset: 5px; border-radius: 10px; }}
+.dz-box:not(.dz-inline) {{ margin-top: 18px; }}
+.dz-box.dz-inline {{ display: inline-block; outline-offset: 3px; margin-bottom: 6px; }}
+.dz-box.dz-inline .dz-tag {{ max-width: none; left: 50%; transform: translateX(-50%); top: -19px; }}
+.dz-tag {{ position: absolute; top: -17px; left: 6px; z-index: 6; background: #E5007E; color: #fff !important;
+  font: 700 11.5px/1.55 Pretendard, sans-serif; padding: 1px 8px; border-radius: 6px; white-space: nowrap;
+  max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; cursor: help; letter-spacing: 0; }}
+.dz-note {{ display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; border: 1.5px dashed #E5007E;
+  background: #FFF0F7; color: #B0005F; font: 700 12.5px/1.5 Pretendard, sans-serif; padding: 5px 11px; border-radius: 9px;
+  margin: 4px 0 8px; word-break: keep-all; }}
+.dz-note small {{ font-weight: 500; color: #B0005F; opacity: .85; font-size: 12px; }}
 </style>
 """
 
@@ -276,6 +288,42 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 
 def tag(text: str, kind: str = "") -> str:
     return f'<span class="clover-tag {kind}">{text}</span>'
+
+
+# ---------------------------------------------------------------- <디자인> 표시
+DESIGN_DEFAULT = True   # 디자인 작업이 끝나면 False로 (또는 secrets에 DESIGN_MARKS = "off")
+
+
+def design_on() -> bool:
+    ss = st.session_state
+    if "design_marks" not in ss:
+        raw = None
+        try:
+            raw = st.secrets.get("DESIGN_MARKS")
+        except Exception:
+            pass
+        ss.design_marks = DESIGN_DEFAULT if raw is None else str(raw).lower() not in ("0", "off", "false", "no")
+    return bool(ss.design_marks)
+
+
+def _esc(t: str) -> str:
+    return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def dz(html: str, label: str, note: str = "", inline: bool = False) -> str:
+    """HTML 덩어리를 분홍 점선으로 두르고 '<디자인> 라벨' 꼬리표를 단다. note는 마우스를 올리면 보인다."""
+    if not design_on():
+        return html
+    tip = _esc(f"{label} — {note}" if note else label)
+    return (f'<div class="dz-box{" dz-inline" if inline else ""}"><span class="dz-tag" title="{tip}">'
+            f'&lt;디자인&gt; {_esc(label)}</span>{html}</div>')
+
+
+def dz_note(label: str, note: str = "") -> None:
+    """Streamlit 요소 앞에 붙이는 '<디자인>' 안내 한 줄."""
+    if design_on():
+        st.markdown(f'<div class="dz-note">&lt;디자인&gt; {_esc(label)}'
+                    + (f'<small>{_esc(note)}</small>' if note else "") + '</div>', unsafe_allow_html=True)
 
 
 def why(text: str) -> None:
@@ -318,9 +366,12 @@ def steps(current: str | None) -> None:
 
 
 def role_header(key: str) -> None:
+    from core import art
     r = next(x for x in data.roles()["roles"] if x["key"] == key)
+    face = (art.character(key, 64, mark=False) if art.has_character(key)
+            else dz(role_badge(key, 60), "역할 캐릭터", f"static/characters/{key}.png 를 넣으면 이 아이콘 대신 보여요", inline=True))
     st.markdown(
-        f'<div class="clover-role-head">{role_badge(key, 60)}'
+        f'<div class="clover-role-head">{face}'
         f'<div><h1>{r["name"]} · {r["ko"]}</h1><div class="sub">{r["one_line"]}</div></div></div>',
         unsafe_allow_html=True,
     )
@@ -361,6 +412,10 @@ def _settings() -> None:
         st.session_state.setdefault("input_lock", True)
         st.toggle("직접 입력 잠금 (시연용)", key="input_lock",
                   help="켜 두면 맞춤형 대학의 '다른 주제 직접 입력'을 쓸 수 없어요. 시연 중에는 준비된 주제로만 진행해요.")
+        design_on()
+        st.toggle("디자인 필요한 곳 표시", value=st.session_state.design_marks, key="_dz_toggle",
+                  on_change=lambda: st.session_state.__setitem__("design_marks", st.session_state._dz_toggle),
+                  help="디자인팀이 만들 그림·캐릭터·아이콘 자리에 분홍 점선과 <디자인> 꼬리표를 보여 줘요. 시연 전에는 꺼 두세요.")
         if st.session_state.get("llm_log"):
             st.download_button("이번 AI 응답 기록 내려받기", data=replay.export_json(), file_name="recording.json",
                                mime="application/json")
@@ -386,6 +441,8 @@ def setup(title: str, role: str | None = None, tools: str | None = None) -> None
     """role: 역할 키(진행 표시줄 + 역할 머리) 또는 'hub'(진행 표시줄만).
     tools: 시연 설정 버튼 자리. 'top'(기본, 체험 화면) · 'footer'(홈·체험관 같은 사이트 화면) · 'none'(페이지가 직접)."""
     st.markdown(CSS, unsafe_allow_html=True)
+    if "design" in st.query_params:   # 주소 끝에 ?design=1 / ?design=0 으로도 켜고 끔
+        st.session_state.design_marks = st.query_params["design"].lower() not in ("0", "off", "false", "no")
     if st.session_state.pop("_go_home", False):
         st.switch_page("views/landing.py")
     if msg := st.session_state.pop("_reset_msg", None):

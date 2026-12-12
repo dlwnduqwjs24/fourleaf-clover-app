@@ -7,6 +7,7 @@ from core import takehome as th
 ui.setup("가져가기", tools="footer")
 ui.steps("takehome")
 ss = st.session_state
+ui.dz_note("가져가기 화면 전체", "아직 기본 모양(이모지·기본 카드) · 다른 화면(체험관·맞춤형 대학)과 같은 스타일로 다듬기")
 st.markdown("# 📦 내 환경으로 가져가기")
 st.markdown("#### 필요한 활용법만 골라, 내 AI에서 이어 가요")
 st.caption("체험한 역할은 내 답이 채워진 버전이, 아직 안 한 역할은 [ ]만 바꿔 쓰는 기본판이 나와요.")

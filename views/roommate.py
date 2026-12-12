@@ -65,6 +65,7 @@ if res:
     else:
         r = res["result"]
         ss.roommate_done = True
+        ui.dz_note("비유 결과 카드 그림", "관심사 장면을 보여 주는 작은 그림 자리 · 지금은 글만 (관심사가 매번 달라서 공통 틀 그림 추천)")
         state.add_setting_card("roommate", "🛋️ Roommate · 룸메이트", [
             {"label": "룸메이트 비유 프롬프트 — 내 개념·관심사가 채워진 버전",
              "text": rm.takehome_prompt(c["name"], res["interest"])}])

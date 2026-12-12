@@ -85,6 +85,7 @@ if sess is None:
 # ------------------------------------------------------------------ 문답
 elif not sess["done"]:
     c = concepts[sess["cid"]]
+    ui.dz_note("튜터 대화 말풍선·아바타", "지금은 이모지(💬, 🙋)와 기본 말풍선 · 튜터 캐릭터 얼굴과 말풍선 모양으로")
     with st.container(border=True):
         st.markdown(f"🙋 **내 질문:** {sess['user_question']}")
         st.markdown(ui.tag(c["name"], "gray"), unsafe_allow_html=True)
