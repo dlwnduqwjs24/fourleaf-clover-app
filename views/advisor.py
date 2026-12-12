@@ -3,11 +3,20 @@ import streamlit as st
 
 from advisor import interviewer as iv
 from advisor import planner, syllabus, takehome
+from generic import engine as ge
+from generic import pages as gp
 from core import data, state, ui
 
 ui.setup("Advisor", role="advisor")
 ss = st.session_state
 ss.setdefault("adv_step", "intro")
+
+# 금리 말고 다른 주제를 골랐으면, 그 주제용 화면으로 (generic/)
+if (_gt := ge.active()):
+    gp.advisor(_gt)
+    ui.footer()
+    st.stop()
+
 
 role = next(r for r in data.roles()["roles"] if r["key"] == "advisor")
 ROLE_ICON = {"librarian": "📚", "tutor": "💬", "examiner": "📝", "roommate": "🛋️"}

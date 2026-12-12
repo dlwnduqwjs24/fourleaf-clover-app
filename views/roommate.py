@@ -1,12 +1,21 @@
 """Roommate · 룸메이트: 개념 + 내 관심사 → 비유 → 연결표 → 비유의 한계 → 한 줄 요약"""
 import streamlit as st
 
+from generic import engine as ge
+from generic import pages as gp
 from core import data, state, ui
 from roommate import engine as rm
 
 ui.setup("Roommate", role="roommate")
 ss = st.session_state
 ss.setdefault("rm_result", None)
+
+# 금리 말고 다른 주제를 골랐으면, 그 주제용 화면으로 (generic/)
+if (_gt := ge.active()):
+    gp.roommate(_gt)
+    ui.footer()
+    st.stop()
+
 cmap = data.concept_by_id()
 
 ui.why_box("roommate")
@@ -24,12 +33,12 @@ if "rm_concept" in ss and ss.rm_concept not in labels:  # 이름만 넘어온 �
     ss.rm_concept = next((l for l in labels if l.endswith(ss.rm_concept)), labels[0])
 ss.setdefault("rm_concept", next((l for l in labels if l.endswith(cmap["C05"]["name"])), labels[0]))
 
-st.markdown("#### ① 어떤 개념을 비유해 볼까요?")
+st.markdown("#### 1. 어떤 개념을 비유해 볼까요?")
 if weak:
     st.caption("🔁 표시는 Tutor나 Examiner에서 헷갈렸던 개념이에요.")
 concept_label = st.pills("개념", labels, key="rm_concept", label_visibility="collapsed")
 
-st.markdown("#### ② 내 관심사는?")
+st.markdown("#### 2. 내 관심사는?")
 interest_pick = st.pills("관심사", rm.interests(), key="rm_interest_pick", label_visibility="collapsed")
 interest_typed = st.text_input("직접 입력", key="rm_interest_typed", placeholder="예: 롤, 베이킹, 러닝, 뮤지컬…")
 question = st.text_input("이 개념에서 특히 궁금한 것 (선택)", key="rm_question",
@@ -59,20 +68,20 @@ if res:
         state.add_setting_card("roommate", "🛋️ Roommate · 룸메이트", [
             {"label": "룸메이트 비유 프롬프트 — 내 개념·관심사가 채워진 버전",
              "text": rm.takehome_prompt(c["name"], res["interest"])}])
-        st.markdown(f"#### 🛋️ {res['interest']}(으)로 풀어 본 '{c['name']}'")
+        st.markdown(f"#### {res['interest']}(으)로 풀어 본 '{c['name']}'")
         if res["source"] == "ai":
             ui.ai_label()
         else:
-            st.caption("📎 팀이 미리 준비한 비유예요.")
-        with st.chat_message("assistant", avatar="🛋️"):
-            st.caption(f"🎬 장면: {r['scene']}")
+            st.caption("팀이 미리 준비한 비유예요. AI가 연결되면 어떤 관심사든 그 자리에서 만들어요.")
+        with st.chat_message("assistant", avatar=":material/weekend:"):
+            st.caption(f"장면: {r['scene']}")
             st.write(r["analogy"])
 
-        st.markdown("##### 🔗 비유와 개념 연결")
+        st.markdown("##### 비유와 개념 연결")
         rows = "\n".join(f"| {a} | {b} |" for a, b in r["mapping"])
         st.markdown(f"| 비유 속에서는 | 실제 개념에서는 |\n|---|---|\n{rows}")
 
-        st.markdown("##### ⚠️ 이 비유가 안 맞는 곳")
+        st.markdown("##### 이 비유가 안 맞는 곳")
         with st.container(border=True):
             for lim in r["limits"]:
                 st.markdown(f"- {lim}")
@@ -84,12 +93,12 @@ if res:
             unsafe_allow_html=True,
         )
 
-        st.page_link("views/takehome.py", label="📦 이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기")
+        st.page_link("views/takehome.py", label="이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기", icon=ui.MATERIAL["takehome"])
         c1, c2, _ = st.columns([1.2, 1, 2])
         if c1.button("다른 관심사로 다시", use_container_width=True):
             ss.rm_result = None
             st.rerun()
-        if c2.button("교수진으로", use_container_width=True):
-            st.switch_page("views/hub.py")
+        if c2.button("다음: 가져가기", use_container_width=True, icon=":material/arrow_forward:"):
+            st.switch_page("views/takehome.py")
 
 ui.footer()

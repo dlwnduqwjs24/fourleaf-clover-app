@@ -3,6 +3,8 @@ import streamlit as st
 
 from core import data, state, ui
 from examiner import engine as ex
+from generic import engine as ge
+from generic import pages as gp
 from examiner import pdf as expdf
 
 ui.setup("Examiner", role="examiner")
@@ -26,6 +28,13 @@ st.markdown(f"""<style>
 .cf {{ border-radius:12px; padding:10px 14px; margin:6px 0; background:{T['soft']}; word-break: keep-all; line-height:1.6; }}
 .cf b {{ display:block; font-size:.76rem; color:{T['muted']}; margin-bottom:2px; }}
 </style>""", unsafe_allow_html=True)
+
+# 금리 말고 다른 주제를 골랐으면, 그 주제용 화면으로 (generic/)
+if (_gt := ge.active()):
+    gp.examiner(_gt)
+    ui.footer()
+    st.stop()
+
 ss = st.session_state
 ss.setdefault("ex_step", "pick")
 ss.setdefault("examiner_results", {})

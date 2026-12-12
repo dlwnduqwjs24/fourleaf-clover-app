@@ -285,10 +285,10 @@ def ai_label() -> None:
 def role_done(key: str) -> bool:
     ss = st.session_state
     return {
-        "advisor": bool(ss.get("curriculum")),
-        "tutor": bool(ss.get("tutor_results")),
-        "examiner": bool(ss.get("examiner_results")),
-        "roommate": bool(ss.get("roommate_done")),
+        "advisor": bool(ss.get("curriculum") or ss.get("curriculum_generic")),
+        "tutor": bool(ss.get("tutor_results") or ss.get("gtut_done")),
+        "examiner": bool(ss.get("examiner_results") or ss.get("gex_done")),
+        "roommate": bool(ss.get("roommate_done") or ss.get("grm_done")),
         "librarian": bool(ss.get("librarian_done")),
         "takehome": False,
     }.get(key, False)

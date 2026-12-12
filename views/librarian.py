@@ -66,6 +66,9 @@ bundles = _bundles(lb.signature())
 weak = state.weak_concepts()
 
 ui.why_box("librarian")
+if st.session_state.get("topic_key", "rates") != "rates":
+    st.info("라이브러리언 학습물은 지금 ‘금리와 주식’ 주제만 준비돼 있어요. 다른 주제도 같은 방법(공식 자료 → NotebookLM)으로 "
+            "만들 수 있어요. 여기서는 금리 학습물로 이 활용법을 체험해 보세요.", icon=":material/info:")
 
 # ------------------------------------------------------------------ 주제 묶음 고르기
 st.markdown("#### 주제 묶음 고르기")

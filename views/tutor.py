@@ -1,10 +1,19 @@
 """Tutor · 개인 튜터: 내 질문 → 예측 질문 → 되묻기 → 반전 → 이해도 진단"""
 import streamlit as st
 
+from generic import engine as ge
+from generic import pages as gp
 from core import data, state, ui
 from tutor import engine as tu
 
 ui.setup("Tutor", role="tutor")
+
+# 금리 말고 다른 주제를 골랐으면, 그 주제용 화면으로 (generic/)
+if (_gt := ge.active()):
+    gp.tutor(_gt)
+    ui.footer()
+    st.stop()
+
 ss = st.session_state
 ss.setdefault("tut_sess", None)
 ss.setdefault("tut_hints", [])

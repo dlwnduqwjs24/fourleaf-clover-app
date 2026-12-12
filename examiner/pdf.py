@@ -15,6 +15,18 @@ GRAY = (102, 112, 106)
 SOFT = (242, 240, 232)
 
 
+def new_pdf() -> "_Note":
+    """한글: 나눔스퀘어 네오 / 일본어·그리스 문자 등은 Noto Sans CJK JP 일부(모두 OFL)로 대신 그린다"""
+    pdf = _Note(format="A4")
+    pdf.add_font("N", "", str(FONTS / "NanumSquareNeo-bRg.ttf"))
+    pdf.add_font("N", "B", str(FONTS / "NanumSquareNeo-dEb.ttf"))
+    pdf.add_font("J", "", str(FONTS / "NotoSansCJKjp-subset.otf"))
+    pdf.set_fallback_fonts(["J"], exact_match=False)
+    pdf.set_margins(18, 14, 18)
+    pdf.set_auto_page_break(True, 16)
+    return pdf
+
+
 class _Note(FPDF):
     def header(self) -> None:
         self.set_font("N", "", 8)
@@ -69,11 +81,7 @@ def _box(pdf: _Note, label: str, text: str) -> None:
 def build(week: int, concept_ids: list[str], graded: dict, note: dict, confusions: dict, memo: str) -> bytes:
     cmap = data.concept_by_id()
     rows = {r["q"]["id"]: r for r in graded["rows"]}
-    pdf = _Note(format="A4")
-    pdf.add_font("N", "", str(FONTS / "NanumSquareNeo-bRg.ttf"))
-    pdf.add_font("N", "B", str(FONTS / "NanumSquareNeo-dEb.ttf"))
-    pdf.set_margins(18, 14, 18)
-    pdf.set_auto_page_break(True, 16)
+    pdf = new_pdf()
     pdf.add_page()
 
     pdf.set_font("N", "B", 20)

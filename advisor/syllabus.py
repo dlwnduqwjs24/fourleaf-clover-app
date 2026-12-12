@@ -112,6 +112,9 @@ CSS = f"""
 
 
 def _week_items(w: dict) -> list[dict]:
+    if "items" in w:   # 다른 주제(직접 만든 강의계획서): 자료·활동이 바로 들어 있음
+        return [{"t": f'{it["kind"]} · {it["text"]}' if it.get("kind") else it["text"], "m": int(it.get("minutes", 0)),
+                 "url": None, "src": "", "kind": it.get("kind", "")} for it in w["items"]]
     res = data.all_resources_by_id()
     items = []
     for rid in w.get("resource_ids", []):
@@ -126,13 +129,17 @@ def _week_items(w: dict) -> list[dict]:
     return items
 
 
-def render(result: dict, profile: dict, topic_key: str = "rates") -> None:
+def week_total(w: dict) -> int:
+    return sum(it["m"] for it in _week_items(w))
+
+
+def render(result: dict, profile: dict, topic_key: str = "rates", title: str | None = None) -> None:
     plan = result["plan"]
     weeks = plan["weeks"]
     con = data.concept_by_id()
     sched = sched_of(profile)
     code, subj = COURSE.get(topic_key, ("STUDY 101", "자율"))
-    title = data.topic()["title"]
+    title = title or data.topic()["title"]
     when = (f'주 {sched["days"]}일 × {fmt_min(sched["mins"])}' if sched.get("mode") == "days"
             else f'주 {float(profile["weekly_hours"]):g}시간')
     known = ", ".join(profile.get("known_terms", [])) or "처음부터"
@@ -146,7 +153,7 @@ def render(result: dict, profile: dict, topic_key: str = "rates") -> None:
         for it in _week_items(w):
             name = f'<a href="{it["url"]}" target="_blank">{it["t"]}</a>' if it["url"] else it["t"]
             its += f'<div class="it">{I("circle-dot", 12, C)}<span>{name}</span><small>{it["kind"]} {it["m"]}분</small></div>'
-        rows += (f'<div class="sy-week"><div class="no">{w["week"]}주차<small>{planner.week_minutes(w)}분</small></div>'
+        rows += (f'<div class="sy-week"><div class="no">{w["week"]}주차<small>{week_total(w)}분</small></div>'
                  f'<div><div class="tt">{w["title"]}</div><div class="tags">{tags}</div>{its}</div>'
                  f'<div class="goal"><b>{I("flag", 13, C)} 달성 기준</b>{w["milestone"]}</div></div>')
     html = (CSS + f'<div class="sy"><div class="sy-top"><div class="sy-code">{code}</div><div style="flex:1">'

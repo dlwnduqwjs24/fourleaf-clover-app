@@ -50,11 +50,11 @@ def weak_concepts() -> list[str]:
 # 기능별로 지울 세션 값: (정확한 키, 키 접두어)
 RESET_KEYS = {
     "quick": ([], ("qc_",)),
-    "advisor": (["profile", "curriculum"], ("adv_",)),
+    "advisor": (["profile", "curriculum", "curriculum_generic"], ("adv_", "gadv_")),
     "librarian": (["librarian_done", "lib_log", "lib_dom", "lib_bundle", "lib_chain_next"], ("lib_",)),
-    "tutor": (["tutor_results", "tutor_prefill"], ("tut_",)),
-    "examiner": (["examiner_results", "examiner_notes", "examiner_weak"], ("ex_",)),
-    "roommate": (["roommate_done", "roommate_prefill"], ("rm_",)),
+    "tutor": (["tutor_results", "tutor_prefill", "gtut", "gtut_done", "gtut_started"], ("tut_", "gtut")),
+    "examiner": (["examiner_results", "examiner_notes", "examiner_weak"], ("ex_", "gex_")),
+    "roommate": (["roommate_done", "roommate_prefill"], ("rm_", "grm_")),
     "takehome": (["setting_cards"], ("th_",)),
 }
 
