@@ -16,6 +16,8 @@ static/librarian/
 │  ├─ podcast_cues.json     ← 팟캐스트 청취자 질문 팝업 (시각만 채우면 됨)  [있음]
 │  ├─ domino.draft.csv      ← 도미노 맵 AI 초안 (검토 후 domino.csv로)     [있음]
 │  ├─ podcast.mp3           ← 팟캐스트 음원                                [팀이 올림]
+│  ├─ podcast_speakers.json ← 누가 말하는지 구간(음원 분석으로 만듦, 없어도 됨)
+│  ├─ mindmap.png           ← 마인드맵                                     [팀이 올림]
 │  └─ infographic.png       ← 인포그래픽                                   [팀이 올림]
 ├─ fx-and-stocks/           ← 준비 중 묶음 (bundle.json만 있음)
 └─ inflation-and-rates/     ← 준비 중 묶음
@@ -28,6 +30,7 @@ static/librarian/
 | 팟캐스트 | `podcast.*` | mp3, m4a, wav, ogg |
 | 팝업 질문 | `podcast_cues.json` | |
 | 도미노 맵 | `domino.csv` (검토 끝) / `domino.draft.csv` (초안) | CSV (UTF-8) |
+| 마인드맵 | `mindmap.*` | png, jpg, webp |
 | 인포그래픽 | `infographic.*` | png, jpg, webp |
 | (선택) 영상 | `video.*` 또는 bundle.json의 `"video": {"url": "유튜브 링크"}` | mp4, webm |
 

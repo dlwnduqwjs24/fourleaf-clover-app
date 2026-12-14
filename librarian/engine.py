@@ -24,10 +24,11 @@ VIDEO_EXTS = ("mp4", "webm")
 
 DOMINO_COLS = ["사슬", "순서", "도미노", "왜 이어지나", "헷갈리는 보기1", "헷갈리는 보기2", "개념", "자료 위치"]
 
-MATERIALS = [  # (key, 아이콘, 이름, 어떤 감각)
-    ("podcast", "🎧", "팟캐스트", "듣다가 질문이 끼어들어요"),
-    ("domino", "🧩", "도미노 맵", "다음 도미노를 맞혀 봐요"),
-    ("infographic", "🖼️", "인포그래픽", "한 장으로 전체를 봐요"),
+MATERIALS = [  # (key, 아이콘(구글 Material), 이름, 어떤 감각)
+    ("podcast", ":material/headphones:", "팟캐스트", "듣다가 질문이 끼어들어요"),
+    ("mindmap", ":material/account_tree:", "마인드맵", "개념 사이 관계를 한눈에 봐요"),
+    ("infographic", ":material/image:", "인포그래픽", "한 장으로 전체를 봐요"),
+    ("domino", ":material/view_week:", "도미노 맵", "다음 도미노를 맞혀 봐요"),
 ]
 
 
@@ -200,6 +201,15 @@ def load_bundle(folder: Path) -> dict:
 
     img = _find(folder, "infographic", IMAGE_EXTS)
     infographic = {**(meta.get("infographic") or {}), "file": img.name, "path": str(img)} if img else None
+    speakers = []
+    sp_file = folder / "podcast_speakers.json"
+    if sp_file.is_file():   # [[시작초, 끝초, 0|1], ...] — 음원을 분석해 만든 '누가 말하는지' 구간
+        try:
+            speakers = json.loads(sp_file.read_text(encoding="utf-8")).get("segments", [])
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"podcast_speakers.json 읽기 실패: {e}")
+    mm = _find(folder, "mindmap", IMAGE_EXTS)
+    mindmap = {**(meta.get("mindmap") or {}), "file": mm.name, "path": str(mm)} if mm else None
 
     vid_file = _find(folder, "video", VIDEO_EXTS)
     vid_url = ((meta.get("video") or {}).get("url") or "").strip()
@@ -222,6 +232,9 @@ def load_bundle(folder: Path) -> dict:
         "domino": domino,
         "infographic": infographic,
         "infographic_meta": meta.get("infographic") or {},
+        "mindmap": mindmap,
+        "speakers": speakers,
+        "mindmap_meta": meta.get("mindmap") or {},
         "video": video,
         "errors": errors,
     }

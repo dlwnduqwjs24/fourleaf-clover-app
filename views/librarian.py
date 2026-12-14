@@ -8,6 +8,7 @@ import streamlit as st
 
 from core import data, state, ui
 from librarian import engine as lb
+from librarian import showcase
 from librarian.player import podcast_player
 from librarian.render import domino_stage, esc
 
@@ -33,7 +34,7 @@ def names(cids) -> str:
 def soon(icon: str, title: str, how: str, preview_title: str = "", preview: list[str] | None = None) -> None:
     items = "".join(f"<li>{html.escape(p)}</li>" for p in (preview or []))
     st.markdown(
-        f'<div class="clover-soon"><div style="font-weight:800;font-size:1.1rem">{icon} {title} &nbsp;'
+        f'<div class="clover-soon"><div style="font-weight:800;font-size:1.1rem">{title} &nbsp;'
         f'{ui.tag("준비 중", "gray")}</div><div class="clover-muted" style="margin-top:6px">{how}</div>'
         + (f'<div style="margin-top:12px;font-weight:700;font-size:.92rem">{preview_title}</div>'
            f'<ul style="margin:.3rem 0 0;font-size:.92rem">{items}</ul>' if items else "")
@@ -66,8 +67,9 @@ bundles = _bundles(lb.signature())
 weak = state.weak_concepts()
 
 ui.why_box("librarian")
+showcase.render()
 if st.session_state.get("topic_key", "rates") != "rates":
-    st.info("라이브러리언 학습물은 지금 ‘금리와 주식’ 주제만 준비돼 있어요. 다른 주제도 같은 방법(공식 자료 → NotebookLM)으로 "
+    st.info("라이브러리언 학습물은 지금 ‘경제학: 금리와 주식’ 주제만 준비돼 있어요. 다른 주제도 같은 방법(공식 자료 → NotebookLM)으로 "
             "만들 수 있어요. 여기서는 금리 학습물로 이 활용법을 체험해 보세요.", icon=":material/info:")
 
 # ------------------------------------------------------------------ 주제 묶음 고르기
@@ -91,8 +93,8 @@ for i, b in enumerate(bundles):
         sel = b["id"] == ss.lib_bundle
         st.markdown(f"##### {b['title']}" + ("  " + ui.tag("보는 중") if sel else ""), unsafe_allow_html=True)
         st.caption(b["subtitle"])
-        st.markdown("".join(ui.tag(f"{ic} {nm}", "" if k in have else "gray") for k, ic, nm, _ in lb.MATERIALS)
-                    + (ui.tag("🔁 헷갈린 개념 포함", "amber") if set(b["concepts"]) & set(weak) else ""),
+        st.markdown("".join(ui.tag(nm, "" if k in have else "gray") for k, ic, nm, _ in lb.MATERIALS)
+                    + (ui.tag("헷갈린 개념 포함", "amber") if set(b["concepts"]) & set(weak) else ""),
                     unsafe_allow_html=True)
         if lb.is_ready(b):
             if st.button("✓ 보는 중" if sel else "열기", key=f"lib_open_{b['id']}", type="secondary" if sel else "primary",
@@ -139,7 +141,7 @@ if b["errors"]:
             st.markdown(f"- {e}")
 
 have = lb.available(b)
-mats = [m for m in lb.MATERIALS] + ([("video", "🎬", "영상", "")] if b.get("video") else [])
+mats = [m for m in lb.MATERIALS] + ([("video", ":material/movie:", "영상", "")] if b.get("video") else [])
 label = {k: f"{ic} {nm}" + ("" if k in have else " · 준비 중") for k, ic, nm, _ in mats}
 mat_key = f"lib_mat_{bid}"
 if ss.get(mat_key) not in label:
@@ -167,7 +169,7 @@ if mat == "podcast":
         popups = st.toggle("🙋 듣다가 질문 팝업 받기", value=True, key=f"lib_pop_{bid}")
         res = podcast_player(key=f"lib_player_{bid}", src=p["url"], title=b["podcast_meta"].get("title") or b["title"],
                              subtitle=b["podcast_meta"].get("made_with", ""), cues=cues["questions"],
-                             popups=popups, answers=log.get("podcast"))
+                             popups=popups, answers=log.get("podcast"), speakers=b.get("speakers"))
         if res["answers"]:
             log["podcast"] = res["answers"]
         if res["started"]:
@@ -308,6 +310,22 @@ elif mat == "domino":
                 ss.lib_chain_next = nxt
                 st.rerun()
 
+# ------------------------------------------------------------------ 마인드맵
+elif mat == "mindmap":
+    g = b["mindmap"]
+    made("Gemini Notebook 마인드맵", "개념을 눌러 Tutor·Examiner로 이어 가기")
+    if not g:
+        soon("🧠", "마인드맵",
+             "팀이 Gemini Notebook의 마인드맵으로 개념 지도를 만들어 올릴 예정이에요. "
+             "가운데 주제에서 가지를 따라가며, 어떤 개념이 어디에 이어지는지 한눈에 봐요.",
+             "이런 가지가 들어갈 예정이에요", ["기준금리 → 예금·대출 금리", "금리 → 기업 이익·주가", "금리 차이 → 환율"])
+    else:
+        log["mindmap"] = True
+        ui.why("소리로 들은 내용을 지도처럼 펼쳐 보면, 빠진 연결이 어디인지 보여요.")
+        st.image(g["path"], width="stretch")
+        with open(g["path"], "rb") as f:
+            st.download_button("이미지 저장", f.read(), file_name=f"{b['title']}_마인드맵.{g['file'].rsplit('.', 1)[-1]}")
+
 # ------------------------------------------------------------------ 🖼️ 인포그래픽
 elif mat == "infographic":
     g = b["infographic"]
@@ -340,7 +358,7 @@ elif mat == "video":
     log["video"] = True
 
 # ------------------------------------------------------------------ 체험 기록 → 가져가기
-experienced = bool(log.get("podcast") or log.get("podcast_started") or log.get("infographic") or log.get("video")
+experienced = bool(log.get("podcast") or log.get("podcast_started") or log.get("infographic") or log.get("mindmap") or log.get("video")
                    or any(r for k, r in ss.lib_dom.items() if k.startswith(bid + "|") and r["results"]))
 if experienced:
     ss.librarian_done = True
