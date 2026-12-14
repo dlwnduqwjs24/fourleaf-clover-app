@@ -10,7 +10,7 @@ st.markdown("""
 <style>
 .ab-sec { font-size: .8rem; font-weight: 800; color: #133E2D; letter-spacing: .06em; margin: 36px 0 4px; }
 .ab-h { font-size: 1.5rem; font-weight: 800; line-height: 1.35; margin: 0 0 14px; word-break: keep-all; }
-.ab-card { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:18px 20px; height:100%; word-break: keep-all; }
+.ab-card { background:#fff; border:1px solid #E5E7EB; border-radius:10px; padding:18px 20px; height:100%; word-break: keep-all; }
 .ab-card .i { display:flex; }
 .ab-card .t { font-weight: 800; font-size: 1.05rem; margin: 6px 0 4px; }
 .ab-card .d { color:#6B7280; font-size: .93rem; line-height: 1.55; }
@@ -66,7 +66,8 @@ with left:
     rows = "".join(
         f'<div class="ab-role">{art.character(r["key"], 44, mark=False) if art.has_character(r["key"]) else ui.role_badge(r["key"], 40)}'
         f'<div><div class="n">{r["name"]} · {r["ko"]}</div><div class="o">{r["one_line"]}</div>'
-        f'<div class="g">얻는 것: {r["you_get"]}</div></div></div>' for r in data.roles()["roles"])
+        f'<div class="g">이렇게 써요 · {r["use_cases"][0]["when"]}: “{r["use_cases"][0]["say"]}”</div></div></div>'
+        for r in data.roles()["roles"])
     st.markdown(f'<div class="ab-card">{rows}</div>', unsafe_allow_html=True)
 with right:
     st.markdown('<div class="ab-card"><div class="t">AI 다섯 명이 나만의 교수진이 돼요</div>'

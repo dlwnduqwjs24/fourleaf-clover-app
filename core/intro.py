@@ -1,5 +1,7 @@
 """역할 페이지 첫머리: '이 활용법이 뭐가 다른지'를 그림으로.
-① 두 방식 나란히(그림 2단) ② 프롬프트 없이 여기서 체험 → 가져가기 한 줄 ③ 얻는 것(작은 그림 3개)."""
+① 두 방식 나란히(AI 채팅 화면처럼 그린 2단) ② 프롬프트 없이 여기서 체험 → 가져가기 한 줄
+③ 이렇게 활용해 보세요(내 공부에서 쓰는 상황 + 내 AI에게 하는 말).
+12/14: '얻는 것'은 뺐다 — 체험은 결과물을 가져가는 곳이 아니라 써 보는 곳이라서."""
 from __future__ import annotations
 
 import re
@@ -13,36 +15,44 @@ T, I, C = ui.TOKENS, ui.icon, ui.ROLE_COLORS
 CSS = f"""
 <style>
 .ri-cmp {{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin: 4px 0 14px; }}
-.ri-side {{ border-radius:22px; padding:20px 22px 18px; word-break: keep-all; }}
+.ri-side {{ border-radius:12px; padding:20px 22px 18px; word-break: keep-all; }}
 .ri-side.l {{ background:#fff; border:1px solid {T['border']}; }}
 .ri-side.r {{ border:1.5px solid; }}
 .ri-lab {{ display:flex; align-items:center; gap:8px; }}
-.ri-lab .pill {{ font-size:.72rem; font-weight:800; border-radius:999px; padding:2px 9px; }}
+.ri-lab .pill {{ font-size:.72rem; font-weight:800; border-radius:6px; padding:2px 9px; }}
 .ri-side.l .pill {{ background:{T['soft']}; color:{T['muted']}; }}
 .ri-side.r .pill {{ color:#fff; }}
 .ri-t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.25rem; margin:8px 0 2px; color:{T['text']}; }}
 .ri-side.l .ri-t {{ color:#6B746E; }}
 .ri-s {{ font-size:.84rem; color:{T['muted']}; margin-bottom:12px; }}
-.ri-stage {{ background:{T['soft']}; border-radius:16px; padding:14px; min-height:170px; }}
-.ri-side.r .ri-stage {{ background:#fff; }}
+.ri-win {{ background:#fff; border:1px solid #DADFDC; border-radius:10px; overflow:hidden; }}
+.ri-win-top {{ display:flex; align-items:center; gap:6px; height:30px; padding:0 12px; background:#F4F6F5; border-bottom:1px solid #E4E7E5;
+  font-size:.7rem; color:#7A847F; font-weight:600; }}
+.ri-win-top i {{ width:8px; height:8px; border-radius:50%; background:#D5DAD7; display:inline-block; }}
+.ri-win-top span {{ margin-left:8px; }}
+.ri-stage {{ background:#fff; padding:14px 14px 10px; min-height:160px; }}
+.ri-win-in {{ display:flex; align-items:center; justify-content:space-between; margin:0 12px 12px; border:1px solid #E4E7E5;
+  border-radius:8px; padding:7px 10px; font-size:.72rem; color:#A0A8A4; }}
+.ri-win-in b {{ width:20px; height:20px; border-radius:5px; background:#E4E7E5; display:inline-block; }}
+.ri-side.r .ri-win-in b {{ background:{T['primary']}; }}
 .ri-b {{ font-size:.82rem; line-height:1.45; border-radius:4px 12px 12px 12px; padding:7px 10px; margin:0 0 6px; max-width:88%; width:fit-content; }}
 .ri-b.ai {{ background:#fff; border:1px solid {T['border']}; }}
 .ri-side.r .ri-b.ai {{ background:{T['soft']}; border:none; }}
-.ri-b.me {{ margin-left:auto; border-radius:12px 4px 12px 12px; background:{T['primary']}; color:#fff; }}
+.ri-b.me {{ margin-left:auto; border-radius:8px 4px 12px 12px; background:{T['primary']}; color:#fff; }}
 .ri-bar {{ height:8px; border-radius:4px; background:#E4E1D7; margin:6px 0; }}
 .ri-row {{ display:flex; align-items:center; gap:8px; font-size:.8rem; padding:5px 0; border-bottom:1px dashed {T['border']}; }}
 .ri-row:last-child {{ border-bottom:none; }}
 .ri-row b {{ font-weight:800; min-width:34px; }}
 .ri-row .fl {{ margin-left:auto; display:inline-flex; align-items:center; gap:3px; font-size:.72rem; font-weight:700; }}
 .ri-chips {{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }}
-.ri-chips span {{ display:inline-flex; align-items:center; gap:4px; font-size:.76rem; font-weight:700; border-radius:999px; padding:3px 10px; }}
+.ri-chips span {{ display:inline-flex; align-items:center; gap:4px; font-size:.76rem; font-weight:700; border-radius:6px; padding:3px 10px; }}
 .ri-side.l .ri-chips span {{ background:#F6E7E4; color:#B4412F; }}
 .ri-side.r .ri-chips span {{ background:{T['lime']}; color:{T['primary']}; }}
-.ri-file {{ display:flex; align-items:center; gap:10px; background:#fff; border:1px solid {T['border']}; border-radius:12px;
+.ri-file {{ display:flex; align-items:center; gap:10px; background:#fff; border:1px solid {T['border']}; border-radius:8px;
   padding:9px 12px; margin-top:8px; font-size:.82rem; font-weight:700; }}
 .ri-file small {{ display:block; font-weight:500; color:{T['muted']}; font-size:.72rem; }}
 /* 한 줄 흐름 */
-.ri-flow {{ display:flex; align-items:center; gap:10px; background:{T['primary']}; color:#E3EEE6; border-radius:18px;
+.ri-flow {{ display:flex; align-items:center; gap:10px; background:{T['primary']}; color:#E3EEE6; border-radius:12px;
   padding:14px 18px; margin: 0 0 14px; flex-wrap:wrap; word-break: keep-all; }}
 .ri-flow .no {{ display:inline-flex; align-items:center; gap:6px; font-size:.82rem; color:#B9CFC1; text-decoration: line-through;
   text-decoration-color:#D9483B; }}
@@ -50,13 +60,16 @@ CSS = f"""
 .ri-flow .st i {{ font-style:normal; width:22px; height:22px; border-radius:50%; background:{T['lime']}; color:{T['primary']};
   display:inline-flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; }}
 .ri-flow .ar {{ color:#7FA08D; }}
-/* 얻는 것 */
-.ri-gets-h {{ font-size:.8rem; font-weight:800; color:{T['primary']}; letter-spacing:.03em; margin: 2px 0 8px; }}
-.ri-gets {{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-bottom: 16px; }}
-.ri-get {{ background:#fff; border:1px solid {T['border']}; border-radius:18px; padding:12px 14px 14px; word-break: keep-all; }}
-.ri-get .mini {{ background:{T['soft']}; border-radius:12px; height:86px; padding:10px 12px; overflow:hidden; margin-bottom:10px; }}
-.ri-get .gt {{ font-weight:800; font-size:.92rem; color:{T['text']}; }}
-.ri-get .gd {{ font-size:.8rem; color:{T['muted']}; line-height:1.45; margin-top:2px; }}
+/* 이렇게 활용해 보세요 */
+.ri-use-h {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.15rem; font-weight:700; color:{T['text']}; margin: 6px 0 2px; }}
+.ri-use-s {{ font-size:.86rem; color:{T['muted']}; margin: 0 0 12px; }}
+.ri-uses {{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-bottom: 18px; }}
+.ri-use {{ background:#fff; border:1px solid {T['border']}; border-radius:10px; padding:16px 16px 14px; word-break: keep-all;
+  display:flex; flex-direction:column; gap:10px; }}
+.ri-use .w {{ font-weight:700; font-size:.95rem; color:{T['text']}; display:flex; align-items:center; gap:7px; }}
+.ri-use .say {{ background:{T['soft']}; border-radius:8px; padding:10px 12px; font-size:.84rem; line-height:1.55; color:#2B3530; flex:1; }}
+.ri-use .say small {{ display:block; font-size:.7rem; font-weight:700; color:{T['muted']}; margin-bottom:3px; letter-spacing:.02em; }}
+@media (max-width: 900px) {{ .ri-uses {{ grid-template-columns: 1fr; }} }}
 .mini-grid {{ display:grid; grid-template-columns: repeat(7,1fr); gap:4px; }}
 .mini-grid span {{ height:14px; border-radius:4px; background:#E4E1D7; }}
 .mini-grid em {{ font-style:normal; font-size:.62rem; color:{T['muted']}; text-align:center; }}
@@ -290,30 +303,39 @@ def _content(key: str) -> dict:
     return {}
 
 
+def _win(body: str, title: str) -> str:
+    """AI 채팅 앱 창처럼: 위 막대(점 세 개 + 제목) · 대화 · 아래 입력칸."""
+    return (f'<div class="ri-win"><div class="ri-win-top"><i></i><i></i><i></i><span>{title}</span></div>'
+            f'<div class="ri-stage">{body}</div><div class="ri-win-in">메시지를 입력하세요<b></b></div></div>')
+
+
 def render(key: str) -> None:
-    """역할 소개: 두 방식 비교 그림 · 한 줄 흐름 · 얻는 것"""
+    """역할 소개: 두 방식 비교 그림 · 한 줄 흐름 · 이렇게 활용해 보세요"""
     d = _content(key)
     if not d:
         return
     c = C[key]
     (lt, ls, lm, lc), (rt, rs, rm, rc) = d["left"], d["right"]
     flow = '<span class="ar">›</span>'.join(f'<span class="st"><i>{i}</i>{s}</span>' for i, s in enumerate(d["flow"], 1))
-    gets = "".join(f'<div class="ri-get"><div class="mini">{m}</div><div class="gt">{t}</div><div class="gd">{g}</div></div>'
-                   for t, g, m in d["gets"])
+    role = next((r for r in data.roles()["roles"] if r["key"] == key), {})
+    uses = "".join(f'<div class="ri-use"><div class="w">{I("clock", 16, c)}{u["when"]}</div>'
+                   f'<div class="say"><small>내 AI에게 이렇게</small>“{u["say"]}”</div></div>'
+                   for u in role.get("use_cases", []))
     cmp_html = ('<div class="ri-cmp">'
             f'<div class="ri-side l"><div class="ri-lab"><span class="pill">보통은</span></div><div class="ri-t">{lt}</div>'
-            f'<div class="ri-s">{ls}</div><div class="ri-stage">{lm}</div>'
+            f'<div class="ri-s">{ls}</div>{_win(lm, "AI 채팅")}'
             f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in lc)}</div></div>'
             f'<div class="ri-side r" style="border-color:{c}55;background:{c}0D"><div class="ri-lab">'
             f'<span class="pill" style="background:{c}">이 활용법</span></div><div class="ri-t">{rt}</div>'
-            f'<div class="ri-s">{rs}</div><div class="ri-stage">{rm}</div>'
+            f'<div class="ri-s">{rs}</div>{_win(rm, "AI 채팅 · 네잎클로버 방식")}'
             f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in rc)}</div></div></div>')
     html = (CSS + ui.dz(cmp_html, "비교 그림 ‘보통은 vs 이 활용법’",
                         "지금은 화면 모형으로 그린 임시 그림 · 두 칸 그림으로 다듬기 (내용은 주제에 따라 바뀜)")
             + f'<div class="ri-flow"><span class="no">{I("keyboard", 15, "#B9CFC1")} 긴 프롬프트 직접 쓰기</span>'
             f'<span class="ar">대신</span>{flow}</div>'
-            f'<div class="ri-gets-h">이 체험에서 얻는 것</div>'
-            + ui.dz(f'<div class="ri-gets">{gets}</div>', "‘얻는 것’ 작은 그림 3개", "결과물을 보여 주는 작은 그림 · 지금은 임시 모형"))
+            + (f'<div class="ri-use-h">이렇게 활용해 보세요</div>'
+               f'<div class="ri-use-s">체험으로 감을 잡았다면, 내 공부에서는 이런 때 이렇게 말해 보세요.</div>'
+               f'<div class="ri-uses">{uses}</div>' if uses else ""))
     st.markdown(re.sub(r"\n\s*", " ", html), unsafe_allow_html=True)
 
 

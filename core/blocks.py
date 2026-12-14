@@ -11,24 +11,24 @@ I = ui.icon
 CSS = f"""
 <style>
 /* 분야 카드 (카드 전체를 누르면 그 분야 체험 목록으로) */
-.cat-card {{ background:#fff; border:1px solid {T['border']}; border-radius:22px; padding:22px 20px 18px; height:100%;
+.cat-card {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; padding:22px 20px 18px; height:100%;
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; word-break: keep-all; }}
-.cat-card .ic {{ width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; }}
+.cat-card .ic {{ width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; }}
 .cat-card .n {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.12rem; margin:14px 0 2px; color:{T['text']}; }}
 .cat-card .n small {{ font-family: Pretendard, sans-serif; font-size:.78rem; font-weight:600; color:{T['muted']}; margin-left:4px; }}
 .cat-card .d {{ font-size:.86rem; color:#4B5650; line-height:1.5; min-height:2.6em; }}
 .cat-card ul {{ list-style:none; padding:0; margin:14px 0 0; border-top:1px dashed {T['border']}; }}
 .cat-card li {{ font-size:.78rem; color:#A3AAA5; padding:6px 0 0; line-height:1.4; }}
 .cat-card li.on {{ color:{T['primary']}; font-weight:700; }}
-.cat-card .st {{ display:inline-block; margin-top:14px; font-size:.72rem; font-weight:800; border-radius:999px; padding:2px 9px; }}
+.cat-card .st {{ display:inline-block; margin-top:14px; font-size:.72rem; font-weight:800; border-radius:6px; padding:2px 9px; }}
 .cat-card .st.on {{ background:{T['lime']}; color:{T['primary']}; }}
 .cat-card .st.off {{ background:{T['soft']}; color:{T['muted']}; }}
 .cat-card.big {{ padding:28px 26px 24px; }}
 .cat-card.big .n {{ font-size:1.35rem; }}
 .cat-card.big li {{ font-size:.86rem; }}
 [class*="st-key-catcard_"] {{ position: relative; }}
-[class*="st-key-catcard_"]:hover .cat-card {{ transform: translateY(-3px); border-color:{T['primary']}55;
-  box-shadow: 0 14px 28px -18px rgba(19,62,45,.45); }}
+[class*="st-key-catcard_"]:hover .cat-card {{ transform:none; border-color:{T['primary']}55;
+  box-shadow: 0 6px 16px -10px rgba(16,24,40,.18); }}
 [class*="st-key-catcard_"] [data-testid="stPageLink"] {{ position: static !important; }}
 [class*="st-key-catcard_"] [data-testid="stPageLink"] a {{ position: absolute !important; inset: 0; opacity: 0; z-index: 2; }}
 [class*="st-key-catcard_"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {{ position: static !important;

@@ -16,24 +16,24 @@ QC_STATE = ["qc_goal", "qc_lib", "qc_lib_anim", "qc_lib_just", "qc_tut", "qc_gra
 st.markdown("""<style>
 .qc-top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin: 0 0 14px; }
 .qc-badge { display:inline-flex; align-items:center; gap:5px; background:#FFFBEB; color:#B45309; font-weight:800;
-  border-radius:999px; padding:5px 12px 5px 9px; font-size:.82rem; white-space: nowrap; }
+  border-radius:6px; padding:5px 12px 5px 9px; font-size:.82rem; white-space: nowrap; }
 .qc-top .clover-step { gap:5px; }
 .qc-top .clover-step.now svg { stroke:#fff; }
 .qc-topic { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; margin:6px 0 2px; }
-.qc-topic .ico { width:38px; height:38px; border-radius:11px; background:#E6EFE8; display:flex; align-items:center; justify-content:center; }
+.qc-topic .ico { width:38px; height:38px; border-radius:8px; background:#E6EFE8; display:flex; align-items:center; justify-content:center; }
 .qc-week .m svg, .qc-week .c svg { margin-right:3px; }
 .qc-head { display:flex; gap:14px; align-items:center; margin: 4px 0 12px; }
 .qc-head .t { font-size:1.45rem; font-weight:800; line-height:1.2; }
 .qc-head .d { color:#6B7280; margin-top:2px; }
-.qc-week { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:14px 16px; height:100%; word-break:keep-all; }
+.qc-week { background:#fff; border:1px solid #E5E7EB; border-radius:10px; padding:14px 16px; height:100%; word-break:keep-all; }
 .qc-week .w { font-size:.78rem; font-weight:800; color:#133E2D; }
 .qc-week .t { font-weight:800; font-size:1.02rem; margin:4px 0 8px; }
 .qc-week .m { font-size:.85rem; color:#374151; margin-bottom:6px; }
 .qc-week .c { font-size:.85rem; color:#6B7280; }
-.qc-sheet { background:#FFFBEB; border:1px solid #FDE68A; border-radius:16px; padding:16px 20px; word-break:keep-all; }
+.qc-sheet { background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:16px 20px; word-break:keep-all; }
 .qc-sheet .h { font-weight:800; margin-bottom:6px; }
 .qc-sheet ol { margin:0; padding-left:1.2rem; } .qc-sheet li { line-height:1.7; }
-.qc-ana { background:#fff; border:1px solid #E5E7EB; border-radius:18px; padding:20px 24px; word-break:keep-all; }
+.qc-ana { background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:20px 24px; word-break:keep-all; }
 .qc-ana .eb { font-size:.78rem; font-weight:800; color:#0284C7; }
 .qc-ana .scene { font-weight:800; font-size:1.05rem; margin:2px 0 10px; }
 .qc-ana .body { line-height:1.65; }
@@ -41,9 +41,9 @@ st.markdown("""<style>
 .qc-ana td { padding:8px 10px; border-top:1px solid #F3F4F6; }
 .qc-ana td.arrow { color:#9CA3AF; width:30px; text-align:center; }
 .qc-ana td.c { font-weight:700; color:#0B2A1E; }
-.qc-ana .lim { background:#F9FAFB; border-radius:12px; padding:10px 14px; font-size:.9rem; color:#374151; }
+.qc-ana .lim { background:#F9FAFB; border-radius:8px; padding:10px 14px; font-size:.9rem; color:#374151; }
 .qc-ana .one { margin-top:12px; font-weight:800; font-size:1.05rem; color:#0B2A1E; }
-.qc-sum { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:14px 16px; height:100%; word-break:keep-all; }
+.qc-sum { background:#fff; border:1px solid #E5E7EB; border-radius:10px; padding:14px 16px; height:100%; word-break:keep-all; }
 .qc-sum .k { font-size:.8rem; font-weight:800; color:#6B7280; }
 .qc-sum .v { font-weight:700; margin-top:4px; line-height:1.5; }
 </style>""", unsafe_allow_html=True)

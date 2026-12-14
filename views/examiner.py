@@ -10,22 +10,22 @@ from examiner import pdf as expdf
 ui.setup("Examiner", role="examiner")
 T, C = ui.TOKENS, ui.ROLE_COLORS["examiner"]
 st.markdown(f"""<style>
-.st-key-exchat {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; padding:0 22px 18px !important; }}
+.st-key-exchat {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; padding:0 22px 18px !important; }}
 .exc-top {{ display:flex; align-items:center; gap:10px; padding:14px 2px 12px; border-bottom:1px solid {T['border']};
   margin:0 0 10px; }}
 .exc-top b {{ font-size:.98rem; }} .exc-top span {{ font-size:.8rem; color:{T['muted']}; }}
-.exc-top .live {{ margin-left:auto; font-size:.72rem; font-weight:800; color:{C}; background:{C}12; border-radius:999px; padding:3px 10px; }}
+.exc-top .live {{ margin-left:auto; font-size:.72rem; font-weight:800; color:{C}; background:{C}12; border-radius:6px; padding:3px 10px; }}
 .st-key-exchat [data-testid="stChatMessage"] {{ background:transparent; border:none; padding:.35rem 0; }}
 .st-key-exchat [data-testid="stChatMessageContent"] {{ background:{T['soft']}; border-radius:6px 16px 16px 16px; padding:10px 14px; }}
 .st-key-exchat [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {{
-  background:{T['primary']}; color:#fff; border-radius:16px 6px 16px 16px; }}
+  background:{T['primary']}; color:#fff; border-radius:10px 6px 16px 16px; }}
 .st-key-exchat [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p {{ color:#fff; }}
-.exfile {{ display:flex; gap:14px; align-items:center; background:#fff; border:1px solid {T['border']}; border-radius:16px;
+.exfile {{ display:flex; gap:14px; align-items:center; background:#fff; border:1px solid {T['border']}; border-radius:10px;
   padding:14px 16px; }}
 .exfile .n {{ font-weight:800; }} .exfile .m {{ font-size:.8rem; color:{T['muted']}; }}
 .st-key-exdoc {{ background:#fff; border:1px solid {T['border']}; border-radius:6px; padding:30px 36px !important;
-  box-shadow: 0 18px 40px -28px rgba(19,62,45,.5); }}
-.cf {{ border-radius:12px; padding:10px 14px; margin:6px 0; background:{T['soft']}; word-break: keep-all; line-height:1.6; }}
+  box-shadow: 0 6px 16px -10px rgba(16,24,40,.18); }}
+.cf {{ border-radius:8px; padding:10px 14px; margin:6px 0; background:{T['soft']}; word-break: keep-all; line-height:1.6; }}
 .cf b {{ display:block; font-size:.76rem; color:{T['muted']}; margin-bottom:2px; }}
 </style>""", unsafe_allow_html=True)
 

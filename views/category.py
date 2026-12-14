@@ -14,32 +14,32 @@ st.session_state._last_cat = cat["key"]
 
 st.markdown(f"""
 <style>
-.st-key-cat_switch [data-testid="stButtonGroup"] button {{ border-radius: 999px; }}
-.xp {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; padding:26px 28px; word-break: keep-all; }}
+.st-key-cat_switch [data-testid="stButtonGroup"] button {{ border-radius: 6px; }}
+.xp {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; padding:26px 28px; word-break: keep-all; }}
 .xp .meta {{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.8rem; font-weight:700; color:{T['muted']}; }}
-.xp .meta .on {{ background:{T['lime']}; color:{T['primary']}; border-radius:999px; padding:3px 10px; }}
+.xp .meta .on {{ background:{T['lime']}; color:{T['primary']}; border-radius:6px; padding:3px 10px; }}
 .xp .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.45rem; font-weight:700; margin:12px 0 6px; color:{T['text']}; }}
 .xp .d {{ color:#4B5650; line-height:1.65; }}
-[class*="st-key-xp_"] {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; padding:26px 28px !important; }}
+[class*="st-key-xp_"] {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; padding:26px 28px !important; }}
 .xpm {{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.8rem; font-weight:700; color:{T['muted']}; }}
-.xpm .on {{ background:{T['lime']}; color:{T['primary']}; border-radius:999px; padding:3px 10px; }}
+.xpm .on {{ background:{T['lime']}; color:{T['primary']}; border-radius:6px; padding:3px 10px; }}
 .xpt {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.55rem; font-weight:800; margin:12px 0 6px; color:{T['text']}; }}
 .xpd {{ color:#4B5650; line-height:1.65; margin-bottom:16px; word-break: keep-all; }}
 .xpn {{ font-size:.8rem; color:{T['muted']}; margin-top:2px; word-break: keep-all; }}
 [class*="st-key-xpb_"] .stButton > button {{ min-height:58px !important; }}
 [class*="st-key-xpb_"] .stButton > button p {{ font-size:1.1rem !important; font-weight:800 !important; }}
-.xp-soon {{ border:1.5px dashed {T['border']}; border-radius:20px; padding:18px 20px; height:100%; word-break: keep-all; }}
+.xp-soon {{ border:1.5px dashed {T['border']}; border-radius:12px; padding:18px 20px; height:100%; word-break: keep-all; }}
 .xp-soon b {{ display:flex; gap:7px; align-items:center; color:#4B5650; font-size:1rem; margin-bottom:6px; }}
 .xp-soon div {{ font-size:.86rem; color:#9AA39D; line-height:1.5; }}
 .xp-soon span {{ display:inline-block; margin-top:10px; font-size:.72rem; font-weight:800; color:{T['muted']}; background:{T['soft']};
-  border-radius:999px; padding:2px 9px; }}
+  border-radius:6px; padding:2px 9px; }}
 </style>
 """, unsafe_allow_html=True)
 
 blocks.crumb([("체험관", "views/home.py", None), (cat["name"], None, None)], "cat")
 sub = f' <span style="font-size:1rem;color:{T["muted"]};font-weight:600">({cat["sub"]})</span>' if cat.get("sub") else ""
 st.markdown(f'<div style="display:flex;gap:14px;align-items:center;margin-top:6px">'
-            f'<span style="width:54px;height:54px;border-radius:16px;background:{cat["color"]}17;display:flex;align-items:center;'
+            f'<span style="width:54px;height:54px;border-radius:10px;background:{cat["color"]}17;display:flex;align-items:center;'
             f'justify-content:center">{I(cat["icon"], 28, cat["color"])}</span>'
             f'<div><div class="pg-h1" style="margin:0">{cat["name"]}{sub}</div>'
             f'<div style="color:{T["muted"]}">{cat["one_line"]}</div></div></div>', unsafe_allow_html=True)

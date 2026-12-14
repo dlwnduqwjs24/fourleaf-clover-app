@@ -23,7 +23,7 @@ def _card(x: float, y: float, key: str, cls: str = "", w: float = 40, h: float =
 
 CLAW_CSS = """
 <style>
-.claw-wrap { position: relative; border-radius: 28px; overflow: hidden; background:
+.claw-wrap { position: relative; border-radius: 12px; overflow: hidden; background:
   radial-gradient(circle at 1px 1px, rgba(19,62,45,.10) 1px, transparent 0) 0 0 / 18px 18px, #E9F0E8; }
 .claw-wrap svg.claw { display:block; width:100%; height:auto; }
 .claw text { font-family: "Clover Display", Pretendard, sans-serif; }

@@ -68,9 +68,9 @@ def sched_of(profile: dict) -> dict:
 
 CSS = f"""
 <style>
-.sy {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; overflow:hidden; margin: 6px 0 16px; }}
+.sy {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; overflow:hidden; margin: 6px 0 16px; }}
 .sy-top {{ padding:24px 28px 20px; border-bottom:1px solid {T['border']}; display:flex; gap:18px; align-items:flex-start; }}
-.sy-code {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; color:#fff; background:{C}; border-radius:12px;
+.sy-code {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; color:#fff; background:{C}; border-radius:8px;
   padding:8px 12px; font-size:1rem; white-space:nowrap; }}
 .sy-k {{ font-size:.75rem; font-weight:800; color:{C}; letter-spacing:.05em; }}
 .sy-t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.6rem; line-height:1.3; color:{T['text']}; margin:2px 0 10px; word-break: keep-all; }}
@@ -90,15 +90,15 @@ CSS = f"""
 .sy-week .no {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.1rem; color:{C}; }}
 .sy-week .no small {{ display:block; font-family:Pretendard; font-size:.74rem; color:{T['muted']}; font-weight:600; margin-top:2px; }}
 .sy-week .tt {{ font-weight:800; font-size:1.05rem; margin-bottom:6px; }}
-.sy-week .tags span {{ display:inline-block; font-size:.72rem; font-weight:700; background:{C}12; color:{C}; border-radius:999px;
+.sy-week .tags span {{ display:inline-block; font-size:.72rem; font-weight:700; background:{C}12; color:{C}; border-radius:6px;
   padding:2px 8px; margin:0 4px 6px 0; }}
 .sy-week .it {{ display:flex; gap:8px; align-items:baseline; font-size:.88rem; padding:3px 0; color:#33403A; }}
 .sy-week .it a {{ color:#1F4FB0; text-decoration:none; }}
 .sy-week .it small {{ color:{T['muted']}; font-size:.76rem; white-space:nowrap; }}
-.sy-week .goal {{ background:{C}0D; border:1px solid {C}33; border-radius:14px; padding:12px 14px; font-size:.86rem; line-height:1.5; }}
+.sy-week .goal {{ background:{C}0D; border:1px solid {C}33; border-radius:10px; padding:12px 14px; font-size:.86rem; line-height:1.5; }}
 .sy-week .goal b {{ display:flex; gap:5px; align-items:center; font-size:.74rem; color:{C}; margin-bottom:4px; }}
 .tt-grid {{ display:grid; grid-template-columns: repeat(7, 1fr); gap:8px; }}
-.tt-day {{ background:#fff; border:1px solid {T['border']}; border-radius:14px; min-height:120px; padding:10px; }}
+.tt-day {{ background:#fff; border:1px solid {T['border']}; border-radius:10px; min-height:120px; padding:10px; }}
 .tt-day.off {{ background:transparent; border-style:dashed; }}
 .tt-day .d {{ font-weight:800; font-size:.86rem; margin-bottom:6px; display:flex; justify-content:space-between; }}
 .tt-day .d small {{ color:{T['muted']}; font-weight:600; font-size:.72rem; }}

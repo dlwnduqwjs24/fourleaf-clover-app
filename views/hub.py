@@ -18,24 +18,24 @@ TOPIC_ICON = {"rates": "chart-line", "derivative": "math-function", "english": "
 st.markdown(f"""
 <style>
 /* 공부 한 바퀴 흐름 */
-.flow {{ display:flex; align-items:stretch; gap:0; background:#fff; border:1px solid {T['border']}; border-radius:24px;
+.flow {{ display:flex; align-items:stretch; gap:0; background:#fff; border:1px solid {T['border']}; border-radius:12px;
   padding:22px 18px; overflow-x:auto; }}
 .flow .st {{ flex:1; min-width:120px; text-align:center; word-break: keep-all; }}
-.flow .st .b {{ width:56px; height:56px; margin:0 auto 10px; border-radius:18px; display:flex; align-items:center; justify-content:center; }}
+.flow .st .b {{ width:56px; height:56px; margin:0 auto 10px; border-radius:12px; display:flex; align-items:center; justify-content:center; }}
 .flow .st .k {{ font-size:.75rem; font-weight:800; letter-spacing:.03em; }}
 .flow .st .n {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.02rem; margin:2px 0; color:{T['text']}; }}
 .flow .st .d {{ font-size:.8rem; color:{T['muted']}; line-height:1.45; padding:0 6px; }}
 .flow .ar {{ display:flex; align-items:center; color:#C9CEC9; padding-top:0; }}
 .flow-cap {{ font-size:.86rem; color:{T['muted']}; margin:10px 2px 0; word-break: keep-all; }}
 .good {{ display:grid; grid-template-columns: repeat(3,1fr); gap:14px; margin-top:18px; }}
-.good > div {{ background:{T['soft']}; border-radius:20px; padding:20px 22px; word-break: keep-all; }}
+.good > div {{ background:{T['soft']}; border-radius:12px; padding:20px 22px; word-break: keep-all; }}
 .good .from {{ font-size:.82rem; color:#9AA39D; text-decoration: line-through; text-decoration-color:#D9483B88; }}
 .good .to {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.12rem; color:{T['primary']}; margin:4px 0 6px; }}
 .good .d {{ font-size:.88rem; color:#4B5650; line-height:1.55; }}
 /* 주제 카드: 카드 전체가 버튼 */
-.tpc {{ background:#fff; border:1.5px solid {T['border']}; border-radius:20px; padding:18px 18px 16px; height:100%;
+.tpc {{ background:#fff; border:1.5px solid {T['border']}; border-radius:12px; padding:18px 18px 16px; height:100%;
   transition: border-color .12s, box-shadow .12s, transform .12s; word-break: keep-all; position:relative; }}
-.tpc .ic {{ width:42px; height:42px; border-radius:13px; background:{T['soft']}; display:flex; align-items:center; justify-content:center; }}
+.tpc .ic {{ width:42px; height:42px; border-radius:10px; background:{T['soft']}; display:flex; align-items:center; justify-content:center; }}
 .tpc .s {{ font-size:.75rem; font-weight:700; color:{T['muted']}; margin-top:12px; }}
 .tpc .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.12rem; color:{T['text']}; margin:2px 0 4px; }}
 .tpc .d {{ font-size:.84rem; color:#4B5650; line-height:1.45; }}
@@ -45,12 +45,12 @@ st.markdown(f"""
 .tpc.on .ic {{ background:{T['lime']}; }}
 .tpc.on .ck {{ background:{T['primary']}; border-color:{T['primary']}; }}
 [class*="st-key-tpc_"] {{ position:relative; }}
-[class*="st-key-tpc_"]:hover .tpc {{ transform: translateY(-2px); border-color:{T['primary']}88; }}
+[class*="st-key-tpc_"]:hover .tpc {{ transform:none; border-color:{T['primary']}88; }}
 [class*="st-key-tpc_"] .stButton {{ position:static !important; }}
 [class*="st-key-tpc_"] .stButton > button {{ position:absolute !important; inset:0; opacity:0; z-index:2; height:100%; }}
 [class*="st-key-tpc_"] [data-testid="stElementContainer"]:has(.stButton) {{ position:static !important; height:0; margin:0; }}
 /* 시작: 큰 버튼 하나 */
-.st-key-hub_start {{ background:{T['primary']}; border-radius:26px; padding:30px 34px 28px !important; margin-top:40px; }}
+.st-key-hub_start {{ background:{T['primary']}; border-radius:12px; padding:30px 34px 28px !important; margin-top:40px; }}
 .st-key-hub_start .go-k {{ font-size:.8rem; font-weight:800; color:{T['lime']}; letter-spacing:.04em; }}
 .st-key-hub_start .go-t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.6rem; color:#fff; margin:6px 0 6px; word-break: keep-all; }}
 .st-key-hub_start .go-d {{ color:#B9CFC1; margin-bottom:14px; word-break: keep-all; }}
@@ -58,10 +58,10 @@ st.markdown(f"""
   min-height:60px; font-size:1.15rem !important; font-weight:800 !important; }}
 .st-key-hub_start .stButton > button p {{ font-size:1.15rem !important; font-weight:800 !important; }}
 /* 교수진 캐릭터 카드 */
-.pc {{ background:#fff; border:1px solid {T['border']}; border-radius:24px; overflow:hidden; height:100%; word-break: keep-all; }}
+.pc {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; overflow:hidden; height:100%; word-break: keep-all; }}
 .pc .top {{ position:relative; height:170px; display:flex; align-items:flex-end; justify-content:center; }}
 .pc .mb {{ position:absolute; top:14px; left:16px; font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.1rem; }}
-.pc .stg {{ position:absolute; top:18px; right:14px; font-size:.72rem; font-weight:800; background:#fff; border-radius:999px; padding:2px 9px; }}
+.pc .stg {{ position:absolute; top:18px; right:14px; font-size:.72rem; font-weight:800; background:#fff; border-radius:6px; padding:2px 9px; }}
 .pc .body {{ padding:16px 18px 18px; }}
 .pc .nm {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.15rem; color:{T['text']}; }}
 .pc .nm small {{ font-family:Pretendard, sans-serif; font-weight:600; font-size:.8rem; color:{T['muted']}; margin-left:4px; }}
@@ -70,7 +70,7 @@ st.markdown(f"""
 .pc .pp {{ font-size:.84rem; color:#4B5650; line-height:1.5; margin:10px 0 8px; }}
 .pc .tg span {{ display:inline-block; font-size:.74rem; font-weight:700; color:{T['muted']}; margin-right:8px; }}
 [class*="st-key-pc_"] {{ position:relative; }}
-[class*="st-key-pc_"]:hover .pc {{ box-shadow: 0 16px 30px -20px rgba(19,62,45,.5); transform: translateY(-3px); }}
+[class*="st-key-pc_"]:hover .pc {{ box-shadow: 0 6px 16px -10px rgba(16,24,40,.18); transform:none; }}
 .pc {{ transition: transform .15s, box-shadow .15s; }}
 [class*="st-key-pc_"] [data-testid="stPageLink"] {{ position: static !important; }}
 [class*="st-key-pc_"] [data-testid="stPageLink"] a {{ position: absolute !important; inset: 0; opacity: 0; z-index: 2; }}
@@ -158,7 +158,7 @@ ui.dz_note("교수진 카드 다섯 장 (카드 자체 디자인 · 캐릭터 �
            "다섯 카드가 따로 있는 게 아니라, 다섯 가지가 만나서 하나의 의미가 생기는 느낌으로 디자인한다 "
            "(예: 나란히 놓으면 하나의 그림·모양이 완성되는 식)")
 if ui.design_on():
-    st.markdown('<style>.st-key-profs_all { outline: 2px dashed #E5007E; outline-offset: 8px; border-radius: 16px; }</style>',
+    st.markdown('<style>.st-key-profs_all { outline: 2px dashed #E5007E; outline-offset: 8px; border-radius: 10px; }</style>',
                 unsafe_allow_html=True)
 with st.container(key="profs_all"):
     for row in (list(enumerate(roles[:3], 1)), list(enumerate(roles[3:], 4))):

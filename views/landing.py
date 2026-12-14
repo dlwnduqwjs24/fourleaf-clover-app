@@ -12,7 +12,7 @@ st.markdown(f"""
 .ld-eb {{ display:flex; align-items:center; gap:9px; font-size:.86rem; font-weight:700; color:{T['primary']}; }}
 .ld-eb::before {{ content:""; width:22px; height:2px; background:{T['primary']}; }}
 .ld-h1 {{ font-family:"Clover Display", Pretendard, sans-serif; font-size: 3.4rem; font-weight: 800; line-height: 1.18;
-  letter-spacing: -0.03em; color:{T['primary']}; margin: 16px 0 18px; word-break: keep-all; }}
+  letter-spacing: -0.035em; color:{T['text']}; margin: 16px 0 18px; word-break: keep-all; }}
 .ld-sub {{ font-size: 1.06rem; color:#3F4A44; line-height:1.75; margin:0 0 24px; word-break: keep-all; max-width: 30em; }}
 .ld-note {{ font-size:.82rem; color:{T['muted']}; margin-top:4px; display:flex; gap:14px; flex-wrap:wrap; }}
 .ld-note span {{ display:inline-flex; align-items:center; gap:4px; }}
@@ -26,11 +26,11 @@ st.markdown(f"""
 
 /* 왜 네잎클로버: 이런 적 있죠? → 여기서는 (열마다 짝) */
 .why {{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }}
-.why-col {{ display:flex; flex-direction:column; border-radius:26px; overflow:hidden; border:1px solid {T['border']}; background:#fff; }}
+.why-col {{ display:flex; flex-direction:column; border-radius:12px; overflow:hidden; border:1px solid {T['border']}; background:#fff; }}
 .why-pain {{ padding:22px 22px 20px; word-break: keep-all; }}
 .why-pain .k {{ font-size:.74rem; font-weight:800; color:#A3AAA5; letter-spacing:.03em; }}
 .why-pain .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.18rem; color:#4B5650; margin:6px 0 14px; line-height:1.4; }}
-.why-mini {{ background:{T['soft']}; border-radius:16px; padding:12px 14px; height:124px; overflow:hidden; font-size:.78rem; color:#55605A; }}
+.why-mini {{ background:{T['soft']}; border-radius:10px; padding:12px 14px; height:124px; overflow:hidden; font-size:.78rem; color:#55605A; }}
 .why-fix {{ background:{T['primary']}; color:#D8E6DC; padding:20px 22px 22px; flex:1; word-break: keep-all; position:relative; }}
 .why-fix::before {{ content:""; position:absolute; top:-9px; left:28px; width:18px; height:18px; background:{T['primary']}; transform:rotate(45deg); }}
 .why-fix .k {{ font-size:.74rem; font-weight:800; color:{T['lime']}; letter-spacing:.03em; }}
@@ -42,31 +42,34 @@ st.markdown(f"""
 .vthumb::after {{ content:""; position:absolute; left:18px; top:8px; border-left:9px solid #fff; border-top:5px solid transparent; border-bottom:5px solid transparent; }}
 .vrow s {{ color:#9AA39D; }}
 .cb {{ border-radius:4px 12px 12px 12px; background:#fff; padding:6px 9px; margin-bottom:6px; width:fit-content; max-width:92%; line-height:1.4; }}
-.cb.me {{ margin-left:auto; border-radius:12px 4px 12px 12px; background:#C9D3CC; color:#33403A; }}
+.cb.me {{ margin-left:auto; border-radius:8px 4px 12px 12px; background:#C9D3CC; color:#33403A; }}
 .bar {{ height:7px; border-radius:4px; background:#E2DFD5; margin:5px 0; }}
 .prm {{ font-family: ui-monospace, Menlo, monospace; font-size:.72rem; line-height:1.55; background:#fff; border-radius:10px; padding:8px 10px; }}
 .prm mark {{ background:#F6E7E4; color:#B4412F; border-radius:4px; padding:0 3px; }}
-.why-end {{ display:flex; align-items:center; gap:16px; margin-top:18px; background:{T['lime']}; border-radius:22px; padding:18px 24px;
+.why-end {{ display:flex; align-items:center; gap:16px; margin-top:18px; background:{T['primary_soft']}; border:1px solid {T['mint']}; border-radius:10px; padding:18px 24px;
   word-break: keep-all; }}
 .why-end .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.12rem; color:{T['primary']}; line-height:1.5; }}
 .why-end .t small {{ display:block; font-family:Pretendard, sans-serif; font-weight:600; font-size:.86rem; color:#2F4A3B; margin-top:2px; }}
 
 /* 이용 방법 */
 .ld-steps {{ display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; }}
-.ld-step {{ background:{T['soft']}; border-radius:22px; padding:24px 24px 22px; word-break: keep-all; }}
+.ld-step {{ background:#fff; border:1px solid {T['border']}; border-radius:10px; padding:24px 24px 22px; word-break: keep-all; }}
 .ld-step .top {{ display:flex; justify-content:space-between; align-items:center; }}
 .ld-step .n {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.6rem; font-weight:700; color:{T['primary']}; opacity:.35; }}
-.ld-step .ic {{ width:42px; height:42px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; }}
+.ld-step .ic {{ width:42px; height:42px; border-radius:8px; background:{T['primary_soft']}; display:flex; align-items:center; justify-content:center; }}
 .ld-step .t {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.15rem; font-weight:700; margin:14px 0 6px; }}
 .ld-step .d {{ color:#55605A; font-size:.92rem; line-height:1.6; }}
 
 /* 라임 띠 */
-.st-key-ld_band {{ background:{T['lime']}; border-radius:28px; padding:40px 30px 34px !important; margin-top:64px; text-align:center;
+.st-key-ld_band {{ background:{T['primary']}; border-radius:12px; padding:44px 30px 38px !important; margin-top:72px; text-align:center;
   position:relative; overflow:hidden; }}
-.st-key-ld_band .bt {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.8rem; font-weight:700; color:{T['primary']}; }}
-.st-key-ld_band .bd {{ color:#2F4A3B; margin:6px 0 4px; }}
+.st-key-ld_band .bt {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.8rem; font-weight:700; color:#fff; }}
+.st-key-ld_band .bd {{ color:#C9D8CE; margin:6px 0 6px; }}
+.st-key-ld_band .stButton > button {{ background:#fff !important; color:{T['primary']} !important; border:none !important; }}
+.st-key-ld_band .stButton > button p {{ color:{T['primary']} !important; }}
+.st-key-ld_band .stButton > button:hover {{ background:#EEF4F0 !important; }}
 .st-key-ld_band .bt, .st-key-ld_band .bd {{ text-align:center; position:relative; z-index:1; }}
-.ld-leaf {{ position:absolute; opacity:.16; }}
+.ld-leaf {{ position:absolute; opacity:.07; filter: brightness(0) invert(1); }}
 
 @media (max-width: 900px) {{
   .ld-h1 {{ font-size: 2.3rem; }}

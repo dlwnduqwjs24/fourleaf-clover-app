@@ -18,19 +18,19 @@ TOKENS = {
     # 디자인 팀 시안(Figma '디자인 첫 화면 초안')에 맞춘 색
     "primary": "#133E2D",      # 진초록 (주요 버튼·강조)
     "primary_dark": "#0B2A1E",
-    "primary_soft": "#E6EFE8",
-    "mint": "#D4E4D9",
-    "lime": "#D5F77A",         # 라임 (형광펜 강조·띠)
+    "primary_soft": "#EEF4F0",
+    "mint": "#D6E4DB",
+    "lime": "#DCEFC6",         # 연한 연두 (아주 작은 표시에만 · 12/14 형광 라임에서 낮춤)
     "accent": "#F59E0B",       # 앰버 (AI가 만든 것 표시)
     "accent_soft": "#FFFBEB",
-    "bg": "#FAF9F4",           # 크림 바탕
-    "soft": "#F2F0E8",         # 옅은 면(상자 대신 구분)
+    "bg": "#FFFFFF",           # 흰 바탕 (12/14 크림 → 흰색: 실제 서비스처럼)
+    "soft": "#F5F7F6",         # 옅은 회색 면
     "card": "#FFFFFF",
-    "border": "#E7E4DA",
-    "text": "#16231C",
-    "muted": "#66706A",
-    "radius": "18px",
-    "radius_sm": "12px",
+    "border": "#E4E7E5",
+    "text": "#111814",
+    "muted": "#5E6A64",
+    "radius": "12px",
+    "radius_sm": "8px",
 }
 ROLE_COLORS = {
     "advisor": "#2F6BD8", "librarian": "#7C3AED", "tutor": "#16946A",
@@ -82,23 +82,24 @@ html, body, [class*="css"], .stMarkdown, button, input, textarea {{
   font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif !important;
 }}
 h1, h2, h3, .clover-display {{ font-family: "Clover Display", "Pretendard Variable", Pretendard, sans-serif !important; }}
-.hand {{ background: linear-gradient(transparent 58%, {T['lime']} 58%, {T['lime']} 92%, transparent 92%); padding: 0 .12em; }}
-html, body {{ font-size: 17px; }}
+.hand {{ color: {T['primary']}; }}
+html, body {{ font-size: 16px; }}
 .stApp {{ background: {T['bg']}; }}
-/* 맨 위 메뉴: 시안처럼 알약 모양, 지금 화면은 진초록 */
-[data-testid="stHeader"] {{ background: rgba(250,249,244,.92); backdrop-filter: blur(8px); border-bottom: 1px solid {T['border']}; }}
-[data-testid="stTopNavLink"] {{ border-radius: 999px; padding: 5px 14px !important; transition: background .12s; }}
-[data-testid="stTopNavLink"]:hover {{ background: {T['primary_soft']}; }}
-[data-testid="stTopNavLink"] p {{ font-weight: 600; }}
-[data-testid="stTopNavLink"][aria-current="page"] {{ background: {T['primary']}; }}
-[data-testid="stTopNavLink"][aria-current="page"] p, [data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color: #fff !important; }}
-/* 버튼: 주요 = 진초록 알약, 보조 = 테두리 알약 */
-.stButton > button, .stDownloadButton > button, [data-testid="stPageLink"] a {{ border-radius: 999px !important; }}
-.stButton > button[kind="secondary"] {{ background: transparent; border-color: {T['primary']}33; color: {T['primary']}; }}
-.stButton > button[kind="secondary"]:hover {{ border-color: {T['primary']}; color: {T['primary']}; background: #fff; }}
+/* 맨 위 메뉴: 글자 탭 + 지금 화면은 굵은 글씨와 밑줄 (실제 서비스처럼) */
+[data-testid="stHeader"] {{ background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-bottom: 1px solid {T['border']}; }}
+[data-testid="stTopNavLink"] {{ border-radius: 6px; padding: 6px 12px !important; transition: background .12s; }}
+[data-testid="stTopNavLink"]:hover {{ background: {T['soft']}; }}
+[data-testid="stTopNavLink"] p {{ font-weight: 500; color: {T['muted']}; }}
+[data-testid="stTopNavLink"] [data-testid="stIconMaterial"] {{ color: {T['muted']}; }}
+[data-testid="stTopNavLink"][aria-current="page"] {{ background: transparent; box-shadow: inset 0 -2px 0 {T['primary']}; border-radius: 0; }}
+[data-testid="stTopNavLink"][aria-current="page"] p, [data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color: {T['text']} !important; font-weight: 700; }}
+/* 버튼: 주요 = 진초록 / 보조 = 흰 바탕 + 회색 테두리, 모서리 8px */
+.stButton > button, .stDownloadButton > button, [data-testid="stPageLink"] a {{ border-radius: 8px !important; }}
+.stButton > button[kind="secondary"], .stDownloadButton > button {{ background: #fff; border: 1px solid #D5DAD7; color: {T['text']}; }}
+.stButton > button[kind="secondary"]:hover, .stDownloadButton > button:hover {{ border-color: {T['primary']}; color: {T['primary']}; background: #fff; }}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {{ display: none !important; }}
-.block-container {{ padding-top: 4.2rem; padding-bottom: 3rem; max-width: 1120px; }}
-h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
+.block-container {{ padding-top: 4.2rem; padding-bottom: 3rem; max-width: 1080px; }}
+h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 
 /* 카드: st.container(border=True) */
 [data-testid="stVerticalBlockBorderWrapper"] {{
@@ -106,7 +107,7 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 }}
 /* 버튼 */
 .stButton > button, .stDownloadButton > button {{
-  border-radius: {T['radius_sm']}; font-weight: 600; padding: .5rem 1.1rem;
+  border-radius: {T['radius_sm']}; font-weight: 600; padding: .5rem 1.05rem; box-shadow: none;
 }}
 .stButton > button[kind="primary"] {{ background: {T['primary']}; border-color: {T['primary']}; }}
 .stButton > button[kind="primary"]:hover {{ background: {T['primary_dark']}; border-color: {T['primary_dark']}; }}
@@ -116,13 +117,17 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .stButton > button[kind="secondary"]:disabled {{ border-color: {T['border']}; color: {T['muted']}; }}
 /* 말풍선 */
 [data-testid="stChatMessage"] {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: {T['radius']}; padding: .9rem 1rem; }}
+/* 입력칸·선택칸: 얇은 테두리 */
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] {{ border-radius: 8px !important; }}
+/* 토글·라디오 강조색 */
+[data-testid="stCheckbox"] [aria-checked="true"], [role="switch"][aria-checked="true"] {{ background-color: {T['primary']}; }}
 /* 진행 막대 */
 .stProgress > div > div > div > div {{ background: {T['primary']}; }}
 
 .clover-muted {{ color: {T['muted']}; font-size: .92rem; }}
 .clover-why {{ color: {T['muted']}; font-size: .9rem; margin: -.3rem 0 .6rem; }}
 .clover-progress {{ font-size: .9rem; color: {T['primary']}; font-weight: 700; }}
-.clover-tag {{ display:inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600;
+.clover-tag {{ display:inline-block; padding: 3px 10px; border-radius: 6px; font-size: .78rem; font-weight: 600;
   background: {T['primary_soft']}; color: {T['primary_dark']}; margin: 0 6px 4px 0; }}
 .clover-tag.gray {{ background: #F3F4F6; color: {T['muted']}; }}
 .clover-tag.amber {{ background: {T['accent_soft']}; color: #B45309; }}
@@ -137,24 +142,24 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .clover-callout {{ background: {T['soft']}; border-left: 3px solid {T['primary']}; border-radius: 0 {T['radius_sm']} {T['radius_sm']} 0;
   padding: 16px 20px; margin: 10px 0 14px; word-break: keep-all; }}
 .clover-callout .eyebrow {{ font-size: .8rem; font-weight: 700; color: {T['primary']}; }}
-.clover-badge {{ display:inline-flex; align-items:center; justify-content:center; border-radius: 12px; flex: 0 0 auto; }}
+.clover-badge {{ display:inline-flex; align-items:center; justify-content:center; border-radius: 8px; flex: 0 0 auto; }}
 
 /* 역할 페이지 머리 */
 .clover-role-head {{ display:flex; gap:18px; align-items:center; margin: 6px 0 18px; }}
-.clover-role-head .clover-badge {{ border-radius: 18px; }}
+.clover-role-head .clover-badge {{ border-radius: 12px; }}
 .clover-role-head h1 {{ font-size: 2rem; margin: 0; padding: 0; }}
 .clover-role-head .sub {{ color: {T['muted']}; margin-top: 2px; }}
 
 /* 칩 모양 표시(누를 수 없음): 홈의 역할 칩, 빠른 코스 단계 표시 */
 .clover-steps {{ display:flex; gap:8px; flex-wrap: wrap; margin-bottom: 10px; }}
-.clover-step {{ display:flex; align-items:center; gap:6px; padding: 5px 12px; border-radius: 999px; font-size: .82rem;
+.clover-step {{ display:flex; align-items:center; gap:6px; padding: 5px 12px; border-radius: 6px; font-size: .82rem;
   border: 1px solid {T['border']}; background: {T['card']}; color: {T['muted']}; font-weight: 600; }}
 .clover-step.done {{ background: {T['primary_soft']}; border-color: {T['mint']}; color: {T['primary_dark']}; }}
 .clover-step.now {{ background: {T['primary']}; border-color: {T['primary']}; color: #fff; }}
 
 /* 역할 진행 표시줄 = 체험 안의 이동 메뉴 (누르면 그 화면으로) */
 .st-key-clover_steps {{ margin-bottom: 6px; }}
-[class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] {{ padding: 3px 10px; border-radius: 999px; margin: 0;
+[class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] {{ padding: 4px 10px; border-radius: 6px; margin: 0;
   border: 1px solid {T['border']}; background: {T['card']}; transition: background .12s, border-color .12s; }}
 [class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"] p {{ font-size: .8rem; white-space: nowrap; font-weight: 600; color: {T['muted']}; }}
 [class*="st-key-stp_"] a[data-testid="stPageLink-NavLink"]:hover {{ border-color: {T['primary']}; background: {T['card']}; }}
@@ -171,15 +176,15 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
 
 /* Librarian 도미노 맵: 진짜 도미노처럼 — 점 무늬 · 기울어짐 · 쓰러지는 애니메이션 */
-.dmn-stage {{ position: relative; border-radius: 22px; padding: 24px 22px 0; margin: 6px 0 16px; overflow-x: auto;
+.dmn-stage {{ position: relative; border-radius: 12px; padding: 24px 22px 0; margin: 6px 0 16px; overflow-x: auto;
   background: radial-gradient(120% 90% at 50% 0%, #FFFFFF 0%, #F5F3FF 60%, #EDE9FE 100%);
   border: 1px solid #E9E5FB; }}
 .dmn-head {{ display:flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 12px; }}
 .dmn-head .t {{ font-weight: 800; font-size: 1.05rem; color: #312E81; }}
-.dmn-head .p {{ font-size: .82rem; color: #6D28D9; font-weight: 700; background: #fff; border-radius: 999px;
+.dmn-head .p {{ font-size: .82rem; color: #6D28D9; font-weight: 700; background: #fff; border-radius: 6px;
   padding: 4px 12px; border: 1px solid #DDD6FE; white-space: nowrap; }}
 .dmn-row {{ display:flex; gap: 22px; align-items: flex-end; padding: 10px 6px 0; min-width: max-content; }}
-.dmn-tile {{ position: relative; width: 150px; height: 200px; border-radius: 16px; flex: 0 0 auto;
+.dmn-tile {{ position: relative; width: 150px; height: 200px; border-radius: 10px; flex: 0 0 auto;
   background: linear-gradient(180deg, #FFFEFA 0%, #FBF8EF 100%); border: 2px solid #1F2937;
   box-shadow: 0 2px 0 #1F2937, 0 10px 18px rgba(49,46,129,.12); transform-origin: 100% 100%;
   display:flex; flex-direction: column; overflow: hidden; }}
@@ -190,7 +195,7 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .dmn-line {{ height: 2px; background: #1F2937; margin: 0 14px; opacity: .85; }}
 .dmn-text {{ flex: 1; padding: 11px 12px; font-size: .84rem; word-break: keep-all; line-height: 1.42; color: #111827; font-weight: 600;
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }}
-.dmn-badge {{ position:absolute; top: 9px; right: 9px; font-size: .7rem; font-weight: 800; border-radius: 999px;
+.dmn-badge {{ position:absolute; top: 9px; right: 9px; font-size: .7rem; font-weight: 800; border-radius: 6px;
   padding: 2px 8px; background: #fff; border: 1.5px solid #1F2937; }}
 /* 시작 도미노 = 뉴스 */
 .dmn-tile.start {{ background: linear-gradient(180deg, #312E81 0%, #1E1B4B 100%); border-color: #1E1B4B;
@@ -228,15 +233,15 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 
 .dmn-ask {{ font-size: 1.2rem; font-weight: 800; margin: 6px 0 12px; line-height: 1.45; }}
 .dmn-ask .eb {{ display:block; font-size: .8rem; color: #7C3AED; font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }}
-[class*="st-key-dmnopts"] .stButton > button {{ min-height: 92px; border-radius: 16px !important; border: 1.5px solid {T['border']};
+[class*="st-key-dmnopts"] .stButton > button {{ min-height: 92px; border-radius: 10px !important; border: 1.5px solid {T['border']};
   background: #fff; justify-content: flex-start; text-align: left; padding: 14px 18px; font-weight: 600;
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }}
 [class*="st-key-dmnopts"] .stButton > button > div {{ justify-content: flex-start; width: 100%; }}
 [class*="st-key-dmnopts"] .stButton > button p {{ word-break: keep-all; text-align: left; font-size: .97rem; line-height: 1.45; }}
 [class*="st-key-dmnopts"] .stButton > button:hover {{ border-color: #7C3AED; color: #111827;
-  transform: translateY(-2px); box-shadow: 0 8px 18px rgba(124,58,237,.16); }}
+  transform:none; box-shadow: 0 8px 18px rgba(124,58,237,.16); }}
 
-.dmn-fb {{ word-break: keep-all; border-radius: 18px; padding: 16px 20px; margin: 4px 0 14px; border: 1.5px solid; }}
+.dmn-fb {{ word-break: keep-all; border-radius: 12px; padding: 16px 20px; margin: 4px 0 14px; border: 1.5px solid; }}
 .dmn-fb.right {{ background: #ECFDF5; border-color: #A7F3D0; }}
 .dmn-fb.wrong {{ background: #FEF2F2; border-color: #FECACA; }}
 .dmn-fb.seen {{ background: #F9FAFB; border-color: #E5E7EB; }}
@@ -245,17 +250,17 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.02em; color: {T['text']}; }}
 .dmn-fb .mine {{ margin-top: 6px; color: #B91C1C; font-size: .9rem; }}
 .dmn-fb .mine s {{ opacity: .8; }}
 .dmn-fb .ans {{ margin-top: 8px; font-size: 1.02rem; font-weight: 700; }}
-.dmn-fb .why {{ margin-top: 10px; background: rgba(255,255,255,.75); border-radius: 12px; padding: 10px 14px; line-height: 1.55; }}
+.dmn-fb .why {{ margin-top: 10px; background: rgba(255,255,255,.75); border-radius: 8px; padding: 10px 14px; line-height: 1.55; }}
 .dmn-fb .why b {{ color: #6D28D9; margin-right: 6px; }}
 .dmn-fb .meta {{ margin-top: 8px; font-size: .83rem; color: {T['muted']}; }}
 
-.dmn-end {{ border-radius: 22px; padding: 26px 30px; margin: 0 0 14px; color: #fff;
+.dmn-end {{ border-radius: 12px; padding: 26px 30px; margin: 0 0 14px; color: #fff;
   background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 45%),
               linear-gradient(135deg, #312E81 0%, #6D28D9 100%); }}
 .dmn-end .eb {{ font-size: .82rem; font-weight: 800; opacity: .8; letter-spacing: .04em; }}
 .dmn-end .score {{ font-size: 1.8rem; font-weight: 900; margin: 4px 0 6px; }}
 .dmn-end .dots {{ font-size: 1.1rem; letter-spacing: 4px; }}
-.dmn-end .path {{ margin-top: 14px; background: rgba(255,255,255,.12); border-radius: 14px; padding: 12px 16px;
+.dmn-end .path {{ margin-top: 14px; background: rgba(255,255,255,.12); border-radius: 10px; padding: 12px 16px;
   line-height: 1.6; font-size: .95rem; }}
 
 .clover-faint {{ font-size: .76rem; color: #9CA3AF; margin: -4px 0 12px; line-height: 1.5; }}
@@ -378,7 +383,7 @@ def role_header(key: str) -> None:
 
 
 def why_box(key: str) -> None:
-    """역할 소개: 보통 방식과 이 활용법 비교 그림 · 한 줄 흐름 · 얻는 것 (core/intro.py)"""
+    """역할 소개: 보통 방식과 이 활용법 비교 그림 · 한 줄 흐름 · 이렇게 활용해 보세요 (core/intro.py)"""
     from core import intro
     intro.render_auto(key)
 
