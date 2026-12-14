@@ -188,7 +188,8 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 .scn-stand {{ display:flex; flex-direction:column; align-items:center; margin-top:-16px; }}
 .scn-stand i {{ width:90px; height:38px; background:linear-gradient(#2A2F34,#3A4046); clip-path: polygon(22% 0, 78% 0, 90% 100%, 10% 100%); }}
 .scn-stand b {{ width:260px; height:12px; border-radius:8px 8px 4px 4px; background:#3A4046; }}
-.scn-desk {{ width:100%; height:46px; margin-top:-8px; display:block; }}
+.scn-desk {{ position:relative; width:100%; height:28px; background:#E8DED2; border-top:4px solid #DCCFBF; border-radius:4px; }}
+.scn-desk .it {{ position:absolute; bottom:100%; margin-bottom:4px; }}
 .clover-role-head .clover-badge {{ border-radius: 12px; }}
 .clover-role-head h1 {{ font-size: 2rem; margin: 0; padding: 0; }}
 .clover-role-head .sub {{ color: {T['muted']}; margin-top: 2px; }}
@@ -505,14 +506,15 @@ def scene_open(key: str):
 def scene_close(key: str) -> None:
     dev = SCENES[key][0]
     if dev == "monitor":   # 모니터 받침 + 책상(머그컵·노트·펜)
-        desk = ('<svg class="scn-desk" viewBox="0 0 920 46" preserveAspectRatio="none" aria-hidden="true">'
-                '<rect x="0" y="16" width="920" height="30" rx="4" fill="#E8DED2"/><rect x="0" y="16" width="920" height="4" fill="#DCCFBF"/>'
-                '<g transform="translate(70,0)"><rect x="0" y="6" width="120" height="14" rx="2" fill="#fff" stroke="#D9D2C8"/>'
-                '<line x1="10" y1="11" x2="90" y2="11" stroke="#C9D7EE" stroke-width="1.5"/><line x1="10" y1="15" x2="70" y2="15" stroke="#C9D7EE" stroke-width="1.5"/>'
-                '<rect x="128" y="10" width="54" height="4" rx="2" fill="#2F6BD8" transform="rotate(-8 155 12)"/></g>'
-                '<g transform="translate(790,0)"><rect x="0" y="0" width="30" height="20" rx="4" fill="#fff" stroke="#D9D2C8"/>'
-                '<path d="M30 5 q10 0 10 6 q0 6 -10 6" fill="none" stroke="#D9D2C8" stroke-width="2.5"/>'
-                '<rect x="4" y="4" width="22" height="4" rx="2" fill="#7A5440"/></g></svg>')
+        note = ('<svg class="it" style="left:8%" width="190" height="22" viewBox="0 0 190 22">'
+                '<rect x="0.5" y="6.5" width="120" height="14" rx="2" fill="#fff" stroke="#D9D2C8"/>'
+                '<line x1="10" y1="11" x2="90" y2="11" stroke="#C9D7EE" stroke-width="1.5"/><line x1="10" y1="16" x2="70" y2="16" stroke="#C9D7EE" stroke-width="1.5"/>'
+                '<rect x="128" y="14" width="54" height="4" rx="2" fill="#2F6BD8" transform="rotate(-8 155 16)"/></svg>')
+        mug = ('<svg class="it" style="right:9%" width="44" height="26" viewBox="0 0 44 26">'
+               '<rect x="1" y="4" width="30" height="22" rx="4" fill="#fff" stroke="#D9D2C8"/>'
+               '<path d="M31 9 q10 0 10 6 q0 6 -10 6" fill="none" stroke="#D9D2C8" stroke-width="2.5"/>'
+               '<rect x="5" y="8" width="22" height="4" rx="2" fill="#7A5440"/></svg>')
+        desk = f'<div class="scn-desk">{note}{mug}</div>'
         st.markdown(f'<div class="scn-stand"><i></i><b></b>{desk}</div>', unsafe_allow_html=True)
 
 
