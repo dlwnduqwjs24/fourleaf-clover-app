@@ -57,21 +57,44 @@ st.markdown(f"""
 .st-key-hub_start .stButton > button {{ background:{T['lime']} !important; color:{T['primary']} !important; border:none !important;
   min-height:60px; font-size:1.15rem !important; font-weight:800 !important; }}
 .st-key-hub_start .stButton > button p {{ font-size:1.15rem !important; font-weight:800 !important; }}
-/* 교수진 캐릭터 카드 */
-.pc {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; overflow:hidden; height:100%; word-break: keep-all; }}
-.pc .top {{ position:relative; height:170px; display:flex; align-items:flex-end; justify-content:center; }}
-.pc .mb {{ position:absolute; top:14px; left:16px; font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.1rem; }}
-.pc .stg {{ position:absolute; top:18px; right:14px; font-size:.72rem; font-weight:800; background:#fff; border-radius:6px; padding:2px 9px; }}
-.pc .body {{ padding:16px 18px 18px; }}
-.pc .nm {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.15rem; color:{T['text']}; }}
-.pc .nm small {{ font-family:Pretendard, sans-serif; font-weight:600; font-size:.8rem; color:{T['muted']}; margin-left:4px; }}
-.pc .nk {{ font-size:.86rem; font-weight:700; margin:2px 0 10px; }}
-.pc .qt {{ background:{T['soft']}; border-radius:4px 14px 14px 14px; padding:9px 12px; font-size:.84rem; color:#33403A; line-height:1.45; }}
-.pc .pp {{ font-size:.84rem; color:#4B5650; line-height:1.5; margin:10px 0 8px; }}
-.pc .tg span {{ display:inline-block; font-size:.74rem; font-weight:700; color:{T['muted']}; margin-right:8px; }}
+/* 교수진 카드: 다섯 장이 한 줄로 이어져 '공부 한 바퀴'가 된다 */
+.st-key-profs_all [data-testid="stHorizontalBlock"] {{ gap: 0 !important; }}
+.pc {{ background:#fff; border:1px solid {T['border']}; border-left:none; height:100%; word-break: keep-all; padding:0 0 16px;
+  display:flex; flex-direction:column; }}
+.pc.first {{ border-left:1px solid {T['border']}; border-radius:12px 0 0 12px; }}
+.pc.last {{ border-radius:0 12px 12px 0; }}
+.pc .trk {{ position:relative; height:44px; }}
+.pc .trk .ln {{ position:absolute; left:0; right:0; top:22px; height:2px; background:#DDE3E0; }}
+.pc.first .trk .ln {{ left:50%; }}
+.pc.last .trk .ln {{ right:50%; }}
+.pc .trk .nd {{ position:absolute; left:50%; top:22px; transform:translate(-50%,-50%); width:26px; height:26px; border-radius:50%;
+  color:#fff; font-size:.78rem; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px #fff; }}
+.pc .stg {{ text-align:center; font-size:.74rem; font-weight:800; letter-spacing:.02em; margin-top:-2px; }}
+.pc .face {{ display:flex; justify-content:center; margin:12px 0 10px; }}
+.pc .fc {{ width:64px; height:64px; border-radius:16px; display:flex; align-items:center; justify-content:center; }}
+.pc .body {{ padding:0 14px; text-align:center; display:flex; flex-direction:column; flex:1; }}
+.pc .nm {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:700; font-size:1.08rem; color:{T['text']}; }}
+.pc .ko {{ font-size:.78rem; color:{T['muted']}; margin-top:1px; }}
+.pc .ko .dn {{ margin-left:6px; color:{T['primary']}; font-weight:700; }}
+.pc .nk {{ font-size:.8rem; font-weight:700; margin:8px 0 8px; }}
+.pc .qt {{ background:{T['soft']}; border-radius:8px; padding:8px 10px; font-size:.78rem; color:#33403A; line-height:1.45; flex:1; }}
+.pc .go {{ font-size:.78rem; font-weight:700; margin-top:10px; opacity:.0; transition:opacity .15s; }}
+[class*="st-key-pc_"]:hover .go {{ opacity:1; }}
+[class*="st-key-pc_"]:hover .pc {{ background:#FBFCFB; }}
+.loop {{ position:relative; margin-top:4px; }}
+.loop svg {{ display:block; width:100%; height:34px; }}
+.loop .ah {{ position:absolute; left:calc(10% - 5px); top:-3px; border-left:5px solid transparent; border-right:5px solid transparent;
+  border-bottom:8px solid #9AA6A0; }}
+.loop .lt {{ text-align:center; font-size:.86rem; color:{T['muted']}; margin-top:6px; }}
+.loop .lt b {{ color:{T['text']}; }}
+.st-key-hub_takebar {{ margin-top:22px; border:1px solid {T['border']}; border-radius:10px; padding:14px 18px; background:{T['soft']};
+  justify-content:space-between; }}
+.tk {{ display:flex; gap:12px; align-items:center; }}
+.tk b {{ display:block; font-size:.98rem; }}
+.tk span {{ font-size:.86rem; color:{T['muted']}; }}
+@media (max-width: 900px) {{ .pc, .pc.first, .pc.last {{ border:1px solid {T['border']}; border-radius:10px; margin-bottom:8px; }}
+  .pc .trk .ln {{ display:none; }} .loop {{ display:none; }} }}
 [class*="st-key-pc_"] {{ position:relative; }}
-[class*="st-key-pc_"]:hover .pc {{ box-shadow: 0 6px 16px -10px rgba(16,24,40,.18); transform:none; }}
-.pc {{ transition: transform .15s, box-shadow .15s; }}
 [class*="st-key-pc_"] [data-testid="stPageLink"] {{ position: static !important; }}
 [class*="st-key-pc_"] [data-testid="stPageLink"] a {{ position: absolute !important; inset: 0; opacity: 0; z-index: 2; }}
 [class*="st-key-pc_"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {{ position: static !important; height:0; margin:0; }}
@@ -154,37 +177,42 @@ with st.container(key="hub_start"):
 st.markdown('<div class="sec-k">교수진 소개</div><div class="sec-h">나만의 교수진 다섯 명</div>'
             '<p class="sec-lead">차례대로 만나도 되고, 카드를 눌러 한 명만 먼저 만나도 돼요.</p>',
             unsafe_allow_html=True)
-ui.dz_note("교수진 카드 다섯 장 (카드 자체 디자인 · 캐릭터 말고)",
-           "다섯 카드가 따로 있는 게 아니라, 다섯 가지가 만나서 하나의 의미가 생기는 느낌으로 디자인한다 "
-           "(예: 나란히 놓으면 하나의 그림·모양이 완성되는 식)")
+ui.dz_note("교수진 카드 다섯 장 (1차 완성)",
+           "다섯 카드가 한 줄로 이어져 ‘공부 한 바퀴’가 되는 구성 · 더 다듬을 때도 이어지는 느낌 유지")
 if ui.design_on():
     st.markdown('<style>.st-key-profs_all { outline: 2px dashed #E5007E; outline-offset: 8px; border-radius: 10px; }</style>',
                 unsafe_allow_html=True)
 with st.container(key="profs_all"):
-    for row in (list(enumerate(roles[:3], 1)), list(enumerate(roles[3:], 4))):
-        cols = st.columns(3, gap="small")
-        for col, (i, r) in zip(cols, row):
-            c = C[r["key"]]
-            done = ' · ✓ 써 봤어요' if ui.role_done(r["key"]) else ""
-            with col, st.container(key=f"pc_{r['key']}"):
-                st.markdown(
-                    f'<div class="pc"><div class="top" style="background:linear-gradient(180deg,{c}14,{c}2E)">'
-                    f'<span class="mb" style="color:{c}">0{i}</span><span class="stg" style="color:{c}">{r["stage"]}{done}</span>'
-                    f'<div style="margin-bottom:-2px">{art.character(r["key"], 140)}</div></div>'
-                    f'<div class="body"><div class="nm">{r["name"]}<small>{r["ko"]}</small></div>'
-                    f'<div class="nk" style="color:{c}">{r["nick"]}</div><div class="qt">“{r["quote"]}”</div>'
-                    f'<div class="pp">{r["one_line"]}</div>'
-                    f'<div class="tg">{"".join(f"<span>#{x}</span>" for x in r["tags"])}</div></div></div>',
-                    unsafe_allow_html=True)
-                st.page_link(ui.ROLE_PAGES[r["key"]], label=f"{r['name']} 써 보기")
-        if len(row) < 3:
-            with cols[2]:
-                st.markdown(f'<div class="pc" style="display:flex;flex-direction:column;justify-content:center;padding:26px;'
-                            f'background:{T["soft"]};border-style:dashed">'
-                            f'<div>{I("package", 30, T["primary"])}</div><div class="nm" style="margin-top:10px">다 써 봤다면</div>'
-                            f'<div class="pp">써 본 역할의 프롬프트·규칙·순서를 모아 내 AI로 가져가요.</div></div>',
-                            unsafe_allow_html=True)
-                if st.button("가져가기", key="hub_take", icon=ui.MATERIAL["takehome"]):
-                    st.switch_page("views/takehome.py")
+    cols = st.columns(5, gap="small")
+    for col, (i, r) in zip(cols, enumerate(roles, 1)):
+        c = C[r["key"]]
+        done = '<span class="dn">써 봤어요</span>' if ui.role_done(r["key"]) else ""
+        pos = "first" if i == 1 else ("last" if i == len(roles) else "")
+        face = (art.character(r["key"], 64) if art.has_character(r["key"])
+                else f'<span class="fc" style="background:{c}12;color:{c}">{I(ui.ROLE_ICON[r["key"]], 30, c, 1.7)}</span>')
+        with col, st.container(key=f"pc_{r['key']}"):
+            st.markdown(
+                f'<div class="pc {pos}"><div class="trk"><span class="ln"></span>'
+                f'<span class="nd" style="background:{c}">{i}</span></div>'
+                f'<div class="stg" style="color:{c}">{r["stage"]}</div>'
+                f'<div class="face">{face}</div>'
+                f'<div class="body"><div class="nm">{r["name"]}</div><div class="ko">{r["ko"]}{done}</div>'
+                f'<div class="nk" style="color:{c}">{r["nick"]}</div><div class="qt">“{r["quote"]}”</div>'
+                f'<div class="go" style="color:{c}">써 보기 →</div></div></div>',
+                unsafe_allow_html=True)
+            st.page_link(ui.ROLE_PAGES[r["key"]], label=f"{r['name']} 써 보기")
+    st.markdown(
+        '<div class="loop"><svg viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">'
+        '<path d="M900 0 V18 Q900 28 890 28 H110 Q100 28 100 18 V6" fill="none" stroke="#9AA6A0" stroke-width="1.5" '
+        'stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></svg><span class="ah"></span>'
+        '<div class="lt">기억한 것으로 다음 계획을 다시 세우면, <b>다섯이 모여 공부 한 바퀴</b>가 돼요.</div></div>',
+        unsafe_allow_html=True)
+
+with st.container(key="hub_takebar", horizontal=True, vertical_alignment="center"):
+    st.markdown(f'<div class="tk">{I("package", 22, T["primary"])}<div><b>다 써 봤다면</b>'
+                f'<span>써 본 역할의 프롬프트·규칙·순서를 모아 내 AI로 가져가요.</span></div></div>',
+                unsafe_allow_html=True)
+    if st.button("가져가기", key="hub_take", icon=ui.MATERIAL["takehome"]):
+        st.switch_page("views/takehome.py")
 
 ui.footer()

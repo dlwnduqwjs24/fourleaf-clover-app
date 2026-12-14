@@ -130,3 +130,103 @@ def character(key: str, size: int = 120, mark: bool = False) -> str:
     ph = (f'<div style="width:{size}px;height:{size}px;border-radius:{size // 3}px;background:{c}1A;display:flex;'
           f'align-items:center;justify-content:center">{ui.icon(ui.ROLE_ICON.get(key, "clover"), int(size * .46), c, 1.6)}</div>')
     return ph
+
+
+# ---------------------------------------------------------------- 홈 히어로: 낚아서 넘기기 (12/14 인형뽑기 → 낚시)
+FISH_CSS = """
+<style>
+.fs-wrap { position: relative; border-radius: 12px; overflow: hidden; background: #F4F7F5; border: 1px solid #E4E7E5; }
+.fs-wrap svg { display:block; width:100%; height:auto; }
+.fs-wrap text { font-family: "Pretendard Variable", Pretendard, sans-serif; }
+.fs-rod { transform-origin: 268px 250px; animation: fsRod 8s ease-in-out infinite; }
+@keyframes fsRod { 0%,50% { transform: rotate(0deg) } 56% { transform: rotate(25deg) } 62% { transform: rotate(20deg) } 80% { transform: rotate(8deg) } 90%,100% { transform: rotate(0deg) } }
+.fs-line { stroke-dasharray: 110 110; animation: fsLine 8s ease-in-out infinite; }
+@keyframes fsLine { 0%,8% { stroke-dashoffset: 110; opacity: 1 } 25%,30% { stroke-dashoffset: 8; opacity: 1 }
+  48%,50% { stroke-dashoffset: 98; opacity: 1 } 51%,95% { stroke-dashoffset: 110; opacity: 0 } 96%,100% { stroke-dashoffset: 110; opacity: 1 } }
+.fs-catch { animation: fsCatch 8s ease-in-out infinite; }
+@keyframes fsCatch { 0% { transform: translate(196px,269px); opacity: 1 } 12% { transform: translate(196px,271px) }
+  25% { transform: translate(196px,269px) } 30% { transform: translate(196px,264px) }
+  48%,50% { transform: translate(196px,177px) } 56% { transform: translate(245px,154px) scale(1) } 63% { transform: translate(335px,112px) scale(.9) }
+  70% { transform: translate(425px,170px) scale(.72) } 76% { transform: translate(470px,232px) scale(.5); opacity: 1 } 79% { transform: translate(470px,232px) scale(.4); opacity: 0 }
+  81%,92% { transform: translate(196px,269px); opacity: 0 } 100% { transform: translate(196px,269px); opacity: 1 } }
+.fs-bob { animation: fsBob 3.2s ease-in-out infinite alternate; }
+.fs-bob2 { animation: fsBob 2.7s ease-in-out infinite alternate-reverse; }
+@keyframes fsBob { from { transform: translateY(0) } to { transform: translateY(3px) } }
+.fs-ripple { transform-origin: 196px 287px; opacity: 0; animation: fsRip 8s ease-out infinite; }
+@keyframes fsRip { 0%,26% { opacity: 0; transform: scale(.4) } 30% { opacity: .9; transform: scale(.8) } 42%,100% { opacity: 0; transform: scale(1.5) } }
+.fs-lean { transform-origin: 292px 318px; animation: fsLean 8s ease-in-out infinite; }
+@keyframes fsLean { 0%,48% { transform: rotate(0deg) } 55% { transform: rotate(-3deg) } 64%,80% { transform: rotate(4deg) } 90%,100% { transform: rotate(0deg) } }
+.fs-new { opacity: 0; animation: fsNew 8s ease-in-out infinite; }
+@keyframes fsNew { 0%,78% { opacity: 0; transform: translateY(6px) } 82%,94% { opacity: 1; transform: translateY(0) } 98%,100% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .fs-wrap * { animation: none !important; } }
+</style>
+"""
+
+
+def _ui_card(x: float, y: float, key: str, label: str) -> str:
+    """연못에 떠 있는 체험 카드: 실제 앱 카드처럼 흰 바탕 · 얇은 테두리 · 역할 색 점 · 회색 줄."""
+    c = ui.ROLE_COLORS[key]
+    return (f'<rect x="{x}" y="{y + 2}" width="80" height="34" rx="6" fill="#16231C" opacity=".06"/>'
+            f'<rect x="{x}" y="{y}" width="80" height="34" rx="6" fill="#fff" stroke="#DCE2DF"/>'
+            f'<circle cx="{x + 12}" cy="{y + 12}" r="4" fill="{c}"/>'
+            f'<text x="{x + 21}" y="{y + 16}" font-size="10.5" font-weight="700" fill="#1F2723">{label}</text>'
+            f'<rect x="{x + 9}" y="{y + 23}" width="52" height="4" rx="2" fill="#E6EAE8"/>')
+
+
+def fishing_scene() -> str:
+    """홈 히어로 그림: 체험관(연못)에서 활용법 카드를 낚아 올려 내 노트북(내 AI)으로 넘긴다."""
+    G = ui.TOKENS["primary"]
+    tutor = ui.ROLE_COLORS["tutor"]
+    waves = "".join(f'<path d="M{x} {y} q7 -4 14 0 t14 0" stroke="#C8DCD5" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+                    for x, y in ((128, 356), (214, 344), (230, 300), (120, 236), (214, 240)))
+    catch = (f'<g class="fs-catch"><g transform="translate(-40,-17)">{_ui_card(0, 0, "tutor", "Tutor")}</g>'
+             f'<circle cx="0" cy="-17" r="2.4" fill="#4B5650"/></g>')
+    screen = (
+        '<rect x="388" y="178" width="144" height="94" rx="3" fill="#fff"/>'
+        '<rect x="388" y="178" width="34" height="94" fill="#F2F4F3"/>'
+        '<rect x="394" y="188" width="22" height="4" rx="2" fill="#D5DBD8"/><rect x="394" y="198" width="18" height="4" rx="2" fill="#E1E6E3"/>'
+        '<rect x="394" y="208" width="20" height="4" rx="2" fill="#E1E6E3"/>'
+        '<text x="430" y="193" font-size="8.5" font-weight="700" fill="#1F2723">내 AI</text>'
+        '<rect x="430" y="202" width="62" height="12" rx="5" fill="#EEF1EF"/>'
+        f'<rect x="470" y="219" width="54" height="12" rx="5" fill="{G}" opacity=".85"/>'
+        f'<g class="fs-new"><rect x="430" y="238" width="94" height="26" rx="5" fill="#fff" stroke="{tutor}" stroke-width="1.2"/>'
+        f'<circle cx="440" cy="251" r="3.4" fill="{tutor}"/>'
+        '<text x="448" y="249" font-size="8" font-weight="700" fill="#1F2723">Tutor 프롬프트</text>'
+        '<text x="448" y="259" font-size="7" fill="#6B756F">내 AI에 담김</text>'
+        f'<circle cx="514" cy="251" r="5.5" fill="{tutor}"/>'
+        '<path d="M511.4 251 l1.8 1.8 l3.2 -3.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    html = f'''<div class="fs-wrap"><svg viewBox="0 92 560 312" role="img"
+      aria-label="체험관 연못에서 AI 활용법 카드를 낚아 올려 내 노트북의 AI로 넘기는 그림">
+    <rect x="20" y="222" width="232" height="146" rx="14" fill="#E3EEEA"/>
+    {waves}
+    <g class="fs-bob">{_ui_card(34, 236, "advisor", "Advisor")}</g>
+    <g class="fs-bob2">{_ui_card(34, 280, "librarian", "Librarian")}</g>
+    <g class="fs-bob">{_ui_card(34, 324, "examiner", "Examiner")}</g>
+    <g class="fs-bob2">{_ui_card(132, 312, "roommate", "Roommate")}</g>
+    <ellipse class="fs-ripple" cx="196" cy="287" rx="40" ry="7" fill="none" stroke="#9CC4B6" stroke-width="1.6"/>
+    <rect x="246" y="318" width="96" height="8" rx="2" fill="#B99D80"/>
+    <rect x="258" y="326" width="5" height="34" fill="#A1866B"/><rect x="326" y="326" width="5" height="34" fill="#A1866B"/>
+    <g class="fs-lean">
+      <path d="M287 272 L285 317 M299 272 L301 317" stroke="#2C3A33" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M281 316 h10 M297 316 h10" stroke="#1C2420" stroke-width="5" stroke-linecap="round"/>
+      <path d="M280 228 q13 -8 26 0 l2 46 h-30 z" fill="#2F5D48"/>
+      <rect x="289" y="214" width="8" height="10" rx="3" fill="#D9A57F"/>
+      <circle cx="293" cy="204" r="11" fill="#E3B08A"/>
+      <path d="M282 203 a11 11 0 0 1 22 -2 q-6 -5 -12 -2 q-6 -3 -10 4z" fill="#2A211C"/>
+      <path d="M284 234 Q274 242 268 250" stroke="#2F5D48" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <circle cx="268" cy="250" r="3.6" fill="#E3B08A"/>
+    </g>
+    <g class="fs-rod">
+      <path d="M268 250 L196 150" stroke="#3B3129" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <circle cx="262" cy="242" r="4" fill="#4B5650"/>
+    </g>
+    <line class="fs-line" x1="196" y1="150" x2="196" y2="252" stroke="#6B756F" stroke-width="1.2"/>
+    {catch}
+    <rect x="380" y="170" width="160" height="110" rx="7" fill="#1F2723"/>
+    {screen}
+    <path d="M366 280 H554 L546 292 H374 Z" fill="#CBD1CE"/>
+    <rect x="446" y="280" width="28" height="3" rx="1.5" fill="#B3BAB6"/>
+    <text x="136" y="390" text-anchor="middle" font-size="12" font-weight="600" fill="#6B756F">체험관</text>
+    <text x="460" y="314" text-anchor="middle" font-size="12" font-weight="600" fill="#6B756F">내 노트북 · 내 AI</text>
+    </svg></div>'''
+    return FISH_CSS + re.sub(r"\n\s*", " ", html)
