@@ -15,32 +15,32 @@ CSS = """
 .pc > .head, .pc > audio, .pc > .jumps { margin-left: 16px; margin-right: 16px; }
 .pc > audio { width: calc(100% - 32px); }
 /* 비디오 팟캐스트처럼 보이는 무대 (12/14) */
-.stage { position: relative; aspect-ratio: 16 / 7.2; background: #171B20; overflow: hidden; margin-bottom: 12px; }
-.stage svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage .neon { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); font-weight: 800; letter-spacing: .18em;
+.pstage { position: relative; aspect-ratio: 16 / 7.2; background: #171B20; overflow: hidden; margin-bottom: 12px; }
+.pstage svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pstage .neon { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); font-weight: 800; letter-spacing: .18em;
   font-size: clamp(14px, 2.4vw, 22px); color: #FFE9C7; text-shadow: 0 0 6px #FFB35C, 0 0 18px #FF8A3D, 0 0 34px #FF6A2B;
   white-space: nowrap; opacity: .92; }
-.stage .onair { position: absolute; right: 3%; top: 7%; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #6B7280;
+.pstage .onair { position: absolute; right: 3%; top: 7%; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #6B7280;
   border: 1.5px solid #3A4048; border-radius: 4px; padding: 3px 8px; background: #111418; transition: all .2s; }
-.stage.playing .onair { color: #fff; background: #D92D20; border-color: #D92D20; box-shadow: 0 0 14px rgba(217,45,32,.7); }
-.stage .ring { position: absolute; width: 11%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(1);
+.pstage.playing .onair { color: #fff; background: #D92D20; border-color: #D92D20; box-shadow: 0 0 14px rgba(217,45,32,.7); }
+.pstage .ring { position: absolute; width: 11%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(1);
   border: 2px solid rgba(255,214,150,.0); transition: border-color .15s, transform .08s; pointer-events: none; }
-.stage .ring.on { border-color: rgba(255,214,150,.85); }
-.stage .r0 { left: 30.5%; top: 41%; } .stage .r1 { left: 69.5%; top: 41%; }
-.stage .nm { position: absolute; top: 66%; font-size: 10px; font-weight: 700; color: #C9CED6; letter-spacing: .04em;
+.pstage .ring.on { border-color: rgba(255,214,150,.85); }
+.pstage .r0 { left: 30.5%; top: 41%; } .pstage .r1 { left: 69.5%; top: 41%; }
+.pstage .nm { position: absolute; top: 66%; font-size: 10px; font-weight: 700; color: #C9CED6; letter-spacing: .04em;
   background: rgba(0,0,0,.45); border-radius: 3px; padding: 2px 6px; transform: translateX(-50%); }
-.stage .n0 { left: 30.5%; } .stage .n1 { left: 69.5%; }
-.stage canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 18%; }
-.stage .lower { position: absolute; left: 3%; bottom: 22%; display: flex; flex-direction: column; gap: 1px; max-width: 62%;
+.pstage .n0 { left: 30.5%; } .pstage .n1 { left: 69.5%; }
+.pstage canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 18%; }
+.pstage .lower { position: absolute; left: 3%; bottom: 22%; display: flex; flex-direction: column; gap: 1px; max-width: 62%;
   background: rgba(10,12,14,.78); border-left: 3px solid #FFB35C; padding: 7px 12px 8px; border-radius: 0 6px 6px 0; }
-.stage .lower .ep { font-size: 10px; font-weight: 800; color: #FFB35C; letter-spacing: .12em; }
-.stage .lower b { font-size: clamp(13px, 1.8vw, 17px); color: #fff; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.stage .lower .tm { font-size: 11px; color: #AEB4BD; font-variant-numeric: tabular-nums; }
-.stage .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
+.pstage .lower .ep { font-size: 10px; font-weight: 800; color: #FFB35C; letter-spacing: .12em; }
+.pstage .lower b { font-size: clamp(13px, 1.8vw, 17px); color: #fff; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.pstage .lower .tm { font-size: 11px; color: #AEB4BD; font-variant-numeric: tabular-nums; }
+.pstage .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
   background: rgba(255,255,255,.92); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 6px 20px rgba(0,0,0,.4); }
-.stage .big::after { content: ""; margin-left: 5px; border-left: 18px solid #171B20; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
-.stage.playing .big { display: none; }
+.pstage .big::after { content: ""; margin-left: 5px; border-left: 18px solid #171B20; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+.pstage.playing .big { display: none; }
 .pc .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 700; }
 .pc .head .ttl { display: none; }
 .pc .head .ico { width: 34px; height: 34px; border-radius: 10px; background: #7C3AED1A;
@@ -78,19 +78,12 @@ CSS = """
 .card .resume { border: none; background: #7C3AED; color: #fff; font-weight: 700; }
 """
 
-JS = r"""
-export default function (component) {
-  const { data, setStateValue, parentElement } = component;
-  let root = parentElement.querySelector('.pc');
-  if (!root) {
-    root = document.createElement('div');
-    root.className = 'pc';
-    root.innerHTML = `<div class="stage"><svg class="bg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+STAGE = r'''<div class="pstage"><svg class="bg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs><radialGradient id="lamp" cx="50%" cy="10%" r="70%"><stop offset="0" stop-color="#FFB35C" stop-opacity=".28"/>
           <stop offset="1" stop-color="#FFB35C" stop-opacity="0"/></radialGradient>
           <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3E2B"/><stop offset="1" stop-color="#2E2017"/></linearGradient></defs>
         <rect width="800" height="360" fill="#1B2026"/>
-        <g fill="#222830">${Array.from({length: 20}, (_, i) => `<rect x="${i * 40 + 4}" y="0" width="32" height="250" rx="2"/>`).join('')}</g>
+        <g fill="#222830"><rect x="4" y="0" width="32" height="250" rx="2"/><rect x="44" y="0" width="32" height="250" rx="2"/><rect x="84" y="0" width="32" height="250" rx="2"/><rect x="124" y="0" width="32" height="250" rx="2"/><rect x="164" y="0" width="32" height="250" rx="2"/><rect x="204" y="0" width="32" height="250" rx="2"/><rect x="244" y="0" width="32" height="250" rx="2"/><rect x="284" y="0" width="32" height="250" rx="2"/><rect x="324" y="0" width="32" height="250" rx="2"/><rect x="364" y="0" width="32" height="250" rx="2"/><rect x="404" y="0" width="32" height="250" rx="2"/><rect x="444" y="0" width="32" height="250" rx="2"/><rect x="484" y="0" width="32" height="250" rx="2"/><rect x="524" y="0" width="32" height="250" rx="2"/><rect x="564" y="0" width="32" height="250" rx="2"/><rect x="604" y="0" width="32" height="250" rx="2"/><rect x="644" y="0" width="32" height="250" rx="2"/><rect x="684" y="0" width="32" height="250" rx="2"/><rect x="724" y="0" width="32" height="250" rx="2"/><rect x="764" y="0" width="32" height="250" rx="2"/></g>
         <rect width="800" height="360" fill="url(#lamp)"/>
         <rect x="560" y="60" width="150" height="96" rx="4" fill="#12161A" stroke="#2C333B"/>
         <rect x="572" y="72" width="126" height="72" fill="#1F3A30"/><path d="M572 132 l30 -24 l22 14 l28 -30 l46 40 v12 h-126z" fill="#2F5D48" opacity=".8"/>
@@ -110,7 +103,16 @@ export default function (component) {
       <div class="neon">DEEP DIVE · 심층 토론</div><div class="onair">ON AIR</div>
       <span class="ring r0"></span><span class="ring r1"></span><span class="nm n0">진행자 1</span><span class="nm n1">진행자 2</span>
       <div class="lower"><span class="ep">EP. 01 · 네잎클로버 라이브러리</span><b class="lt"></b><span class="tm">0:00</span></div>
-      <canvas></canvas><button class="big" aria-label="재생"></button></div>
+      <canvas></canvas><button class="big" aria-label="재생"></button></div>'''
+
+JS = r"""
+export default function (component) {
+  const { data, setStateValue, parentElement } = component;
+  let root = parentElement.querySelector('.pc');
+  if (!root) {
+    root = document.createElement('div');
+    root.className = 'pc';
+    root.innerHTML = `__STAGE__
       <div class="head"><div><div class="ttl"></div><div class="sub"></div></div></div>
       <audio controls preload="metadata"></audio>
       <div class="jumps"></div>
@@ -137,9 +139,9 @@ export default function (component) {
 
     const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     // ---- 무대: 재생 중 ON AIR, 소리 크기에 맞춰 파형·말하는 사람 표시
-    const stage = $('.stage'), cv = $('.stage canvas'), rings = root.querySelectorAll('.stage .ring');
-    $('.stage .lt').textContent = data.title || '';
-    $('.stage .big').onclick = () => audio.play();
+    const stage = $('.pstage'), cv = $('.pstage canvas'), rings = root.querySelectorAll('.pstage .ring');
+    $('.pstage .lt').textContent = data.title || '';
+    $('.pstage .big').onclick = () => audio.play();
     const spk = data.speakers || [];   // [[시작초, 끝초, 0|1], ...] 있으면 그 사람 테두리를 켠다
     let an = null, buf = null, ctx = null;
     const setupAudio = () => {
@@ -175,7 +177,7 @@ export default function (component) {
         r.classList.toggle('on', on);
         r.style.transform = `translate(-50%,-50%) scale(${on ? 1 + lvl * 0.35 : 1})`;
       });
-      $('.stage .tm').textContent = `${fmt(t)}${isFinite(audio.duration) ? ' / ' + fmt(audio.duration) : ''}`;
+      $('.pstage .tm').textContent = `${fmt(t)}${isFinite(audio.duration) ? ' / ' + fmt(audio.duration) : ''}`;
       requestAnimationFrame(draw);
     };
     requestAnimationFrame(draw);
@@ -266,6 +268,7 @@ export default function (component) {
 }
 """
 
+JS = JS.replace("__STAGE__", STAGE)
 _player = st.components.v2.component("clover_podcast_player", css=CSS, js=JS)
 
 
@@ -281,3 +284,15 @@ def podcast_player(*, key: str, src: str, title: str, subtitle: str, cues: list[
     }
     r = _player(key=key, data=payload, on_answers_change=lambda: None, on_started_change=lambda: None)
     return {"answers": getattr(r, "answers", None) or {}, "started": bool(getattr(r, "started", False))}
+
+
+def stage_preview(title: str, note: str) -> None:
+    """음원이 아직 없을 때: 같은 무대를 멈춘 화면으로 보여 주고 '곧 공개'를 띄운다."""
+    css = CSS.split("/* 비디오 팟캐스트처럼 보이는 무대 (12/14) */")[1]
+    html = (STAGE.replace('<b class="lt"></b>', f'<b class="lt">{title}</b>')
+            .replace('<button class="big" aria-label="재생"></button>',
+                     f'<div class="soon">곧 공개 · {note}</div>'))
+    st.markdown(f"<style>{css} .pstage .soon {{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);"
+                " background:rgba(10,12,14,.82); color:#fff; font-size:.86rem; font-weight:700; border-radius:8px; padding:10px 16px;"
+                " border:1px solid rgba(255,255,255,.18); white-space:nowrap; }} .pstage {{ border-radius:12px; }}</style>"
+                + " ".join(html.split()), unsafe_allow_html=True)

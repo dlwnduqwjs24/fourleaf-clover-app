@@ -9,7 +9,7 @@ import streamlit as st
 from core import data, state, ui
 from librarian import engine as lb
 from librarian import showcase
-from librarian.player import podcast_player
+from librarian.player import podcast_player, stage_preview
 from librarian.render import domino_stage, esc
 
 ss = st.session_state
@@ -145,7 +145,7 @@ mats = [m for m in lb.MATERIALS] + ([("video", ":material/movie:", "영상", "")
 label = {k: f"{ic} {nm}" + ("" if k in have else " · 준비 중") for k, ic, nm, _ in mats}
 mat_key = f"lib_mat_{bid}"
 if ss.get(mat_key) not in label:
-    ss[mat_key] = have[0] if have else "podcast"
+    ss[mat_key] = "podcast"   # 팟캐스트를 먼저 보여 준다(음원이 없으면 무대 미리보기)
 picked = st.segmented_control("학습물", list(label), format_func=label.get, key=mat_key,
                               label_visibility="collapsed")
 if picked:
@@ -159,6 +159,7 @@ if mat == "podcast":
     st.markdown('<div class="clover-faint">※ Gemini Notebook의 대화형 모드(듣다가 진행자에게 말로 질문하기)는 '
                 '현재 영어만 지원돼요. 그래서 질문 지점을 미리 심어 팝업으로 바꿨어요.</div>', unsafe_allow_html=True)
     if not p:
+        stage_preview(b["podcast_meta"].get("title") or b["title"], "음원을 올리면 여기서 바로 재생돼요")
         soon("🎧", "팟캐스트",
              "팀이 Gemini Notebook의 오디오 개요(AI 진행자 두 명의 대화)로 만들어 올릴 예정이에요. "
              "듣다가 청취자 질문이 나오면 재생이 잠깐 멈추고, 진행자가 뭐라고 답할지 먼저 맞혀 본 뒤 이어 들어요.",
