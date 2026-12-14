@@ -27,7 +27,7 @@ CALL_LOG: list[dict] = []
 
 def _log(call_id: str, model: str, thinking, t0: float, status: str) -> None:
     CALL_LOG.append({"시각": time.strftime("%H:%M:%S"), "호출": call_id, "모델": model,
-                     "생각": thinking or "기본", "걸린 시간": f"{time.time() - t0:.1f}초", "결과": status[:90]})
+                     "생각": thinking or "기본", "걸린 시간": f"{time.time() - t0:.1f}초", "결과": status[:400]})
     del CALL_LOG[:-40]
 
 
@@ -110,7 +110,9 @@ def generate_json(
 
     # 시연에서 오래 기다리지 않게: 생각(thinking)은 최소로, 한 번에 최대 20초
     # 빠른 호출(꼬리 질문·튜터 한 턴·개념별 출제)은 더 짧게 끊고 준비된 내용으로 넘어간다
-    timeout = int(_secret("GEMINI_FAST_TIMEOUT_MS", 9000)) if fast else int(_secret("GEMINI_TIMEOUT_MS", 20000))
+    # ⚠️ Gemini API는 10초보다 짧은 마감 시간을 거부한다(400 "Manually set deadline 9s is …", 12/14 발견) → 최소 10.5초
+    timeout = int(_secret("GEMINI_FAST_TIMEOUT_MS", 12000)) if fast else int(_secret("GEMINI_TIMEOUT_MS", 20000))
+    timeout = max(timeout, 10500)
     client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout))
     level = str(_secret("GEMINI_THINKING", "MINIMAL")).upper()
     last_error: Exception | None = None
@@ -141,12 +143,15 @@ def generate_json(
                 last_error = e
                 msg = str(e)
                 _log(call_id, model, thinking, t0, "오류: " + msg)
-                if thinking and ("thinking" in msg.lower() or "INVALID_ARGUMENT" in msg):
+                if thinking and "thinking" in msg.lower():
                     thinking = "LOW" if thinking == "MINIMAL" else None   # 이 모델이 그 설정을 안 받으면 낮춰서 다시
                     continue
-                if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) and attempt == 0:
-                    time.sleep(2)
-                    continue
+                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                    if "PerDay" in msg or "per day" in msg.lower():
+                        break   # 하루 한도 → 기다려도 소용없으니 바로 다음 모델(모델마다 한도가 따로)
+                    if attempt == 0:
+                        time.sleep(2)   # 분당 한도 → 잠깐 쉬고 한 번 더
+                        continue
                 if ("503" in msg or "UNAVAILABLE" in msg) and attempt == 0:   # 잠깐 붐빔 → 같은 모델로 한 번 더
                     time.sleep(0.6)
                     continue
