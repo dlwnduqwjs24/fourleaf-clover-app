@@ -2,13 +2,26 @@
   "title": "금리가 오르면 내 주식은?",
   "subtitle": "기준금리 한 번의 변화가 예금·대출, 기업 이익, 환율을 거쳐 주가까지 번져 가는 길",
   "order": 1,
-  "concepts": ["C01", "C04", "C05", "C06", "C07", "C09", "C10"],
-  "resource_ids": ["L01", "L02", "L03"],
+  "concepts": [
+    "C01",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C09",
+    "C10"
+  ],
+  "resource_ids": [
+    "L01",
+    "L02",
+    "L03"
+  ],
   "notebook_url": "",
   "sources": [],
   "podcast": {
-    "title": "금리가 오르면 내 주식은? — 청취자 질문 3개가 끼어드는 AI 팟캐스트",
-    "made_with": "Gemini Notebook 오디오 개요 · Deep Dive · 한국어"
+    "title": "빚으로 만든 돈과 주식 시장의 함정",
+    "made_with": "Gemini Notebook 오디오 개요 · 심층 토론(Deep Dive) · 한국어 · 23분",
+    "popups": false
   },
   "infographic": {
     "made_with": "Gemini Notebook 인포그래픽",

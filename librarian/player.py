@@ -86,9 +86,17 @@ STAGE = r'''<div class="pstage"><svg class="bg" viewBox="0 0 800 360" preserveAs
         <g fill="#222830"><rect x="4" y="0" width="32" height="250" rx="2"/><rect x="44" y="0" width="32" height="250" rx="2"/><rect x="84" y="0" width="32" height="250" rx="2"/><rect x="124" y="0" width="32" height="250" rx="2"/><rect x="164" y="0" width="32" height="250" rx="2"/><rect x="204" y="0" width="32" height="250" rx="2"/><rect x="244" y="0" width="32" height="250" rx="2"/><rect x="284" y="0" width="32" height="250" rx="2"/><rect x="324" y="0" width="32" height="250" rx="2"/><rect x="364" y="0" width="32" height="250" rx="2"/><rect x="404" y="0" width="32" height="250" rx="2"/><rect x="444" y="0" width="32" height="250" rx="2"/><rect x="484" y="0" width="32" height="250" rx="2"/><rect x="524" y="0" width="32" height="250" rx="2"/><rect x="564" y="0" width="32" height="250" rx="2"/><rect x="604" y="0" width="32" height="250" rx="2"/><rect x="644" y="0" width="32" height="250" rx="2"/><rect x="684" y="0" width="32" height="250" rx="2"/><rect x="724" y="0" width="32" height="250" rx="2"/><rect x="764" y="0" width="32" height="250" rx="2"/></g>
         <rect width="800" height="360" fill="url(#lamp)"/>
         <rect x="560" y="60" width="150" height="96" rx="4" fill="#12161A" stroke="#2C333B"/>
-        <rect x="572" y="72" width="126" height="72" fill="#1F3A30"/><path d="M572 132 l30 -24 l22 14 l28 -30 l46 40 v12 h-126z" fill="#2F5D48" opacity=".8"/>
+        <rect x="572" y="72" width="126" height="72" fill="#101418"/>
+        <g stroke="#2A3139" stroke-width="1"><line x1="572" y1="90" x2="698" y2="90"/><line x1="572" y1="108" x2="698" y2="108"/><line x1="572" y1="126" x2="698" y2="126"/></g>
+        <path d="M576 134 L592 128 L604 130 L618 116 L630 118 L644 100 L656 96 L664 84" stroke="#3FBF7F" stroke-width="2.2" fill="none"/>
+        <path d="M664 84 L672 104 L680 98 L692 136" stroke="#F0524A" stroke-width="2.2" fill="none"/>
+        <text x="578" y="84" font-size="8" fill="#8A939D" font-family="sans-serif">빚으로 오른 주가</text>
+        <rect x="652" y="138" width="42" height="10" rx="2" fill="#F0524A"/><text x="656" y="146" font-size="7" font-weight="700" fill="#fff" font-family="sans-serif">-23.4%</text>
         <rect x="70" y="80" width="80" height="110" rx="3" fill="#2A2420"/><rect x="78" y="90" width="64" height="18" fill="#7C3AED" opacity=".6"/>
         <rect x="78" y="114" width="64" height="18" fill="#0F766E" opacity=".6"/><rect x="78" y="138" width="64" height="18" fill="#B45309" opacity=".6"/>
+        <g transform="translate(620 232)"><ellipse cx="0" cy="26" rx="16" ry="5" fill="#B88A2E"/><rect x="-16" y="10" width="32" height="16" fill="#D4A63A"/>
+          <ellipse cx="0" cy="10" rx="16" ry="5" fill="#E8C25A"/><rect x="22" y="-2" width="44" height="28" rx="4" fill="#3A4C8F" transform="rotate(-8 44 12)"/>
+          <rect x="26" y="6" width="36" height="4" fill="#1F2A55" transform="rotate(-8 44 12)"/></g>
         <g transform="translate(244,108)"><path d="M-46 150 q46 -64 92 0 z" fill="#2E5A47"/><rect x="-10" y="56" width="20" height="18" fill="#C9936F"/>
           <ellipse cx="0" cy="40" rx="26" ry="30" fill="#D7A17D"/><path d="M-27 34 q2 -34 27 -36 q27 2 27 36 q-6 -18 -27 -20 q-21 2 -27 20z" fill="#2A211C"/>
           <path d="M-30 36 a30 30 0 0 1 60 0" stroke="#111" stroke-width="5" fill="none"/><rect x="-34" y="32" width="9" height="16" rx="3" fill="#111"/><rect x="25" y="32" width="9" height="16" rx="3" fill="#111"/></g>

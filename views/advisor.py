@@ -188,11 +188,16 @@ elif ss.adv_step == "result":
     res_by_id = data.all_resources_by_id()
     con_by_id = data.concept_by_id()
 
-    st.markdown("#### 지도교수가 짜 준 강의계획서")
-    if result["source"] == "rule":
-        st.caption("⚠️ AI 응답을 쓸 수 없어서, 같은 규칙(자료 목록·시간 예산)으로 만든 기본 커리큘럼이에요.")
-    else:
-        ui.ai_label()
+    hc, gc = st.columns([3, 1.15], vertical_alignment="center")
+    with hc:
+        st.markdown("#### 지도교수가 짜 준 강의계획서")
+        if result["source"] == "rule":
+            st.caption("지금 AI가 응답하지 않아서, 같은 규칙(자료 목록·시간 예산)으로 만든 기본 커리큘럼이에요.")
+        else:
+            ui.ai_label()
+    with gc:
+        if syllabus.glance_button(len(plan["weeks"])):
+            syllabus.glance_dialog(result, p, ss.get("topic_key", "rates"))
     ui.dz_note("강의계획서·시간표 꾸밈", "1차 완성: 문서처럼 얇은 선·흰 바탕 · 더 다듬을 때도 과하지 않게 (advisor/syllabus.py)")
     syllabus.render(result, p, ss.get("topic_key", "rates"))
 

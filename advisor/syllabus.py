@@ -195,3 +195,93 @@ def timetable(result: dict, profile: dict, week_no: int = 1) -> None:
         else:
             cells += f'<div class="tt-day off"><div class="d" style="color:#B7BDB9">{DAYS[k]}<small>쉬는 날</small></div></div>'
     st.markdown(CSS + f'<div class="tt-grid">{cells}</div>', unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------- 한눈에 보기 (12/14): 작은 강의계획서 버튼 → 가운데 한 장
+GL_CSS = f"""
+<style>
+.st-key-glance_btn {{ position: relative; }}
+.st-key-glance_btn .stButton {{ position: static !important; }}
+.st-key-glance_btn .stButton > button {{ position: absolute !important; inset: 0; opacity: 0; z-index: 2; height: 100%; }}
+.st-key-glance_btn [data-testid="stElementContainer"]:has(.stButton) {{ position: static !important; height: 0; margin: 0; }}
+.gl-mini {{ display:flex; gap:12px; align-items:center; border:1px solid {T['border']}; border-radius:10px; padding:10px 12px;
+  background:#fff; cursor:pointer; transition:border-color .15s, box-shadow .15s; }}
+.st-key-glance_btn:hover .gl-mini {{ border-color:{C}; box-shadow:0 6px 16px -10px rgba(16,24,40,.25); }}
+.gl-paper {{ width:46px; height:60px; border-radius:3px; border:1px solid #D5DAD7; background:#fff; padding:5px 5px; flex:0 0 auto;
+  box-shadow: 2px 2px 0 #EEF0EF; }}
+.gl-paper b {{ display:block; height:5px; width:60%; background:{C}; border-radius:1px; margin-bottom:4px; }}
+.gl-paper i {{ display:block; height:3px; background:#E1E6E3; border-radius:1px; margin-bottom:3px; }}
+.gl-mini .t {{ font-weight:700; font-size:.92rem; color:{T['text']}; display:flex; align-items:center; gap:6px; }}
+.gl-mini .s {{ font-size:.74rem; color:{T['muted']}; }}
+/* 한 장짜리 강의계획서 */
+.gl-sheet {{ background:#fff; border:1px solid #DADFDC; border-radius:6px; padding:28px 32px 24px; box-shadow:0 18px 40px -24px rgba(16,24,40,.35);
+  word-break: keep-all; }}
+.gl-top {{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:2px solid {T['text']}; padding-bottom:12px; }}
+.gl-top .k {{ font-size:.72rem; font-weight:800; color:{C}; letter-spacing:.08em; }}
+.gl-top .tt {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.55rem; font-weight:800; line-height:1.25; margin-top:2px; color:{T['text']}; }}
+.gl-top .code {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; color:{C}; border:1.5px solid {C}; border-radius:5px; padding:4px 9px; white-space:nowrap; }}
+.gl-meta {{ display:grid; grid-template-columns: repeat(4, 1fr); border-bottom:1px solid {T['border']}; }}
+.gl-meta div {{ padding:9px 10px 9px 0; font-size:.86rem; }}
+.gl-meta span {{ display:block; font-size:.68rem; color:{T['muted']}; font-weight:700; }}
+.gl-h {{ font-size:.74rem; font-weight:800; color:{T['muted']}; letter-spacing:.05em; margin:14px 0 6px; }}
+.gl-wk {{ display:grid; grid-template-columns: 54px 1fr 1.05fr 56px; gap:10px; align-items:start; padding:9px 0; border-top:1px solid #EEF0EF; font-size:.86rem; }}
+.gl-wk:first-of-type {{ border-top:none; }}
+.gl-wk .n {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; color:{C}; }}
+.gl-wk .ti {{ font-weight:700; color:{T['text']}; }}
+.gl-wk .ti small {{ display:block; font-weight:500; color:{T['muted']}; font-size:.74rem; margin-top:2px; }}
+.gl-wk .ms {{ color:#33403A; font-size:.8rem; line-height:1.45; }}
+.gl-wk .mn {{ text-align:right; color:{T['muted']}; font-size:.78rem; font-variant-numeric: tabular-nums; }}
+.gl-days {{ display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }}
+.gl-days div {{ border:1px solid {T['border']}; border-radius:5px; text-align:center; padding:6px 0; font-size:.78rem; }}
+.gl-days div b {{ display:block; font-size:.8rem; }}
+.gl-days div span {{ font-size:.7rem; color:{T['muted']}; }}
+.gl-days div.on {{ background:{C}10; border-color:{C}55; }}
+.gl-days div.on span {{ color:{C}; font-weight:700; }}
+.gl-foot {{ display:flex; justify-content:space-between; margin-top:16px; padding-top:10px; border-top:1px solid {T['border']};
+  font-size:.72rem; color:{T['muted']}; }}
+</style>
+"""
+
+
+def glance_button(n_weeks: int) -> bool:
+    """강의계획서 옆 '작은 강의계획서' 모양 버튼. 눌리면 True"""
+    st.markdown(GL_CSS, unsafe_allow_html=True)
+    with st.container(key="glance_btn"):
+        paper = '<span class="gl-paper"><b></b>' + "<i></i>" * 6 + "</span>"
+        st.markdown(f'<div class="gl-mini">{paper}<div><div class="t">{I("eye", 16, C)}한눈에 보기</div>'
+                    f'<div class="s">{n_weeks}주 계획을 한 장으로</div></div></div>', unsafe_allow_html=True)
+        return st.button("한눈에 보기", key="glance_open")
+
+
+def one_page_html(result: dict, profile: dict, topic_key: str = "rates", title: str | None = None) -> str:
+    plan = result["plan"]
+    con = data.concept_by_id()
+    sched = sched_of(profile)
+    code, subj = COURSE.get(topic_key, ("STUDY 101", "자율"))
+    title = title or data.topic()["title"]
+    when = (f'주 {sched["days"]}일 × {fmt_min(sched["mins"])}' if sched.get("mode") == "days"
+            else f'주 {float(profile["weekly_hours"]):g}시간')
+    weeks = "".join(
+        f'<div class="gl-wk"><div class="n">{w["week"]}주차</div>'
+        f'<div class="ti">{w["title"]}<small>{" · ".join(con[c]["name"] for c in w.get("concept_ids", []) if c in con)}</small></div>'
+        f'<div class="ms">{I("flag", 12, C)} {w["milestone"]}</div><div class="mn">{week_total(w)}분</div></div>'
+        for w in plan["weeks"])
+    on = set(DAY_SETS[min(max(int(sched["days"]), 1), 7)])
+    per_day = int(sched.get("mins") or round(float(profile.get("weekly_hours", 2)) * 60 / max(len(on), 1)))   # 내가 고른 하루 시간
+    days = "".join(f'<div class="{"on" if k in on else ""}"><b>{DAYS[k]}</b><span>{fmt_min(per_day) if k in on else "쉼"}</span></div>'
+                   for k in range(7))
+    html = (f'<div class="gl-sheet"><div class="gl-top"><div><div class="k">강의계획서 · {subj}</div><div class="tt">{title}</div></div>'
+            f'<div class="code">{code}</div></div>'
+            f'<div class="gl-meta"><div><span>기간</span>{profile["weeks"]}주</div><div><span>공부 시간</span>{when}</div>'
+            f'<div><span>목표</span>{_short(profile.get("goal", ""), 22)}</div>'
+            f'<div><span>출발점</span>{", ".join(profile.get("known_terms", [])) or "처음부터"}</div></div>'
+            f'<div class="gl-h">주차별 계획 · 달성 기준</div>{weeks}'
+            f'<div class="gl-h">한 주 공부 리듬</div><div class="gl-days">{days}</div>'
+            f'<div class="gl-foot"><span>네잎클로버 · Advisor 지도교수가 면담 후 설계</span><span>{len(plan["weeks"])}주 · 주차마다 달성 기준 확인</span></div></div>')
+    return GL_CSS + re.sub(r"\n\s*", " ", html)
+
+
+@st.dialog("한눈에 보는 강의계획서", width="large")
+def glance_dialog(result: dict, profile: dict, topic_key: str = "rates", title: str | None = None) -> None:
+    st.markdown(one_page_html(result, profile, topic_key, title), unsafe_allow_html=True)
+    st.caption("화면을 캡처해 두면 한 장짜리 공부 계획표로 쓸 수 있어요.")

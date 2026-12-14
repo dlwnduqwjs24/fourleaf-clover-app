@@ -94,11 +94,16 @@ def advisor(t: dict) -> None:
             ss.gadv_step = "form"
             st.rerun()
         return
-    st.markdown("#### 지도교수가 짜 준 강의계획서")
-    if res["source"] == "ai":
-        ui.ai_label()
-    else:
-        st.caption("AI를 쓸 수 없어서, 팀이 준비한 내용으로 같은 규칙(시간 예산·주차 수)에 맞춰 만들었어요.")
+    hc, gc = st.columns([3, 1.15], vertical_alignment="center")
+    with hc:
+        st.markdown("#### 지도교수가 짜 준 강의계획서")
+        if res["source"] == "ai":
+            ui.ai_label()
+        else:
+            st.caption("지금 AI가 응답하지 않아서, 팀이 준비한 내용으로 같은 규칙(시간 예산·주차 수)에 맞춰 만들었어요.")
+    with gc:
+        if syllabus.glance_button(len(res["plan"]["weeks"])):
+            syllabus.glance_dialog({"plan": res["plan"]}, {**p, "known_terms": [p["level"]]}, t["key"], title=t["title"])
     ui.dz_note("강의계획서·시간표 꾸밈", "1차 완성: 문서처럼 얇은 선·흰 바탕 · 더 다듬을 때도 과하지 않게 (advisor/syllabus.py)")
     syllabus.render({"plan": res["plan"]}, {**p, "known_terms": [p["level"]]}, t["key"], title=t["title"])
     st.markdown("#### 이번 주 시간표")

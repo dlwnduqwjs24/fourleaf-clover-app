@@ -155,9 +155,13 @@ mat = picked or ss.get(f"{mat_key}_last") or (have[0] if have else "podcast")
 # ------------------------------------------------------------------ 🎧 팟캐스트
 if mat == "podcast":
     p, cues = b["podcast"], b["cues"]
-    made("Gemini Notebook 오디오 개요 · 한국어로 만들 수 있어요", "듣다가 끼어드는 청취자 질문 팝업")
-    st.markdown('<div class="clover-faint">※ Gemini Notebook의 대화형 모드(듣다가 진행자에게 말로 질문하기)는 '
-                '현재 영어만 지원돼요. 그래서 질문 지점을 미리 심어 팝업으로 바꿨어요.</div>', unsafe_allow_html=True)
+    use_popups = b["podcast_meta"].get("popups", True) is not False   # bundle.json에서 끌 수 있음(12/14 주엽: 듣기만)
+    if use_popups:
+        made("Gemini Notebook 오디오 개요 · 한국어로 만들 수 있어요", "듣다가 끼어드는 청취자 질문 팝업")
+        st.markdown('<div class="clover-faint">※ Gemini Notebook의 대화형 모드(듣다가 진행자에게 말로 질문하기)는 '
+                    '현재 영어만 지원돼요. 그래서 질문 지점을 미리 심어 팝업으로 바꿨어요.</div>', unsafe_allow_html=True)
+    else:
+        made("Gemini Notebook 오디오 개요 · 심층 토론", "비디오 팟캐스트처럼 보는 무대 · 말하는 진행자 표시")
     if not p:
         stage_preview(b["podcast_meta"].get("title") or b["title"], "음원을 올리면 여기서 바로 재생돼요")
         soon("🎧", "팟캐스트",
@@ -165,17 +169,21 @@ if mat == "podcast":
              "듣다가 청취자 질문이 나오면 재생이 잠깐 멈추고, 진행자가 뭐라고 답할지 먼저 맞혀 본 뒤 이어 들어요.",
              "이런 청취자 질문이 들어갈 예정이에요", [q["listener"] for q in cues["planned"]])
     else:
-        ui.why("그냥 틀어 두면 흘려듣기 쉬워요. 청취자 질문이 나오는 순간 잠깐 멈추고, "
-               "진행자가 뭐라고 답할지 먼저 예측한 뒤 이어 들으면 훨씬 오래 남아요.")
-        popups = st.toggle("🙋 듣다가 질문 팝업 받기", value=True, key=f"lib_pop_{bid}")
+        if use_popups:
+            ui.why("그냥 틀어 두면 흘려듣기 쉬워요. 청취자 질문이 나오는 순간 잠깐 멈추고, "
+                   "진행자가 뭐라고 답할지 먼저 예측한 뒤 이어 들으면 훨씬 오래 남아요.")
+            popups = st.toggle("듣다가 질문 팝업 받기", value=True, key=f"lib_pop_{bid}")
+        else:
+            ui.why("교재 한 장(章)을 진행자 두 명의 대화로 들어요. 손이 바쁜 시간에 틀어 두면 그대로 복습이 돼요.")
+            popups = False
         res = podcast_player(key=f"lib_player_{bid}", src=p["url"], title=b["podcast_meta"].get("title") or b["title"],
-                             subtitle=b["podcast_meta"].get("made_with", ""), cues=cues["questions"],
+                             subtitle=b["podcast_meta"].get("made_with", ""), cues=cues["questions"] if use_popups else [],
                              popups=popups, answers=log.get("podcast"), speakers=b.get("speakers"))
         if res["answers"]:
             log["podcast"] = res["answers"]
         if res["started"]:
             log["podcast_started"] = True
-        if cues["missing_time"]:
+        if use_popups and cues["missing_time"]:
             st.caption(f"🛠️ 팝업 시각(at)이 비어 있는 질문 {cues['missing_time']}개는 아직 뜨지 않아요 "
                        f"→ static/librarian/{bid}/podcast_cues.json")
         if p["mb"] > 40:
