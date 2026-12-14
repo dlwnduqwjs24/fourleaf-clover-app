@@ -72,13 +72,9 @@ if st.session_state.get("topic_key", "rates") != "rates":
     st.info("라이브러리언 학습물은 지금 ‘경제학: 금리와 주식’ 주제만 준비돼 있어요. 다른 주제도 같은 방법(공식 자료 → NotebookLM)으로 "
             "만들 수 있어요. 여기서는 금리 학습물로 이 활용법을 체험해 보세요.", icon=":material/info:")
 
-# ------------------------------------------------------------------ 주제 묶음 고르기
-st.markdown("#### 주제 묶음 고르기")
-st.caption("묶음 하나 = Gemini Notebook(구 NotebookLM)의 노트북 하나예요. "
-           "같은 자료(소스)로 만든 팟캐스트·도미노 맵·인포그래픽이 한곳에 모여 있어요.")
-
+# ------------------------------------------------------------------ 학습물 묶음 (12/14: '주제 묶음 고르기' 화면은 뺌 — 준비된 묶음을 바로 연다)
 if not bundles:
-    soon("📚", "주제 묶음", "팀이 static/librarian/ 폴더에 첫 묶음을 올리면 여기에 나타나요.")
+    soon("📚", "학습물", "팀이 static/librarian/ 폴더에 첫 묶음을 올리면 여기에 나타나요.")
     ui.footer()
     st.stop()
 
@@ -86,57 +82,37 @@ ready_ids = [b["id"] for b in bundles if lb.is_ready(b)]
 if ss.get("lib_bundle") not in {b["id"] for b in bundles}:
     ss.lib_bundle = ready_ids[0] if ready_ids else bundles[0]["id"]
 
-cols = st.columns(min(3, len(bundles)))
-for i, b in enumerate(bundles):
-    with cols[i % len(cols)], st.container(border=True):
-        have = lb.available(b)
-        sel = b["id"] == ss.lib_bundle
-        st.markdown(f"##### {b['title']}" + ("  " + ui.tag("보는 중") if sel else ""), unsafe_allow_html=True)
-        st.caption(b["subtitle"])
-        st.markdown("".join(ui.tag(nm, "" if k in have else "gray") for k, ic, nm, _ in lb.MATERIALS)
-                    + (ui.tag("헷갈린 개념 포함", "amber") if set(b["concepts"]) & set(weak) else ""),
-                    unsafe_allow_html=True)
-        if lb.is_ready(b):
-            if st.button("✓ 보는 중" if sel else "열기", key=f"lib_open_{b['id']}", type="secondary" if sel else "primary",
-                         use_container_width=True, disabled=sel):
-                ss.lib_bundle = b["id"]
-                st.rerun()
-        else:
-            st.button("준비 중", key=f"lib_soon_{b['id']}", disabled=True, use_container_width=True)
-
 b = next(x for x in bundles if x["id"] == ss.lib_bundle)
 bid = b["id"]
 log = ss.lib_log.setdefault(bid, {})
 
 # ------------------------------------------------------------------ 선택한 묶음
-st.markdown(f"### {b['title']}")
-if b["subtitle"]:
-    st.markdown(f'<div class="clover-why">{b["subtitle"]}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="lsc-k" style="margin-top:34px">직접 들어 보기</div><div class="lsc-h">{b["title"]}</div>'
+            + (f'<p class="lsc-l">{b["subtitle"]}</p>' if b["subtitle"] else ""), unsafe_allow_html=True)
 
 hits = [c for c in weak if c in b["concepts"]]
 if hits:
-    st.info(f"🔁 Examiner·Tutor에서 헷갈렸던 **{names(hits)}** 이(가) 이 묶음에 들어 있어요. "
-            "해당 질문과 도미노에 🔁 표시를 해 두었어요.")
+    st.info(f"Examiner·Tutor에서 헷갈렸던 **{names(hits)}** 이(가) 이 묶음에 들어 있어요. "
+            "해당 질문과 도미노에 표시를 해 두었어요.", icon=":material/replay:")
 if ss.get("curriculum") and b["resource_ids"]:
     wk = [w["week"] for w in ss.curriculum["weeks"] if set(w.get("resource_ids", [])) & set(b["resource_ids"])]
     if wk:
-        st.success(f"🧭 Advisor가 짠 내 커리큘럼 **{', '.join(map(str, wk))}주차**에 이 묶음의 학습물이 들어 있어요.")
+        st.success(f"Advisor가 짠 내 커리큘럼 **{', '.join(map(str, wk))}주차**에 이 묶음의 학습물이 들어 있어요.",
+                   icon=ui.MATERIAL["advisor"])
 
 c1, c2 = st.columns([3, 1])
-with c1.expander(f"📎 이 묶음의 자료(소스) {len(b['sources'])}개"):
-    if b["sources"]:
+if b["sources"]:
+    with c1.expander(f"이 학습물을 만든 자료(소스) {len(b['sources'])}개", icon=":material/attach_file:"):
         for s in b["sources"]:
             kind = ui.tag(s.get("kind", "자료"), "gray")
             title = f"[{s['title']}]({s['url']})" if s.get("url") else s["title"]
             st.markdown(f"{kind} {title}", unsafe_allow_html=True)
         st.caption("이 자료들을 Gemini Notebook 노트북 하나에 넣고, 거기서 아래 학습물을 만들었어요.")
-    else:
-        st.caption("팀이 고른 책 PDF·영상 같은 소스가 여기에 표시돼요. (아직 등록 전)")
 if b["notebook_url"]:
     c2.link_button("원본 노트북 열기 ↗", b["notebook_url"], use_container_width=True)
 
 if b["errors"]:
-    with st.expander("🛠️ 팀 확인 필요: 파일 형식 문제"):
+    with st.expander("팀 확인 필요: 파일 형식 문제", icon=":material/build:"):
         for e in b["errors"]:
             st.markdown(f"- {e}")
 

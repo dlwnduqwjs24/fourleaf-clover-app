@@ -110,8 +110,8 @@ with left:
     st.markdown(f'<div class="ld-note"><span>{I("lock", 14)} 회원가입 없이</span><span>{I("circle-check", 14)} 무료</span>'
                 f'<span>{I("hand-click", 14)} 고르고 답하기만</span></div>', unsafe_allow_html=True)
 with right:
-    st.markdown(ui.dz(art.fishing_scene(), "히어로 움직이는 그림",
-                      "낚시 장면 1차 완성(코드 SVG) · 더 다듬으려면 같은 구도로 560×400 SVG/Lottie"),
+    st.markdown(ui.dz(art.claw_scene(), "히어로 움직이는 그림",
+                      "인형뽑기 장면(12/14 낚시에서 되돌림) · 더 다듬으려면 같은 구도로 560×400 SVG/Lottie"),
                 unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ 왜 네잎클로버: 이런 적 있죠? → 여기서는

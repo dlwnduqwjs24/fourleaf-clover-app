@@ -333,9 +333,7 @@ def render(key: str) -> None:
                         "지금은 화면 모형으로 그린 임시 그림 · 두 칸 그림으로 다듬기 (내용은 주제에 따라 바뀜)")
             + f'<div class="ri-flow"><span class="no">{I("keyboard", 15, "#B9CFC1")} 긴 프롬프트 직접 쓰기</span>'
             f'<span class="ar">대신</span>{flow}</div>'
-            + (f'<div class="ri-use-h">이렇게 활용해 보세요</div>'
-               f'<div class="ri-use-s">체험으로 감을 잡았다면, 내 공부에서는 이런 때 이렇게 말해 보세요.</div>'
-               f'<div class="ri-uses">{uses}</div>' if uses else ""))
+)   # 12/14: '이렇게 활용해 보세요'도 뺌(주엽) — 데이터(roles.json use_cases)는 남겨 둠
     st.markdown(re.sub(r"\n\s*", " ", html), unsafe_allow_html=True)
 
 

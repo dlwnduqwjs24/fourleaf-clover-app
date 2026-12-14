@@ -66,8 +66,7 @@ with left:
     rows = "".join(
         f'<div class="ab-role">{art.character(r["key"], 44, mark=False) if art.has_character(r["key"]) else ui.role_badge(r["key"], 40)}'
         f'<div><div class="n">{r["name"]} · {r["ko"]}</div><div class="o">{r["one_line"]}</div>'
-        f'<div class="g">이렇게 써요 · {r["use_cases"][0]["when"]}: “{r["use_cases"][0]["say"]}”</div></div></div>'
-        for r in data.roles()["roles"])
+        '</div></div>' for r in data.roles()["roles"])
     st.markdown(f'<div class="ab-card">{rows}</div>', unsafe_allow_html=True)
 with right:
     st.markdown('<div class="ab-card"><div class="t">AI 다섯 명이 나만의 교수진이 돼요</div>'
