@@ -2,10 +2,12 @@
 각 역할 페이지 맨 위에서 `if (t := ge.active()): pages.<역할>(t); st.stop()` 처럼 부른다."""
 from __future__ import annotations
 
+import re
+
 import streamlit as st
 
 from advisor import syllabus
-from core import state, ui
+from core import blocks, state, ui
 from generic import engine as ge
 from quick import engine as q
 
@@ -97,7 +99,7 @@ def advisor(t: dict) -> None:
         ui.ai_label()
     else:
         st.caption("AI를 쓸 수 없어서, 팀이 준비한 내용으로 같은 규칙(시간 예산·주차 수)에 맞춰 만들었어요.")
-    ui.dz_note("강의계획서·시간표 꾸밈", "과하지 않게 · 내용은 AI가 채움 · 색·글꼴·종이 느낌 정도만 (advisor/syllabus.py)")
+    ui.dz_note("강의계획서·시간표 꾸밈", "1차 완성: 문서처럼 얇은 선·흰 바탕 · 더 다듬을 때도 과하지 않게 (advisor/syllabus.py)")
     syllabus.render({"plan": res["plan"]}, {**p, "known_terms": [p["level"]]}, t["key"], title=t["title"])
     st.markdown("#### 이번 주 시간표")
     wk = st.segmented_control("주차", [w["week"] for w in res["plan"]["weeks"]], default=1,
@@ -318,16 +320,6 @@ def roommate(t: dict) -> None:
         ui.ai_label()
     else:
         st.caption("팀이 미리 준비한 비유예요. AI가 연결되면 어떤 관심사든 그 자리에서 만들어요.")
-    with st.chat_message("assistant", avatar=":material/weekend:"):
-        st.caption(f"장면: {r['scene']}")
-        st.write(r["analogy"])
-    st.markdown("##### 비유와 개념 연결")
-    st.markdown("| 비유 속에서는 | 실제 개념에서는 |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in r["mapping"]))
-    st.markdown("##### 이 비유가 안 맞는 곳")
-    for lim in r["limits"]:
-        st.markdown(f"- {lim}")
-    st.markdown(f'<div class="clover-callout"><div class="eyebrow">한 줄 요약</div>'
-                f'<div style="font-size:1.3rem;font-weight:800;margin-top:6px">{r["one_liner"]}</div></div>',
-                unsafe_allow_html=True)
+    st.markdown(re.sub(r"\n\s*", " ", blocks.analogy_card(r, res["interest"], t["concept"])), unsafe_allow_html=True)
     if st.button("다음: 가져가기", type="primary", key="grm_next", icon=":material/arrow_forward:"):
         st.switch_page("views/takehome.py")

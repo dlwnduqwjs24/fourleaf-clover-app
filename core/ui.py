@@ -116,7 +116,11 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 .stButton > button[kind="primary"]:disabled p {{ color: {T['muted']}; }}
 .stButton > button[kind="secondary"]:disabled {{ border-color: {T['border']}; color: {T['muted']}; }}
 /* 말풍선 */
-[data-testid="stChatMessage"] {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: {T['radius']}; padding: .9rem 1rem; }}
+[data-testid="stChatMessage"] {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: 4px 12px 12px 12px; padding: .8rem 1rem; }}
+[data-testid="stChatMessage"][aria-label="Chat message from user"] {{
+  background: {T['primary_soft']}; border-color: {T['mint']}; border-radius: 12px 4px 12px 12px; margin-left: 12%; }}
+[data-testid="stChatMessageAvatarCustom"], [data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"] {{
+  border-radius: 8px !important; }}
 /* 입력칸·선택칸: 얇은 테두리 */
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] {{ border-radius: 8px !important; }}
 /* 토글·라디오 강조색 */
@@ -176,32 +180,31 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 .st-key-stp_hub_now a[data-testid="stPageLink-NavLink"] p {{ color: #fff; }}
 
 /* Librarian 도미노 맵: 진짜 도미노처럼 — 점 무늬 · 기울어짐 · 쓰러지는 애니메이션 */
-.dmn-stage {{ position: relative; border-radius: 12px; padding: 24px 22px 0; margin: 6px 0 16px; overflow-x: auto;
-  background: radial-gradient(120% 90% at 50% 0%, #FFFFFF 0%, #F5F3FF 60%, #EDE9FE 100%);
-  border: 1px solid #E9E5FB; }}
+.dmn-stage {{ position: relative; border-radius: 12px; padding: 22px 22px 0; margin: 6px 0 16px; overflow-x: auto;
+  background: #F8F7FC; border: 1px solid #E6E3F3; }}
 .dmn-head {{ display:flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 12px; }}
-.dmn-head .t {{ font-weight: 800; font-size: 1.05rem; color: #312E81; }}
+.dmn-head .t {{ font-weight: 800; font-size: 1.02rem; color: #1F2723; }}
 .dmn-head .p {{ font-size: .82rem; color: #6D28D9; font-weight: 700; background: #fff; border-radius: 6px;
   padding: 4px 12px; border: 1px solid #DDD6FE; white-space: nowrap; }}
 .dmn-row {{ display:flex; gap: 22px; align-items: flex-end; padding: 10px 6px 0; min-width: max-content; }}
-.dmn-tile {{ position: relative; width: 150px; height: 200px; border-radius: 10px; flex: 0 0 auto;
-  background: linear-gradient(180deg, #FFFEFA 0%, #FBF8EF 100%); border: 2px solid #1F2937;
-  box-shadow: 0 2px 0 #1F2937, 0 10px 18px rgba(49,46,129,.12); transform-origin: 100% 100%;
+.dmn-tile {{ position: relative; width: 150px; height: 196px; border-radius: 10px; flex: 0 0 auto;
+  background: #fff; border: 1px solid #D3D8DF;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 16px -10px rgba(16,24,40,.25); transform-origin: 100% 100%;
   display:flex; flex-direction: column; overflow: hidden; }}
-.dmn-pips {{ height: 64px; display:grid; grid-template-columns: repeat(3, 11px); grid-template-rows: repeat(3, 11px);
-  gap: 6px; place-content: center start; padding-left: 18px; }}
-.dmn-pips i {{ width: 11px; height: 11px; border-radius: 50%; background: transparent; }}
-.dmn-pips i.on {{ background: #1F2937; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }}
-.dmn-line {{ height: 2px; background: #1F2937; margin: 0 14px; opacity: .85; }}
+.dmn-pips {{ height: 52px; display:grid; grid-template-columns: repeat(3, 8px); grid-template-rows: repeat(3, 8px);
+  gap: 5px; place-content: center start; padding-left: 16px; }}
+.dmn-pips i {{ width: 8px; height: 8px; border-radius: 50%; background: transparent; }}
+.dmn-pips i.on {{ background: #9AA3AE; }}
+.dmn-line {{ height: 1px; background: #E2E6EA; margin: 0 12px; }}
 .dmn-text {{ flex: 1; padding: 11px 12px; font-size: .84rem; word-break: keep-all; line-height: 1.42; color: #111827; font-weight: 600;
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }}
-.dmn-badge {{ position:absolute; top: 9px; right: 9px; font-size: .7rem; font-weight: 800; border-radius: 6px;
-  padding: 2px 8px; background: #fff; border: 1.5px solid #1F2937; }}
+.dmn-badge {{ position:absolute; top: 9px; right: 9px; font-size: .68rem; font-weight: 700; border-radius: 6px;
+  padding: 2px 8px; background: #F3F4F6; border: 1px solid #E5E7EB; color: #4B5563; }}
 /* 시작 도미노 = 뉴스 */
-.dmn-tile.start {{ background: linear-gradient(180deg, #312E81 0%, #1E1B4B 100%); border-color: #1E1B4B;
-  box-shadow: 0 2px 0 #0F0D2E, 0 12px 22px rgba(30,27,75,.35); }}
-.dmn-tile.start .dmn-pips i.on {{ background: #FDE68A; }}
-.dmn-tile.start .dmn-line {{ background: #A5B4FC; }}
+.dmn-tile.start {{ background: #2E2A6B; border-color: #2E2A6B;
+  box-shadow: 0 1px 2px rgba(16,24,40,.1), 0 10px 18px -10px rgba(30,27,75,.5); }}
+.dmn-tile.start .dmn-pips i.on {{ background: #C7C3F0; }}
+.dmn-tile.start .dmn-line {{ background: rgba(255,255,255,.18); }}
 .dmn-tile.start .dmn-text {{ color: #fff; }}
 .dmn-tile.start .dmn-badge {{ background: #FDE68A; border-color: #FDE68A; color: #1E1B4B; }}
 /* 쓰러진 도미노: 다음 칸에 기댄다 */
@@ -209,14 +212,14 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 .dmn-tile.just {{ animation: dmnFall .75s cubic-bezier(.55,0,.35,1) both; }}
 @keyframes dmnFall {{ 0% {{ transform: rotate(0) }} 62% {{ transform: rotate(11deg) }}
   80% {{ transform: rotate(6.5deg) }} 100% {{ transform: rotate(8deg) }} }}
-.dmn-tile.right {{ border-color: #047857; box-shadow: 0 2px 0 #047857, 0 10px 18px rgba(4,120,87,.16); }}
+.dmn-tile.right {{ border-color: #86C9AE; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 16px -10px rgba(4,120,87,.35); }}
 .dmn-tile.right .dmn-badge {{ border-color: #047857; color: #047857; }}
-.dmn-tile.wrong {{ border-color: #B91C1C; box-shadow: 0 2px 0 #B91C1C, 0 10px 18px rgba(185,28,28,.14); }}
+.dmn-tile.wrong {{ border-color: #E9A3A3; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 16px -10px rgba(185,28,28,.3); }}
 .dmn-tile.wrong .dmn-badge {{ border-color: #B91C1C; color: #B91C1C; }}
-.dmn-tile.seen {{ border-color: #6B7280; box-shadow: 0 2px 0 #6B7280, 0 10px 18px rgba(0,0,0,.08); }}
+.dmn-tile.seen {{ border-color: #C5CAD1; }}
 .dmn-tile.seen .dmn-badge {{ border-color: #6B7280; color: #6B7280; }}
 /* 다음 도미노: 흔들흔들 */
-.dmn-tile.next {{ border: 2.5px dashed #7C3AED; background: #fff; box-shadow: 0 10px 24px rgba(124,58,237,.22);
+.dmn-tile.next {{ border: 1.5px dashed #7C3AED; background: #fff; box-shadow: 0 8px 18px -10px rgba(124,58,237,.45);
   transform-origin: 50% 100%; animation: dmnWobble 1.6s ease-in-out infinite; }}
 .dmn-tile.next .dmn-pips i.on {{ background: #7C3AED; }}
 .dmn-tile.next .dmn-line {{ background: #7C3AED; opacity: .5; }}
@@ -224,12 +227,12 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
   color: #7C3AED; font-weight: 900; }}
 @keyframes dmnWobble {{ 0%, 100% {{ transform: rotate(-1.6deg) }} 50% {{ transform: rotate(1.6deg) }} }}
 /* 아직 서 있는 도미노 */
-.dmn-tile.hidden {{ border-color: #CBD5E1; box-shadow: 0 2px 0 #CBD5E1; background: #FAFAF9; }}
+.dmn-tile.hidden {{ border-color: #E2E6EA; box-shadow: none; background: #FBFBFC; }}
 .dmn-tile.hidden .dmn-pips i.on {{ background: #CBD5E1; box-shadow: none; }}
 .dmn-tile.hidden .dmn-line {{ background: #CBD5E1; }}
 .dmn-tile.hidden .dmn-text {{ display:flex; align-items:center; justify-content:center; font-size: 2rem;
   color: #CBD5E1; font-weight: 900; }}
-.dmn-floor {{ height: 16px; margin: 0 -22px; background: linear-gradient(180deg, rgba(49,46,129,.10), rgba(49,46,129,0)); }}
+.dmn-floor {{ height: 14px; margin: 0 -22px; border-top: 1px solid #E6E3F3; }}
 
 .dmn-ask {{ font-size: 1.2rem; font-weight: 800; margin: 6px 0 12px; line-height: 1.45; }}
 .dmn-ask .eb {{ display:block; font-size: .8rem; color: #7C3AED; font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }}
@@ -254,9 +257,7 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 .dmn-fb .why b {{ color: #6D28D9; margin-right: 6px; }}
 .dmn-fb .meta {{ margin-top: 8px; font-size: .83rem; color: {T['muted']}; }}
 
-.dmn-end {{ border-radius: 12px; padding: 26px 30px; margin: 0 0 14px; color: #fff;
-  background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 45%),
-              linear-gradient(135deg, #312E81 0%, #6D28D9 100%); }}
+.dmn-end {{ border-radius: 12px; padding: 26px 30px; margin: 0 0 14px; color: #fff; background: #2E2A6B; }}
 .dmn-end .eb {{ font-size: .82rem; font-weight: 800; opacity: .8; letter-spacing: .04em; }}
 .dmn-end .score {{ font-size: 1.8rem; font-weight: 900; margin: 4px 0 6px; }}
 .dmn-end .dots {{ font-size: 1.1rem; letter-spacing: 4px; }}

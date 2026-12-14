@@ -91,3 +91,49 @@ def crumb(parts: list[tuple[str, str | None, dict | None]], key: str) -> None:
             else:
                 st.markdown(f'<span style="font-size:.84rem;font-weight:700;color:{T["text"]}">{label}</span>',
                             unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------- Roommate 비유 노트 카드 (12/14: 글만 → 노트 카드)
+AN_CSS = f"""
+<style>
+.an {{ border:1px solid {T['border']}; border-radius:12px; overflow:hidden; background:#fff; margin:6px 0 14px; word-break: keep-all; }}
+.an-h {{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid {T['border']};
+  background:#FAFBFA; font-size:.78rem; color:{T['muted']}; font-weight:700; }}
+.an-h .chip {{ background:#fff; border:1px solid {T['border']}; border-radius:6px; padding:2px 8px; color:{T['text']}; margin-left:6px; }}
+.an-b {{ padding:18px 20px 6px; }}
+.an-scene {{ display:flex; gap:12px; align-items:flex-start; background:#FFF8EB; border:1px solid #F3E2BF; border-radius:8px;
+  padding:12px 14px; margin-bottom:14px; }}
+.an-scene b {{ display:block; font-size:.72rem; color:#B26F05; letter-spacing:.03em; margin-bottom:2px; }}
+.an-scene div {{ font-size:.9rem; color:#4A3A1C; line-height:1.5; }}
+.an-text {{ font-size:1rem; line-height:1.75; color:#25302B; margin-bottom:16px; }}
+.an-k {{ font-size:.76rem; font-weight:800; color:{T['muted']}; letter-spacing:.03em; margin:4px 0 8px; }}
+.an-map {{ display:grid; grid-template-columns: 1fr 28px 1fr; gap:6px 0; align-items:center; margin-bottom:16px; }}
+.an-map .a, .an-map .c {{ border:1px solid {T['border']}; border-radius:8px; padding:8px 12px; font-size:.88rem; min-height:38px;
+  display:flex; align-items:center; }}
+.an-map .a {{ background:#FFF8EB; border-color:#F3E2BF; }}
+.an-map .c {{ background:{T['primary_soft']}; border-color:{T['mint']}; font-weight:600; }}
+.an-map .ar {{ text-align:center; color:#9AA6A0; }}
+.an-map .hd {{ font-size:.72rem; font-weight:700; color:{T['muted']}; padding-left:2px; }}
+.an-lim {{ border-top:1px dashed {T['border']}; padding:12px 0 14px; }}
+.an-lim li {{ font-size:.88rem; line-height:1.6; color:#33403A; margin-bottom:4px; }}
+.an-one {{ background:{T['primary']}; color:#fff; padding:14px 20px; display:flex; gap:12px; align-items:baseline; }}
+.an-one span {{ font-size:.74rem; font-weight:700; color:#B9CFC1; white-space:nowrap; }}
+.an-one b {{ font-size:1.08rem; line-height:1.5; }}
+@media (max-width: 900px) {{ .an-map {{ grid-template-columns: 1fr; }} .an-map .ar {{ display:none; }} }}
+</style>
+"""
+
+
+def analogy_card(r: dict, interest: str, concept: str) -> str:
+    """관심사 비유 결과를 한 장짜리 노트 카드로: 장면 · 비유 · 연결표 · 안 맞는 곳 · 한 줄 요약."""
+    esc = ui._esc
+    rows = "".join(f'<div class="a">{esc(a)}</div><div class="ar">→</div><div class="c">{esc(b)}</div>' for a, b in r.get("mapping", []))
+    lims = "".join(f"<li>{esc(x)}</li>" for x in r.get("limits", []))
+    return (AN_CSS + f'<div class="an"><div class="an-h"><div>비유 노트<span class="chip">{esc(interest)}</span>'
+            f'<span class="chip">{esc(concept)}</span></div><div>Roommate</div></div><div class="an-b">'
+            f'<div class="an-scene">{I("bulb", 20, "#B26F05")}<div><b>장면</b>{esc(r.get("scene", ""))}</div></div>'
+            f'<div class="an-text">{esc(r.get("analogy", ""))}</div>'
+            f'<div class="an-k">비유와 개념 연결</div><div class="an-map"><div class="hd">비유 속에서는</div><div></div>'
+            f'<div class="hd">실제 개념에서는</div>{rows}</div>'
+            f'<div class="an-lim"><div class="an-k">이 비유가 안 맞는 곳</div><ul style="margin:0;padding-left:18px">{lims}</ul></div>'
+            f'</div><div class="an-one"><span>한 줄 요약</span><b>{esc(r.get("one_liner", ""))}</b></div></div>')

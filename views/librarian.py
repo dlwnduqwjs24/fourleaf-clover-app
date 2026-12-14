@@ -230,7 +230,7 @@ elif mat == "domino":
         pos, results = dom["pos"], dom["results"]
 
         st.markdown(ui.dz(domino_stage(chain, pos, results, dom.get("just")), "도미노 맵 그림",
-                          "넘어지는 도미노 칸 모양·색 · 지금은 코드로 그린 기본 모양"), unsafe_allow_html=True)
+                          "1차 완성: 카드형 도미노(얇은 테두리·옅은 그림자) · 더 다듬을 때 이 구성 유지"), unsafe_allow_html=True)
         dom["just"] = None   # 쓰러지는 애니메이션은 막 쓰러진 순간에만
 
         # 방금 쓰러진 도미노의 해설

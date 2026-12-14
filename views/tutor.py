@@ -85,24 +85,24 @@ if sess is None:
 # ------------------------------------------------------------------ 문답
 elif not sess["done"]:
     c = concepts[sess["cid"]]
-    ui.dz_note("튜터 대화 화면 (말풍선)", "지금은 기본 말풍선 · 문답이 오가는 대화 느낌으로 다듬기")
+    ui.dz_note("튜터 대화 화면 (말풍선)", "1차 완성: 메신저처럼 튜터는 왼쪽 흰 말풍선, 내 답은 오른쪽 · 더 다듬을 때 이 구성 유지")
     with st.container(border=True):
-        st.markdown(f"🙋 **내 질문:** {sess['user_question']}")
+        st.markdown(f"**내 질문 ·** {sess['user_question']}")
         st.markdown(ui.tag(c["name"], "gray"), unsafe_allow_html=True)
     n = len(sess["turns"]) + 1
     st.markdown(f'<div class="clover-progress">문답 {n} / {tu.max_rounds()}</div>', unsafe_allow_html=True)
     st.progress(min(n / tu.max_rounds(), 1.0))
 
     for t in sess["turns"]:
-        with st.chat_message("assistant", avatar="💬"):
+        with st.chat_message("assistant", avatar=ui.MATERIAL["tutor"]):
             if t["ack"]:
                 st.write(t["ack"])
             st.write(t["question"])
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar=":material/person:"):
             st.write(t["choice"] + (f" — {t['reason']}" if t["reason"] else ""))
 
     cur = sess["current"]
-    with st.chat_message("assistant", avatar="💬"):
+    with st.chat_message("assistant", avatar=ui.MATERIAL["tutor"]):
         if not sess["turns"]:
             st.write("좋은 질문이에요! 바로 답하기 전에, 먼저 예측해 볼까요?")
             ui.why("틀려도 괜찮아요. 어디서 막히는지 찾는 게 목적이에요.")
@@ -151,9 +151,9 @@ else:
                              "text": tu.takehome_prompt(sess)}])
 
     st.markdown(f"#### 🔍 이해도 진단 · {r['concept']['name']}")
-    st.caption(f"🙋 내 질문: {sess['user_question']}")
+    st.caption(f"내 질문 · {sess['user_question']}")
     if sess.get("final_ack"):
-        with st.chat_message("assistant", avatar="💬"):
+        with st.chat_message("assistant", avatar=ui.MATERIAL["tutor"]):
             st.write(sess["final_ack"])
 
     with st.container(border=True):

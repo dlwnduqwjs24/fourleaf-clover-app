@@ -1,9 +1,11 @@
 """Roommate · 룸메이트: 개념 + 내 관심사 → 비유 → 연결표 → 비유의 한계 → 한 줄 요약"""
+import re
+
 import streamlit as st
 
 from generic import engine as ge
 from generic import pages as gp
-from core import data, state, ui
+from core import blocks, data, state, ui
 from roommate import engine as rm
 
 ui.setup("Roommate", role="roommate")
@@ -65,7 +67,7 @@ if res:
     else:
         r = res["result"]
         ss.roommate_done = True
-        ui.dz_note("비유 결과 카드 그림", "관심사 장면을 보여 주는 작은 그림 자리 · 지금은 글만 (관심사가 매번 달라서 공통 틀 그림 추천)")
+        ui.dz_note("비유 결과 카드", "1차 완성: 노트 카드(장면·비유·연결표·안 맞는 곳·한 줄 요약) · 더 다듬을 때 이 구성 유지")
         state.add_setting_card("roommate", "🛋️ Roommate · 룸메이트", [
             {"label": "룸메이트 비유 프롬프트 — 내 개념·관심사가 채워진 버전",
              "text": rm.takehome_prompt(c["name"], res["interest"])}])
@@ -74,25 +76,8 @@ if res:
             ui.ai_label()
         else:
             st.caption("팀이 미리 준비한 비유예요. AI가 연결되면 어떤 관심사든 그 자리에서 만들어요.")
-        with st.chat_message("assistant", avatar=":material/weekend:"):
-            st.caption(f"장면: {r['scene']}")
-            st.write(r["analogy"])
-
-        st.markdown("##### 비유와 개념 연결")
-        rows = "\n".join(f"| {a} | {b} |" for a, b in r["mapping"])
-        st.markdown(f"| 비유 속에서는 | 실제 개념에서는 |\n|---|---|\n{rows}")
-
-        st.markdown("##### 이 비유가 안 맞는 곳")
-        with st.container(border=True):
-            for lim in r["limits"]:
-                st.markdown(f"- {lim}")
-            st.caption("비유는 이해를 돕는 다리일 뿐이에요. 안 맞는 곳까지 알아야 잘못 기억하지 않아요.")
-
-        st.markdown(
-            f'<div class="clover-callout"><div class="eyebrow">한 줄 요약</div>'
-            f'<div style="font-size:1.35rem;font-weight:800;margin-top:6px">{r["one_liner"]}</div></div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown(re.sub(r"\n\s*", " ", blocks.analogy_card(r, res["interest"], c["name"])), unsafe_allow_html=True)
+        st.caption("비유는 이해를 돕는 다리일 뿐이에요. 안 맞는 곳까지 알아야 잘못 기억하지 않아요.")
 
         st.page_link("views/takehome.py", label="이 체험의 프롬프트가 가져가기에 담겼어요 → 내 AI로 옮기기", icon=ui.MATERIAL["takehome"])
         c1, c2, _ = st.columns([1.2, 1, 2])

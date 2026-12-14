@@ -70,14 +70,14 @@ CSS = f"""
 <style>
 .sy {{ background:#fff; border:1px solid {T['border']}; border-radius:12px; overflow:hidden; margin: 6px 0 16px; }}
 .sy-top {{ padding:24px 28px 20px; border-bottom:1px solid {T['border']}; display:flex; gap:18px; align-items:flex-start; }}
-.sy-code {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; color:#fff; background:{C}; border-radius:8px;
-  padding:8px 12px; font-size:1rem; white-space:nowrap; }}
+.sy-code {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; color:{C}; background:#fff; border:1.5px solid {C};
+  border-radius:6px; padding:6px 10px; font-size:.95rem; white-space:nowrap; letter-spacing:.02em; }}
 .sy-k {{ font-size:.75rem; font-weight:800; color:{C}; letter-spacing:.05em; }}
 .sy-t {{ font-family:"Clover Display", Pretendard, sans-serif; font-weight:800; font-size:1.6rem; line-height:1.3; color:{T['text']}; margin:2px 0 10px; word-break: keep-all; }}
 .sy-meta {{ display:grid; grid-template-columns: repeat(4, auto); gap:6px 26px; font-size:.86rem; }}
 .sy-meta div span {{ display:block; font-size:.72rem; color:{T['muted']}; font-weight:700; }}
 .sy-meta div b {{ font-weight:700; color:{T['text']}; word-break: keep-all; }}
-.sy-path {{ display:flex; padding:22px 28px 18px; gap:0; background:{T['soft']}; overflow-x:auto; }}
+.sy-path {{ display:flex; padding:20px 28px 16px; gap:0; background:#FAFBFA; border-bottom:1px solid {T['border']}; overflow-x:auto; }}
 .sy-path .wk {{ flex:1; min-width:140px; position:relative; padding-right:10px; word-break: keep-all; }}
 .sy-path .dot {{ width:30px; height:30px; border-radius:50%; background:{C}; color:#fff; font-weight:800; font-size:.85rem;
   display:flex; align-items:center; justify-content:center; position:relative; z-index:1; }}
@@ -95,14 +95,14 @@ CSS = f"""
 .sy-week .it {{ display:flex; gap:8px; align-items:baseline; font-size:.88rem; padding:3px 0; color:#33403A; }}
 .sy-week .it a {{ color:#1F4FB0; text-decoration:none; }}
 .sy-week .it small {{ color:{T['muted']}; font-size:.76rem; white-space:nowrap; }}
-.sy-week .goal {{ background:{C}0D; border:1px solid {C}33; border-radius:10px; padding:12px 14px; font-size:.86rem; line-height:1.5; }}
+.sy-week .goal {{ background:#FAFBFA; border:1px solid {T['border']}; border-radius:8px; padding:12px 14px; font-size:.86rem; line-height:1.5; }}
 .sy-week .goal b {{ display:flex; gap:5px; align-items:center; font-size:.74rem; color:{C}; margin-bottom:4px; }}
 .tt-grid {{ display:grid; grid-template-columns: repeat(7, 1fr); gap:8px; }}
 .tt-day {{ background:#fff; border:1px solid {T['border']}; border-radius:10px; min-height:120px; padding:10px; }}
 .tt-day.off {{ background:transparent; border-style:dashed; }}
 .tt-day .d {{ font-weight:800; font-size:.86rem; margin-bottom:6px; display:flex; justify-content:space-between; }}
 .tt-day .d small {{ color:{T['muted']}; font-weight:600; font-size:.72rem; }}
-.tt-blk {{ background:{C}12; border-left:3px solid {C}; border-radius:6px; padding:5px 7px; font-size:.74rem; line-height:1.35;
+.tt-blk {{ background:{C}0F; border-left:3px solid {C}; border-radius:0; padding:5px 7px; font-size:.74rem; line-height:1.35;
   margin-bottom:5px; word-break: keep-all; }}
 .tt-blk small {{ display:block; color:{T['muted']}; }}
 @media (max-width: 900px) {{ .sy-week {{ grid-template-columns: 1fr; }} .sy-meta {{ grid-template-columns: 1fr 1fr; }}
