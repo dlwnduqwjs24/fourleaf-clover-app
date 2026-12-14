@@ -135,6 +135,7 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
   background: {T['primary_soft']}; color: {T['primary_dark']}; margin: 0 6px 4px 0; }}
 .clover-tag.gray {{ background: #F3F4F6; color: {T['muted']}; }}
 .clover-tag.amber {{ background: {T['accent_soft']}; color: #B45309; }}
+.clover-tag.red {{ background: #FDEDEA; color: #B4412F; }}
 
 /* 히어로: 상자 없이 큰 글씨 (템플릿 같은 초록 상자 대신) */
 .clover-hero {{ padding: 8px 0 26px; margin-bottom: 18px; border-bottom: 1px solid {T['border']}; }}
@@ -150,6 +151,44 @@ h1, h2, h3, h4, h5 {{ letter-spacing: -0.025em; color: {T['text']}; }}
 
 /* 역할 페이지 머리 */
 .clover-role-head {{ display:flex; gap:18px; align-items:center; margin: 6px 0 18px; }}
+.st-key-role_introbar {{ margin: 6px 0 18px; }}
+.st-key-role_introbar .clover-role-head {{ margin: 0; }}
+.st-key-role_introbar button, .st-key-role_introcta button {{ padding: 10px 22px; min-height: 46px; font-size: 1rem; font-weight: 700; }}
+.st-key-role_introcta {{ margin: 18px 0 6px; }}
+.st-key-role_runbar {{ border-bottom: 1px solid {T['border']}; padding-bottom: 10px; margin: 2px 0 14px; }}
+.clover-runhead {{ display:flex; align-items:center; gap:10px; }}
+.clover-runhead b {{ display:block; font-size:1.05rem; color:{T['text']}; }}
+.clover-runhead span {{ font-size:.78rem; color:{T['muted']}; }}
+/* 체험 화면 틀: 실제 기기처럼 (12/14) */
+.scn-line {{ display:flex; align-items:center; gap:10px; background:{T['soft']}; border-radius:8px; padding:9px 14px;
+  font-size:.9rem; color:#33403A; margin: 0 0 12px; word-break: keep-all; }}
+.scn-line b {{ font-weight:800; color:{T['text']}; margin-right:8px; }}
+[class*="st-key-scene_"] {{ position: relative; background:#fff; gap: .7rem; }}
+[class*="st-key-scene_monitor"] {{ border: 12px solid #1D2125; border-radius: 16px; padding: 0 26px 26px !important;
+  min-height: 520px; box-shadow: 0 24px 48px -30px rgba(16,24,40,.55); }}
+[class*="st-key-scene_tablet"] {{ border: 16px solid #23272B; border-radius: 28px; padding: 0 26px 26px !important;
+  min-height: 520px; box-shadow: 0 24px 48px -30px rgba(16,24,40,.55); }}
+[class*="st-key-scene_messenger"] {{ border: 1px solid #CFD8DF; border-radius: 14px; padding: 0 22px 22px !important;
+  background: #E3EBF1; min-height: 480px; box-shadow: 0 18px 40px -28px rgba(16,24,40,.45); max-width: 920px; margin: 0 auto; }}
+.scn-bar {{ display:flex; align-items:center; gap:6px; height:40px; margin: 0 -26px 4px; padding: 0 14px; background:#F2F4F3;
+  border-bottom:1px solid #E2E6E4; font-size:.78rem; color:#68736D; font-weight:600; }}
+.scn-bar i {{ width:10px; height:10px; border-radius:50%; background:#D3D8D5; display:inline-block; }}
+.scn-bar i:nth-child(1) {{ background:#F0857A; }} .scn-bar i:nth-child(2) {{ background:#F3C562; }} .scn-bar i:nth-child(3) {{ background:#6BCB8A; }}
+.scn-bar span {{ margin: 0 auto; background:#fff; border:1px solid #E2E6E4; border-radius:6px; padding:3px 40px; }}
+[class*="st-key-scene_tablet"] .scn-bar {{ background:#fff; justify-content:space-between; }}
+[class*="st-key-scene_tablet"] .scn-bar i {{ display:none; }}
+[class*="st-key-scene_tablet"] .scn-bar span {{ border:none; padding:0; margin:0 auto; font-weight:800; color:{T['text']}; }}
+[class*="st-key-scene_messenger"] .scn-bar {{ margin: 0 -22px 6px; height:52px; background:#fff; border-radius: 14px 14px 0 0; }}
+[class*="st-key-scene_messenger"] .scn-bar i {{ display:none; }}
+[class*="st-key-scene_messenger"] .scn-bar span {{ margin:0; border:none; padding:0 0 0 42px; font-size:.95rem; font-weight:800;
+  color:{T['text']}; position:relative; }}
+[class*="st-key-scene_messenger"] .scn-bar span::before {{ content:""; position:absolute; left:4px; top:50%; width:30px; height:30px;
+  margin-top:-15px; border-radius:11px; background:{ROLE_COLORS['roommate']}; }}
+[class*="st-key-scene_"] .st-key-exchat {{ border:none; padding:0 !important; border-radius:0; }}
+.scn-stand {{ display:flex; flex-direction:column; align-items:center; margin-top:-16px; }}
+.scn-stand i {{ width:90px; height:38px; background:linear-gradient(#2A2F34,#3A4046); clip-path: polygon(22% 0, 78% 0, 90% 100%, 10% 100%); }}
+.scn-stand b {{ width:260px; height:12px; border-radius:8px 8px 4px 4px; background:#3A4046; }}
+.scn-desk {{ width:100%; height:46px; margin-top:-8px; display:block; }}
 .clover-role-head .clover-badge {{ border-radius: 12px; }}
 .clover-role-head h1 {{ font-size: 2rem; margin: 0; padding: 0; }}
 .clover-role-head .sub {{ color: {T['muted']}; margin-top: 2px; }}
@@ -371,22 +410,115 @@ def steps(current: str | None) -> None:
             st.page_link("views/takehome.py", label=f"가져가기 {n_cards}", icon=MATERIAL["takehome"])
 
 
+ROLES5 = ("advisor", "librarian", "tutor", "examiner", "roommate")
+START_LABEL = {"advisor": "면담 시작", "librarian": "학습자료 열기", "tutor": "튜터와 시작", "examiner": "시험 보기",
+               "roommate": "룸메이트에게 묻기"}
+
+
+def _in_progress(key: str) -> bool:
+    ss = st.session_state
+    return {
+        "advisor": ss.get("adv_step") not in (None, "intro") or ss.get("gadv_step") not in (None, "intro"),
+        "tutor": bool(ss.get("tut_sess") or ss.get("tutor_prefill") or ss.get("gtut_started")),
+        "examiner": ss.get("ex_step") not in (None, "pick") or ss.get("gex_step") not in (None, "intro"),
+        "roommate": bool(ss.get("rm_result") or ss.get("roommate_prefill") or ss.get("grm_res")),
+        "librarian": False,
+    }.get(key, False)
+
+
+def role_view(key: str) -> str:
+    """12/14 페이지 나누기: 'intro'(이 활용법 소개) · 'run'(체험 화면).
+    처음 들어오면 소개, 이미 하던 중이거나 다른 역할에서 개념을 들고 넘어오면 바로 체험."""
+    ss = st.session_state
+    if ss.get(f"{key}_prefill"):   # 다른 역할에서 개념을 들고 넘어옴 → 바로 체험
+        ss[f"view_{key}"] = "run"
+        return "run"
+    v = ss.get(f"view_{key}")
+    if v in ("intro", "run"):
+        return v
+    if role_done(key) or _in_progress(key):
+        ss[f"view_{key}"] = "run"
+        return "run"
+    return "intro"
+
+
+def _go_view(key: str, v: str) -> None:
+    st.session_state[f"view_{key}"] = v
+
+
 def role_header(key: str) -> None:
     from core import art
     r = next(x for x in data.roles()["roles"] if x["key"] == key)
+    if key in ROLES5 and role_view(key) == "run":
+        # 체험 화면: 머리는 작게, 소개로 돌아가는 버튼만
+        with st.container(horizontal=True, key="role_runbar", vertical_alignment="center", horizontal_alignment="distribute"):
+            st.markdown(f'<div class="clover-runhead">{role_badge(key, 34)}<div><b>{r["name"]} · {r["ko"]}</b>'
+                        f'<span>체험 중</span></div></div>', unsafe_allow_html=True)
+            st.button("이 활용법 소개", key=f"view_back_{key}", icon=":material/arrow_back:",
+                      on_click=_go_view, args=(key, "intro"))
+        return
     face = (art.character(key, 64, mark=False) if art.has_character(key)
             else role_badge(key, 60))
-    st.markdown(
-        f'<div class="clover-role-head">{face}'
-        f'<div><h1>{r["name"]} · {r["ko"]}</h1><div class="sub">{r["one_line"]}</div></div></div>',
-        unsafe_allow_html=True,
-    )
+    head = (f'<div class="clover-role-head">{face}'
+            f'<div><h1>{r["name"]} · {r["ko"]}</h1><div class="sub">{r["one_line"]}</div></div></div>')
+    if key not in ROLES5:
+        st.markdown(head, unsafe_allow_html=True)
+        return
+    with st.container(horizontal=True, key="role_introbar", vertical_alignment="center", horizontal_alignment="distribute"):
+        st.markdown(head, unsafe_allow_html=True)
+        st.button(START_LABEL[key], key=f"view_go_{key}", type="primary", icon=":material/play_arrow:",
+                  on_click=_go_view, args=(key, "run"))
+
+
+def role_intro_page(key: str) -> None:
+    """소개 페이지 본문: 비교 그림 · 체험 흐름 · (Librarian) 생활 장면 · 아래 실행 버튼. 다 그리고 멈춘다."""
+    from core import intro
+    intro.render(key)
+    if key == "librarian":
+        from librarian import showcase
+        showcase.render()
+    with st.container(horizontal=True, key="role_introcta", horizontal_alignment="center"):
+        st.button(f"{START_LABEL[key]} — 바로 체험해 보기", key=f"view_go2_{key}", type="primary",
+                  icon=":material/play_arrow:", on_click=_go_view, args=(key, "run"))
+
+
+# ---------------------------------------------------------------- 체험 화면: 실제 상황이 떠오르게 (12/14)
+SCENES = {
+    # key: (기기, 상황 한 줄, 창 제목)
+    "advisor": ("monitor", "학기 초, 이번 학기 공부 계획을 세우려고 지도교수와 면담하는 중", "내 AI · 지도교수 면담"),
+    "tutor": ("monitor", "밤 11시, 과제하다 막힌 개념을 AI 튜터에게 물어보는 중", "내 AI · 튜터 규칙 적용됨"),
+    "examiner": ("tablet", "시험 사흘 전, 내가 아는지 모르는지 모의고사로 확인하는 중", "내 AI · 시험관 모드"),
+    "roommate": ("messenger", "기숙사 밤, 룸메이트에게 ‘이거 내 식으로 설명해 줘’ 하는 중", "룸메이트"),
+}
+
+
+def scene_open(key: str):
+    """체험을 실제 기기 화면 안에 넣는 틀. `with ui.scene_open('tutor'):` 로 쓰고 끝나면 scene_close."""
+    dev, line, title = SCENES[key]
+    st.markdown(f'<div class="scn-line">{icon("bulb", 15, ROLE_COLORS[key])}<span><b>상황</b>{line}</span></div>',
+                unsafe_allow_html=True)
+    box = st.container(key=f"scene_{dev}_{key}")
+    box.markdown(f'<div class="scn-bar"><i></i><i></i><i></i><span>{title}</span></div>', unsafe_allow_html=True)
+    return box
+
+
+def scene_close(key: str) -> None:
+    dev = SCENES[key][0]
+    if dev == "monitor":   # 모니터 받침 + 책상(머그컵·노트·펜)
+        desk = ('<svg class="scn-desk" viewBox="0 0 920 46" preserveAspectRatio="none" aria-hidden="true">'
+                '<rect x="0" y="16" width="920" height="30" rx="4" fill="#E8DED2"/><rect x="0" y="16" width="920" height="4" fill="#DCCFBF"/>'
+                '<g transform="translate(70,0)"><rect x="0" y="6" width="120" height="14" rx="2" fill="#fff" stroke="#D9D2C8"/>'
+                '<line x1="10" y1="11" x2="90" y2="11" stroke="#C9D7EE" stroke-width="1.5"/><line x1="10" y1="15" x2="70" y2="15" stroke="#C9D7EE" stroke-width="1.5"/>'
+                '<rect x="128" y="10" width="54" height="4" rx="2" fill="#2F6BD8" transform="rotate(-8 155 12)"/></g>'
+                '<g transform="translate(790,0)"><rect x="0" y="0" width="30" height="20" rx="4" fill="#fff" stroke="#D9D2C8"/>'
+                '<path d="M30 5 q10 0 10 6 q0 6 -10 6" fill="none" stroke="#D9D2C8" stroke-width="2.5"/>'
+                '<rect x="4" y="4" width="22" height="4" rx="2" fill="#7A5440"/></g></svg>')
+        st.markdown(f'<div class="scn-stand"><i></i><b></b>{desk}</div>', unsafe_allow_html=True)
 
 
 def why_box(key: str) -> None:
-    """역할 소개: 보통 방식과 이 활용법 비교 그림 · 한 줄 흐름 · 이렇게 활용해 보세요 (core/intro.py)"""
-    from core import intro
-    intro.render_auto(key)
+    """12/14: 소개는 따로 페이지(role_intro_page)로 나눴다. 체험 화면에서는 아무것도 그리지 않는다."""
+    return None
 
 
 RESET_LABELS = {"quick": "⚡ 빠른 코스", "advisor": "🧭 Advisor", "librarian": "📚 Librarian", "tutor": "💬 Tutor",
@@ -464,6 +596,10 @@ def setup(title: str, role: str | None = None, tools: str | None = None) -> None
             _settings()
     if role and role != "hub":
         role_header(role)
+        if role in ROLES5 and role_view(role) == "intro":
+            role_intro_page(role)
+            footer()
+            st.stop()
 
 
 def footer() -> None:

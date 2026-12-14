@@ -1,7 +1,7 @@
-"""역할 페이지 첫머리: '이 활용법이 뭐가 다른지'를 그림으로.
-① 두 방식 나란히(AI 채팅 화면처럼 그린 2단) ② 프롬프트 없이 여기서 체험 → 가져가기 한 줄
-③ 이렇게 활용해 보세요(내 공부에서 쓰는 상황 + 내 AI에게 하는 말).
-12/14: '얻는 것'은 뺐다 — 체험은 결과물을 가져가는 곳이 아니라 써 보는 곳이라서."""
+"""역할 소개 페이지(12/14부터 체험 화면과 나뉨): '이 활용법이 뭐가 다른지'를 실제 대화처럼.
+① 머리말(이 활용법의 이름 · 한 줄) ② 보통은 vs 이 활용법 — 실제 AI 채팅처럼 그린 두 대화
+   (보통은: 받고 끝 → 다음 날 다시 막힘 / 이 활용법: 대화가 깊어지며 스스로 이해에 닿음) ③ 체험 흐름 세 단계.
+'얻는 것'·'이렇게 활용해 보세요'는 뺐다(주엽) — 체험은 써 보는 곳이라서."""
 from __future__ import annotations
 
 import re
@@ -75,7 +75,48 @@ CSS = f"""
 .mini-grid em {{ font-style:normal; font-size:.62rem; color:{T['muted']}; text-align:center; }}
 .mini-wave {{ display:flex; align-items:center; gap:3px; height:44px; }}
 .mini-wave span {{ flex:1; border-radius:3px; }}
-@media (max-width: 900px) {{ .ri-cmp, .ri-gets {{ grid-template-columns: 1fr; }} }}
+/* 12/14 대화 비교 다듬기 */
+.ri-head {{ margin: 4px 0 18px; word-break: keep-all; }}
+.ri-head .k {{ font-size:.82rem; font-weight:800; letter-spacing:.02em; }}
+.ri-head .h {{ font-family:"Clover Display", Pretendard, sans-serif; font-size:1.6rem; font-weight:800; color:{T['text']}; margin:4px 0 6px; }}
+.ri-head p {{ color:{T['muted']}; font-size:.95rem; margin:0; max-width:760px; line-height:1.6; }}
+.ri-side {{ display:flex; flex-direction:column; }}
+.ri-side .ri-win {{ flex:1; display:flex; flex-direction:column; }}
+.ri-side .ri-stage {{ flex:1; }}
+.ri-b.long {{ color:#4B5550; font-size:.78rem; line-height:1.55; max-width:92%; position:relative; max-height:74px; overflow:hidden; }}
+.ri-b.long::after {{ content:""; position:absolute; left:0; right:0; bottom:0; height:26px; background:linear-gradient(transparent, #fff); }}
+.ri-side.r .ri-b.long::after {{ background:linear-gradient(transparent, {T['soft']}); }}
+.ri-sep {{ display:flex; align-items:center; gap:8px; margin:12px 0 8px; font-size:.68rem; color:#9AA39D; font-weight:700; }}
+.ri-sep::before, .ri-sep::after {{ content:""; flex:1; height:1px; background:#E8EBE9; }}
+.ri-lv {{ display:block; width:fit-content; font-size:.64rem; font-weight:800; border-radius:4px; padding:1px 6px; margin-bottom:4px; }}
+.ri-lv.l1 {{ background:#E7F4EE; color:#2F8A64; }} .ri-lv.l2 {{ background:#CFEBDD; color:#1F7A55; }}
+.ri-lv.l3 {{ background:#16946A; color:#fff; }}
+.ri-b.ai.ok {{ display:flex; gap:6px; align-items:flex-start; background:#fff !important; border-width:1.5px !important; border-style:solid !important; font-weight:700; }}
+.ri-b.ai.ok svg {{ flex:0 0 auto; margin-top:1px; }}
+.ri-b.doc {{ width:92%; max-width:92%; background:#fff !important; border:1px solid {T['border']} !important; padding:6px 10px; }}
+.ri-mile {{ display:flex; gap:5px; align-items:flex-start; font-size:.72rem; font-weight:700; padding-top:6px; }}
+.ri-opts {{ display:flex; flex-direction:column; gap:4px; margin:-2px 0 8px 0; width:80%; }}
+.ri-opt {{ font-size:.76rem; border:1px solid {T['border']}; border-radius:6px; padding:4px 9px; background:#fff; }}
+.ri-opt.on {{ border-color:{T['primary']}; color:{T['primary']}; font-weight:700; }}
+.ri-flag {{ background:#FDEDEA; color:#B4412F; border-radius:4px; padding:1px 6px; font-size:.68rem; font-weight:800; }}
+.ri-sr {{ font-size:.76rem; padding:5px 0; border-bottom:1px dashed {T['border']}; color:#1F5FBF; }}
+.ri-sr:last-child {{ border-bottom:none; }}
+.ri-sr small {{ display:block; color:#8A938E; font-size:.64rem; }}
+.ri-srcs {{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }}
+.ri-srcs span {{ display:inline-flex; align-items:center; gap:4px; font-size:.7rem; font-weight:700; border:1px solid {T['border']};
+  border-radius:6px; padding:3px 8px; background:#fff; }}
+.ri-mats {{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 8px; width:92%; }}
+.ri-mat {{ background:#fff; border:1px solid {T['border']}; border-radius:8px; padding:7px 8px; font-size:.74rem; }}
+.ri-mat b {{ display:block; margin-top:2px; }} .ri-mat small {{ color:#8A938E; font-size:.64rem; }}
+.ri-flow2 {{ border:1px solid {T['border']}; border-radius:12px; padding:14px 18px 16px; margin:0 0 6px; background:#fff; }}
+.ri-flow-h {{ display:flex; align-items:center; gap:7px; font-size:.82rem; font-weight:700; color:{T['muted']}; margin-bottom:10px; }}
+.ri-steps {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
+.ri-step {{ display:flex; align-items:center; gap:9px; flex:1; min-width:200px; background:{T['soft']}; border-radius:8px;
+  padding:10px 12px; font-size:.9rem; font-weight:700; color:{T['text']}; word-break: keep-all; }}
+.ri-step i {{ font-style:normal; flex:0 0 auto; width:24px; height:24px; border-radius:50%; color:#fff; font-size:.78rem; font-weight:800;
+  display:inline-flex; align-items:center; justify-content:center; }}
+.ri-arrow {{ color:#A9B1AC; font-size:1.2rem; }}
+@media (max-width: 900px) {{ .ri-cmp, .ri-gets {{ grid-template-columns: 1fr; }} .ri-arrow {{ display:none; }} }}
 </style>
 """
 
@@ -202,104 +243,225 @@ def _ex() -> dict:
     return EX.get(key, EX["rates"])
 
 
+# ---------------------------------------------------------------- 12/14 대화 재료 (주제별)
+# tut_deep: 소크라테스 문답 — (단계 이름, 튜터 질문, 내 답) 세 단계 + 마지막 확인
+EX2 = {
+    "rates": dict(
+        tut_long="실질금리는 명목금리에서 기대 인플레이션율을 뺀 값으로, 돈의 실제 구매력 변화를 나타냅니다. 피셔 방정식에 따르면…",
+        tut_next="‘실질금리 마이너스’ 뉴스 봤는데, 이게 좋은 거야 나쁜 거야?",
+        tut_deep=[("쉬운 상황", "예금 이자가 4%인데 물가가 5% 올랐어요. 1년 뒤 내 돈으로 살 수 있는 라면은 늘었을까요?",
+                   "이자를 받았으니까 늘었죠?"),
+                  ("숫자 바꾸기", "라면이 1,000원 → 1,050원이 됐어요. 10만 원이 10만 4천 원이 되면 몇 개 살 수 있죠?",
+                   "…99개? 오히려 줄었네요."),
+                  ("실제 뉴스 상황", "그럼 ‘기준금리 3.5% 동결, 물가 4%’ 뉴스라면, 예금만 하는 사람은 이득일까요?",
+                   "이자에서 물가를 빼 봐야 하는구나. -0.5%니까 손해예요!")],
+        tut_ok="정확해요. 방금 스스로 ‘실질금리’를 정의했어요. 이자 − 물가.",
+        adv_after="1주차는 아는 내용이라 건너뛰고, 시간이 안 맞아서 밀렸어…",
+        ex_topic="금리", ex_opts=["① 예금 이자가 없다", "② 이자보다 물가가 더 올랐다", "③ 기준금리가 내렸다"], ex_pick="②",
+        ex_after="Q3 저번에 찍어서 맞힌 건데… 실질금리가 뭐였지?",
+        rm_text="기준금리는 한국은행 금융통화위원회가 정하는 정책금리로, 시중 금리의 기준이 되며 통화정책의 핵심 수단으로…",
+        rm_interest="축구", rm_q="그럼 발표도 전에 주가가 먼저 움직이는 건 왜야?",
+        rm_aha="아, 감독들이 규칙 바뀔 걸 미리 알고 전술을 바꾸는 거구나!",
+        lib_q="금리 오르면 주식은 왜 떨어져?"),
+    "derivative": dict(
+        tut_long="미분은 함수의 순간 변화율을 구하는 연산으로, 극한 lim(h→0) [f(x+h) − f(x)] / h 로 정의됩니다. 이를 도함수라 하며…",
+        tut_next="f′(2) = 0 이면… 뭐가 0이라는 거야?",
+        tut_deep=[("쉬운 상황", "100km를 2시간에 갔어요. 평균 속도는요?", "50km/h요."),
+                  ("조건 바꾸기", "중간에 신호에 1분 멈췄다면, 그 순간 속도계는요?", "0이요… 평균이랑 다르네요."),
+                  ("그래프 상황", "그럼 거리-시간 그래프에서 ‘그 순간 속도’는 어디를 보면 될까요?",
+                   "그 점에서 아주 짧은 구간의 기울기요! 그게 미분이구나.")],
+        tut_ok="맞아요. 방금 스스로 ‘순간 변화율’을 정의했어요.",
+        adv_after="1주차는 이미 아는 공식이라 건너뛰고, 시간이 안 맞아서 밀렸어…",
+        ex_topic="미분", ex_opts=["① 함수값이 0이다", "② 그 점의 기울기가 0이다", "③ 그래프가 끊겼다"], ex_pick="②",
+        ex_after="f′(2) = 0 문제, 저번에 찍어서 맞힌 건데…",
+        rm_text="미분은 함수의 순간 변화율로, 평균 변화율에서 구간의 길이를 0으로 보내는 극한으로 정의되며…",
+        rm_interest="레이싱 게임", rm_q="그럼 속도계가 0인데 계속 달리는 건 말이 돼?",
+        rm_aha="아, 멈춘 그 순간만 0이고 앞뒤로는 움직일 수 있구나!",
+        lib_q="미분 쉽게 알려 줘"),
+    "english": dict(
+        tut_long="스몰토크를 잘하려면 1) 개방형 질문을 하고 2) 상대의 말에 공감하며 3) 공통점을 찾아 대화를 이어 가세요. 예를 들어…",
+        tut_next="(실제 대화) “How was your weekend?” — “Good.” …(정적)",
+        tut_deep=[("쉬운 상황", "‘How was your weekend?’에 ‘Good.’이라고 하면, 상대는 뭘 더 말할 수 있을까요?",
+                   "음… 할 말이 없겠네요."),
+                  ("상황 바꾸기", "그럼 한 문장만 더 붙인다면요?", "Good! I went hiking."),
+                  ("더 어려운 상황", "상대가 등산에 관심 없는 사람이라면, 대화를 이어 가려면?",
+                   "…How about you? 되물으면 공이 넘어가는구나!")],
+        tut_ok="바로 그거예요. 대답 + 한마디 + 되묻기.",
+        adv_after="1주차는 인사 표현이라 건너뛰고, 시간이 안 맞아서 밀렸어…",
+        ex_topic="스몰토크", ex_opts=["① Good.", "② Good, I went hiking. How about you?", "③ Yes."], ex_pick="②",
+        ex_after="되묻기 문제, 저번엔 감으로 맞힌 건데…",
+        rm_text="스몰토크는 가벼운 일상 대화로, 상대와 관계를 시작하고 분위기를 부드럽게 하는 역할을 하며…",
+        rm_interest="배드민턴", rm_q="그럼 상대가 공을 이상하게 보내면(엉뚱한 질문) 어떡해?",
+        rm_aha="아, 받아서 내 쪽 얘기로 바꿔 넘기면 되는구나!",
+        lib_q="영어 스몰토크 잘하는 법"),
+    "japanese": dict(
+        tut_long="です는 명사·な형용사 뒤에, ます는 동사의 ます형(연용형) 뒤에 붙는 정중어입니다. 1그룹 동사는 う단을 い단으로…",
+        tut_next="‘가요’는… 行くです? 行きます?",
+        tut_deep=[("쉬운 상황", "선배에게 ‘나는 학생이야(学生だ)’를 정중하게 말하면?", "学生です。"),
+                  ("상황 바꾸기", "‘내일 학교에 가(行く)’는요?", "行くです…?"),
+                  ("더 어려운 상황", "学生은 이름(명사), 行く는 움직임(동사)이에요. 움직임 뒤에는 뭐가 붙었죠?",
+                   "ます! 行きます. 명사엔 です, 동사엔 ます구나.")],
+        tut_ok="정확해요. 붙는 자리를 스스로 찾았어요.",
+        adv_after="1주차는 히라가나라 건너뛰고, 시간이 안 맞아서 밀렸어…",
+        ex_topic="일본어 존댓말", ex_opts=["① 行くです", "② 行きます", "③ 行きだ"], ex_pick="②",
+        ex_after="行きます 문제, 저번엔 감으로 맞힌 건데…",
+        rm_text="です·ます체는 일본어의 정중체로, 상대에 대한 존중을 나타내며 공식적인 자리에서 사용되고…",
+        rm_interest="게임", rm_q="그럼 친한 선배한테도 대회 모드를 써야 해?",
+        rm_aha="아, 상대랑 얼마나 가까운지 보고 모드를 고르는 거구나!",
+        lib_q="일본어 존댓말 정리"),
+}
+
+
+def _custom2(title: str) -> dict:
+    return dict(
+        tut_long=f"{title}의 정의는 다음과 같습니다. 핵심 개념은 세 가지로 정리할 수 있으며…",
+        tut_next=f"{title}, 어제 읽었는데 이 문제엔 어떻게 쓰는 거지?",
+        tut_deep=[("쉬운 상황", "이 상황이면 어떻게 될 것 같아요?", "음… 이렇게요?"),
+                  ("조건 바꾸기", "그럼 조건을 하나 바꾸면요?", "어, 그럼 달라지네요."),
+                  ("복잡한 상황", "실제로 이런 일이 생기면 무엇부터 봐야 할까요?", "아, 그래서 이걸 먼저 봐야 하는구나!")],
+        tut_ok="맞아요. 스스로 핵심을 찾았어요.",
+        adv_after="1주차는 아는 내용이라 건너뛰고, 시간이 안 맞아서 밀렸어…",
+        ex_topic=title, ex_opts=["① 보기 1", "② 보기 2", "③ 보기 3"], ex_pick="②",
+        ex_after="저번에 찍어서 맞힌 문제인데…",
+        rm_text=f"{title}의 교과서 정의를 조금 쉽게 풀어 쓴 설명…", rm_interest="내 관심사",
+        rm_q="그럼 이런 경우는?", rm_aha="아, 그래서 그런 거구나!", lib_q=f"{title} 정리")
+
+
+def _ex2() -> dict:
+    ss = st.session_state
+    key = ss.get("topic_key") or "rates"
+    if key == "custom":
+        title = (ss.get("topic_custom") or "").strip()
+        return {**_ex(), **(_custom2(title) if title else EX2["rates"])}
+    return {**_ex(), **EX2.get(key, EX2["rates"])}
+
+
 def _chip(text: str, ok: bool) -> str:
     bg, fg = OK if ok else NO
     return f'<span style="background:{bg};color:{fg}">{text} · {"이해" if ok else "헷갈림"}</span>'
 
 
+# ---------------------------------------------------------------- 대화 조각
+def _me(t: str) -> str:
+    return f'<div class="ri-b me">{t}</div>'
+
+
+def _ai(t: str, lv: tuple[int, str] | None = None, cls: str = "") -> str:
+    tag = (f'<span class="ri-lv l{lv[0]}">{lv[0]}단계 · {lv[1]}</span>' if lv else "")
+    return f'<div class="ri-b ai {cls}">{tag}{t}</div>'
+
+
+def _long(t: str) -> str:
+    return f'<div class="ri-b ai long">{t}</div>'
+
+
+def _sep(t: str) -> str:
+    return f'<div class="ri-sep"><span>{t}</span></div>'
+
+
+def _ok(t: str, c: str) -> str:
+    return f'<div class="ri-b ai ok" style="border-color:{c}55">{I("circle-check", 15, c)}<span>{t}</span></div>'
+
+
+def _rowsx(items: list[tuple[str, str]], c: str, mile: str | None = None) -> str:
+    out = "".join(f'<div class="ri-row"><b style="color:{c}">{a}</b><span>{b}</span></div>' for a, b in items)
+    if mile:
+        out += f'<div class="ri-mile" style="color:{c}">{I("flag", 13, c)}<span>{mile}</span></div>'
+    return f'<div class="ri-b ai doc">{out}</div>'
+
+
+HEAD = {
+    "advisor": ("먼저 묻고 설계하는 면담", "내 목표·시간·출발점에 맞춘 강의계획서",
+                "‘계획 짜 줘’ 한 줄이면 누구나 같은 계획을 받아요. 지도교수처럼 먼저 물어보게 하면, 내 시간 안에 딱 맞는 계획이 나와요."),
+    "librarian": ("검색 대신, 내가 고른 자료로", "믿을 자료만 넣고, 학습물은 AI가",
+                  "아무 블로그나 찾아 읽는 대신 영상·강의·책·교재를 노트북 하나에 넣으면, 듣고 보는 학습물로 바뀌어요."),
+    "tutor": ("소크라테스 문답법", "답을 주는 대신, 질문으로 스스로 답에 닿게",
+              "쉬운 상황에서 시작해 조건을 바꾸고, 실제 뉴스처럼 복잡한 상황까지 질문이 점점 깊어져요. 막히는 지점이 곧 내가 모르는 곳이에요."),
+    "examiner": ("점수보다 확인", "맞혔는지보다, 확실히 아는지 남기는 시험",
+                 "흔한 오해로 만든 보기로 묻고, 맞혀도 ‘자신 없음’을 표시한 문제까지 오답·정리 노트로 남겨요."),
+    "roommate": ("내 관심사로 바꾸는 설명", "교과서 설명 대신, 내가 좋아하는 장면으로",
+                 "같은 설명을 쉽게 다시 듣는 대신 축구·게임·요리처럼 내 관심사에 빗대고, 비유가 안 맞는 곳까지 짚어요."),
+}
+
+
 def _content(key: str) -> dict:
     c = C[key]
-    e = _ex()
-    if key == "advisor":
-        return dict(
-            left=("누구나 받는 계획표", f"‘{e['adv_ask']}’ 한 줄 부탁",
-                  f'<div class="ri-b me">{e["adv_ask"]}</div>'
-                  + _rows([(f"{i}주", w) for i, w in enumerate(e["adv_generic"], 1)]),
-                  ["내 시간은 모름", "아는 것도 처음부터", "끝났는지 확인 못 함"]),
-            right=("나만 받는 강의계획서", "지도교수가 먼저 묻고 설계",
-                   '<div class="ri-b ai">목표가 뭐예요? 아는 용어는요? 주 며칠, 몇 시간 돼요?</div>'
-                   f'<div class="ri-b me">{e["adv_profile"]}</div>'
-                   + _rows([(f"{i}주", w) for i, w in enumerate(e["adv_weeks"], 1)], c, flag=True),
-                   ["시간 안에 딱 맞게", "아는 건 복습으로", "주마다 달성 기준"]),
-            flow=[e["adv_n"], "강의계획서·시간표 받기", "같은 프롬프트로 내 AI에서 이어 쓰기"],
-            gets=[("주차별 커리큘럼", "무엇을 어떤 순서로 배울지 주마다 정리돼요.",
-                   _rows([(f"{i}주", w) for i, w in enumerate(e["adv_get"], 1)], c)),
-                  ("주마다 달성 기준", "‘이걸 할 수 있으면 다음 주로’ 기준이 붙어요.",
-                   f'<div style="display:flex;gap:8px;align-items:center;font-size:.78rem;font-weight:700;color:{c}">'
-                   f'{I("flag", 26, c)}<span>{e["adv_mile"]}</span></div>'),
-                  ("요일별 공부 시간표", "주 며칠·몇 시간에 맞춰 요일마다 할 일을 나눠요.", _grid([0, 2, 4], c))])
+    e = _ex2()
     if key == "tutor":
+        deep = "".join(_ai(q, (k, lv)) + _me(a) for k, (lv, q, a) in enumerate(e["tut_deep"], 1))
         return dict(
-            left=("바로 받는 정답", f"‘{e['tut_ask']}’ 하고 설명 받기",
-                  f'<div class="ri-b me">{e["tut_ask"]}</div><div class="ri-b ai" style="width:92%">' + _bars(4) + '</div>',
-                  ["읽고 끝", "이해했는지 모름", "다음 날 기억 안 남"]),
-            right=("질문으로 찾는 빈틈", "튜터가 답 대신 질문을 3번",
-                   f'<div class="ri-b ai">{e["tut_q1"]}</div>'
-                   f'<div class="ri-b me">{e["tut_a1"]}</div>'
-                   f'<div class="ri-b ai">{e["tut_q2"]}</div>',
-                   [e["tut_found"], "맞히면 더 어려운 상황"]),
-            flow=["튜터 질문에 답하기 (3번)", "헷갈린 지점 진단 받기", "같은 튜터 규칙을 내 AI에"],
-            gets=[("질문 3번", "맞히면 더 어려운 상황, 틀리면 더 쉬운 예로 다시 물어요.",
-                   "".join(f'<div class="ri-b ai" style="font-size:.7rem;margin-left:{i * 12}px">질문 {i + 1} · {t}</div>'
-                           for i, t in enumerate(e["tut_steps"]))),
-                  ("헷갈린 지점 진단", "개념마다 이해했는지, 어디서 막혔는지 표시돼요.",
-                   '<div class="ri-chips" style="margin:0">' + "".join(_chip(t, ok) for t, ok in e["tut_chips"]) + '</div>'),
-                  ("다음에 할 일", "헷갈린 곳만 골라 다시 볼 자료와 순서를 알려 줘요.",
-                   f'<div class="ri-row">{I("square-check", 14, c)}<span>{e["tut_review"]}</span></div>'
-                   f'<div class="ri-row">{I("square", 14, "#9AA39D")}<span>Examiner로 확인하기</span></div>')])
+            left=("바로 받는 정답", "물어보면 설명이 바로 나와요",
+                  _me(e["tut_ask"]) + _long(e["tut_long"]) + _me("오케이 ㅇㅋ") + _sep("다음 날") + _me(e["tut_next"])
+                  + _long(e["tut_long"]) + _me("어제 본 설명이랑 똑같네… 그래서 결국 뭐라는 거지?"),
+                  ["읽고 끝", "이해했는지 모름", "다음 날 다시 막힘"]),
+            right=("질문으로 깊어지는 문답", "튜터가 답 대신, 점점 어려운 질문을",
+                   _me(e["tut_ask"]) + deep + _ok(e["tut_ok"], c),
+                   ["쉬움 → 숫자 바꾸기 → 실제 상황", "내 말로 정의하게 됨", "막힌 곳이 드러남"]),
+            win="내 AI · 소크라테스 튜터 규칙",
+            flow=["질문 하나 던지기", "점점 깊어지는 질문에 답하기", "이해도 진단 받고, 같은 규칙을 내 AI에"])
+    if key == "advisor":
+        gen = _rowsx([(f"{i}주", w) for i, w in enumerate(e["adv_generic"], 1)], "#8C948F")
+        mine = _rowsx([(f"{i}주", w) for i, w in enumerate(e["adv_weeks"], 1)], c, e["adv_mile"])
+        return dict(
+            left=("누구나 받는 계획표", "한 줄 부탁하면 바로 나와요",
+                  _me(e["adv_ask"]) + gen + _sep("2주 뒤") + _me(e["adv_after"]),
+                  ["내 시간은 모름", "아는 것도 처음부터", "끝났는지 확인 못 함"]),
+            right=("먼저 묻고 짜는 강의계획서", "지도교수가 목표·출발점·시간부터 물어요",
+                   _me(e["adv_ask"]) + _ai("왜 공부하고 싶어요? 이미 아는 용어는요?")
+                   + _me(e["adv_profile"].split(" · ")[0] + " · " + e["adv_profile"].split(" · ")[1])
+                   + _ai("일주일에 언제, 얼마나 시간이 나요?") + _me(e["adv_profile"].split(" · ")[-1])
+                   + mine + _ok("시간 안에 딱 맞췄어요. 주가 끝나면 달성 기준으로 확인해요.", c),
+                   ["내 시간 안에 딱 맞게", "아는 건 짧게 복습", "주마다 달성 기준"]),
+            win="내 AI · 지도교수 면담 규칙",
+            flow=["면담 질문에 답하기", "강의계획서·시간표 받기", "같은 면담 규칙을 내 AI에"])
     if key == "examiner":
+        opts = "".join(f'<div class="ri-opt{" on" if o.startswith(e["ex_pick"]) else ""}">{o}</div>' for o in e["ex_opts"])
         return dict(
-            left=("채점하고 끝나는 시험", "문제 풀고 점수 확인",
-                  f'<div style="font-family:Clover Display,Pretendard;font-size:2rem;font-weight:800;color:#8C948F">7 / 10</div>'
-                  + _bars(3, (80, 64, 72)),
-                  ["왜 틀렸는지 모름", "헷갈렸던 건 그냥 잊음"]),
-            right=("헷갈림까지 남기는 시험", "AI 채팅에서 시험 보고, 노트는 파일로",
-                   f'<div class="ri-b ai">{e["ex_q3"]}</div>'
-                   f'<div class="ri-b me">② … {I("flag", 12, "#fff")} 헷갈림</div>'
-                   f'<div class="ri-file">{I("file-type-pdf", 24, c)}<div>오답·정리 노트.pdf<small>헷갈린 개념 설명 · 상황 예시 · 정리</small></div></div>',
-                   ["흔한 오해로 만든 보기", "헷갈림 표시", "정리 노트 파일"]),
-            flow=["AI 채팅에서 시험 보기", "오답·정리 노트 파일 받기", "같은 출제 규칙을 내 AI에"],
-            gets=[("채팅으로 보는 시험", "AI에게 시험을 내 달라고 했을 때처럼, 대화 안에서 풀어요.",
-                   f'<div class="ri-b ai" style="font-size:.7rem">{e["ex_q1"]}</div>'
-                   f'<div class="ri-b me" style="font-size:.7rem">③</div>'),
-                  ("헷갈림 노트", "헷갈린 개념마다 설명·상황 예시·한 줄 정리가 붙어요.",
-                   f'<div style="font-size:.74rem;line-height:1.5"><b style="color:{c}">{e["ex_note"][0]}</b><br>{e["ex_note"][1]}<br>{e["ex_note"][2]}</div>'),
-                  ("정리 노트 파일", "PDF로 받아 열어 보고, 내려받아 복습해요.",
-                   f'<div class="ri-file" style="margin:0">{I("file-type-pdf", 26, c)}<div>정리 노트.pdf<small>1쪽 · 내려받기</small></div></div>')])
-    if key == "librarian":
-        wave = "".join(f'<span style="height:{h}%;background:{c}{"" if i % 3 else "88"}"></span>'
-                       for i, h in enumerate([30, 60, 90, 50, 70, 100, 40, 80, 55, 35, 75, 45]))
-        return dict(
-            left=("검색해서 아무 자료", "블로그·영상을 하나씩 찾아 읽기",
-                  _bars(5) + '<div class="ri-b ai" style="margin-top:8px">출처: 어딘가의 블로그</div>',
-                  ["출처가 제각각", "어디부터 볼지 모름"]),
-            right=("믿을 자료로 만든 학습물", "공식 자료만 넣고 AI가 학습물로",
-                   f'<div class="mini-wave">{wave}</div>'
-                   f'<div class="ri-b ai">듣다가 질문이 끼어드는 팟캐스트 · 도미노 맵 · 인포그래픽</div>',
-                   ["한국은행·KDI 자료만", "듣기·따라가기·보기"]),
-            flow=["공부 방식 고르기", "만들어 둔 학습물로 공부", "같은 노트북 만드는 법 가져가기"],
-            gets=[("질문이 끼어드는 팟캐스트", "듣다가 멈추고 질문에 답해요.", f'<div class="mini-wave">{wave}</div>'),
-                  ("도미노 맵", "뉴스 하나가 어디까지 번지는지 다음 칸을 맞혀요.",
-                   f'<div style="display:flex;gap:6px;align-items:flex-end;height:60px">' + "".join(
-                       f'<span style="width:30px;height:48px;border:2px solid {c};border-radius:6px;background:{"#fff" if i < 3 else c + "22"};'
-                       f'transform:rotate({8 if i < 2 else 0}deg);transform-origin:100% 100%;display:inline-block"></span>' for i in range(4)) + '</div>'),
-                  ("한 장 인포그래픽", "핵심 흐름을 그림 한 장으로 봐요.", _bars(3, (90, 60, 75)))])
+            left=("채점하고 끝나는 시험", "문제 받고, 풀고, 점수 보고",
+                  _me(f"{e['ex_topic']} 문제 10개 내 줘") + _long("1. … 2. … 3. … (10문항)")
+                  + _ai('<b style="font-size:1.1rem">7 / 10</b> 정답은 1-③, 2-①, 3-② …') + _me("70점이네, 됐다")
+                  + _sep("시험 당일") + _me(e["ex_after"]),
+                  ["찍어서 맞힌 것도 ‘아는 것’으로", "틀린 이유는 그냥 잊음"]),
+            right=("확실히 아는지까지 남기는 시험", "맞혀도 ‘자신 없음’이면 노트에",
+                   _ai(e["ex_q3"]) + f'<div class="ri-opts">{opts}</div>'
+                   + _me(f'{e["ex_pick"]} &nbsp;<span class="ri-flag">자신 없음</span>')
+                   + _ai(f"맞혔어요. 그래도 ‘자신 없음’이라 노트에 남길게요. <b>{e['ex_note'][0]}</b> — {e['ex_note'][2]}")
+                   + f'<div class="ri-file">{I("file-type-pdf", 24, c)}<div>오답·정리 노트.pdf<small>틀린 문제 · 자신 없던 문제 · 개념 정리</small></div></div>',
+                   ["흔한 오해로 만든 보기", "자신 없음까지 기록", "정리 노트 파일"]),
+            win="내 AI · 시험관 규칙",
+            flow=["채팅에서 시험 보기 (자신 없으면 표시)", "오답·정리 노트 파일 받기", "같은 출제 규칙을 내 AI에"])
     if key == "roommate":
         return dict(
-            left=("한 번 더 듣는 교과서 설명", "같은 설명을 조금 쉽게",
-                  f'<div class="ri-b me">{e["rm_ask"]}</div><div class="ri-b ai" style="width:92%">' + _bars(3) + '</div>',
+            left=("한 번 더 듣는 교과서 설명", "‘쉽게 다시 설명해 줘’",
+                  _me(e["rm_ask"]) + _long(e["rm_text"]) + _me("음… 아까랑 비슷한데?") + _sep("일주일 뒤") + _me("뭐였더라…"),
                   ["비슷한 말의 반복", "금방 잊음"]),
-            right=("내 관심사로 바꾼 비유", "축구·게임·요리·음악 중 고르기",
-                   "".join(f'<div class="ri-b ai">{x}</div>' for x in e["rm_lines"]),
-                   ["비유 → 개념 연결", "안 맞는 곳까지"]),
-            flow=["관심사 고르기", "비유·연결·한계 받기", "같은 룸메이트 프롬프트를 내 AI에"],
-            gets=[("관심사 비유", "내가 좋아하는 장면으로 개념을 설명해요.",
-                   f'<div class="ri-b ai" style="font-size:.72rem">{e["rm_scene"]}</div>'),
-                  ("비유와 개념 연결", "비유 속 무엇이 개념의 무엇인지 짝지어요.",
-                   _rows(e["rm_map"], c)),
-                  ("비유의 한계", "비유가 안 맞는 곳을 짚어 오해를 막아요.",
-                   f'<div style="font-size:.74rem;display:flex;gap:6px;align-items:center">{I("alert-triangle", 20, c)}'
-                   f'<span>{e["rm_limit"]}</span></div>')])
+            right=("내 관심사로 바꾼 비유", f"‘나 {e['rm_interest']} 좋아해’ 한마디면",
+                   _me(f"나 {e['rm_interest']} 좋아해. 그걸로 설명해 줘") + _ai(e["rm_lines"][0])
+                   + _me(e["rm_q"]) + _ai(e["rm_lines"][1]) + _me(e["rm_aha"])
+                   + _ok("그거야! 정리하면 " + ", ".join(f"{x} {y}" for x, y in e["rm_map"]) + ".", c),
+                   ["비유 → 개념 연결", "궁금한 걸 바로 물어봄", "안 맞는 곳까지"]),
+            win="룸메이트와 대화",
+            flow=["개념 · 내 관심사 · 궁금한 것 고르기", "비유·연결표·한계 받기", "같은 룸메이트 규칙을 내 AI에"])
+    if key == "librarian":
+        res = "".join(f'<div class="ri-sr"><small>{d}</small>{t}</div>' for d, t in [
+            ("블로그 · 2019", "금리와 주식 총정리 (광고 포함)"), ("영상 · 조회수 3만", "3분 만에 이해하는 금리"),
+            ("카페 질문글", "이거 맞나요? 금리 오르면…")])
+        src = "".join(f'<span>{I(ic, 13, c)}{t}</span>' for ic, t in
+                      [("video-play", "경제 다큐 영상"), ("school", "7주차 강의"), ("book", "책 한 권"), ("file-type-pdf", "교재 4장 PDF")])
+        mats = "".join(f'<div class="ri-mat">{I(ic, 16, c)}<b>{t}</b><small>{d}</small></div>' for ic, t, d in
+                       [("headphones", "팟캐스트", "23분 심층 토론"), ("sitemap", "마인드맵", "개념 관계"), ("photo", "인포그래픽", "흐름 한 장")])
+        return dict(
+            left=("검색해서 아무 자료", "검색창에 묻고 하나씩 열어 보기",
+                  _me(e["lib_q"]) + f'<div class="ri-b ai doc">{res}</div>' + _me("뭐부터 보지… 다 다른 말 하네") + _sep("한 시간 뒤")
+                  + _me("탭만 열 개…"),
+                  ["출처가 제각각", "어디부터 볼지 모름"]),
+            right=("내가 고른 자료로 만든 학습물", "자료를 넣으면 듣고·보는 학습물로",
+                   f'<div class="ri-srcs">{src}</div>' + _me("이 네 개로 출근길에 들을 거 만들어 줘")
+                   + _ai("소스 네 개로 만들었어요.") + f'<div class="ri-mats">{mats}</div>'
+                   + _me("운전하면서 팟캐스트로 듣고, 저녁에 마인드맵으로 정리할게"),
+                   ["내가 고른 자료만", "듣기·보기로 생활 속에서"]),
+            win="Gemini Notebook · 내 노트북",
+            flow=["만들어 둔 학습물 고르기", "팟캐스트 듣기 · 도미노 맞히기", "같은 노트북 만드는 법을 내 AI에"])
     return {}
 
 
@@ -310,37 +472,30 @@ def _win(body: str, title: str) -> str:
 
 
 def render(key: str) -> None:
-    """역할 소개: 두 방식 비교 그림 · 한 줄 흐름 · 이렇게 활용해 보세요"""
+    """역할 소개: 머리말 · 두 대화 비교 · 체험 흐름"""
     d = _content(key)
     if not d:
         return
     c = C[key]
+    kick, h, lead = HEAD[key]
     (lt, ls, lm, lc), (rt, rs, rm, rc) = d["left"], d["right"]
-    flow = '<span class="ar">›</span>'.join(f'<span class="st"><i>{i}</i>{s}</span>' for i, s in enumerate(d["flow"], 1))
-    role = next((r for r in data.roles()["roles"] if r["key"] == key), {})
-    uses = "".join(f'<div class="ri-use"><div class="w">{I("clock", 16, c)}{u["when"]}</div>'
-                   f'<div class="say"><small>내 AI에게 이렇게</small>“{u["say"]}”</div></div>'
-                   for u in role.get("use_cases", []))
+    head = (f'<div class="ri-head"><div class="k" style="color:{c}">{kick}</div><div class="h">{h}</div>'
+            f'<p>{lead}</p></div>')
     cmp_html = ('<div class="ri-cmp">'
-            f'<div class="ri-side l"><div class="ri-lab"><span class="pill">보통은</span></div><div class="ri-t">{lt}</div>'
-            f'<div class="ri-s">{ls}</div>{_win(lm, "AI 채팅")}'
-            f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in lc)}</div></div>'
-            f'<div class="ri-side r" style="border-color:{c}55;background:{c}0D"><div class="ri-lab">'
-            f'<span class="pill" style="background:{c}">이 활용법</span></div><div class="ri-t">{rt}</div>'
-            f'<div class="ri-s">{rs}</div>{_win(rm, "AI 채팅 · 네잎클로버 방식")}'
-            f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in rc)}</div></div></div>')
-    html = (CSS + ui.dz(cmp_html, "비교 그림 ‘보통은 vs 이 활용법’",
-                        "지금은 화면 모형으로 그린 임시 그림 · 두 칸 그림으로 다듬기 (내용은 주제에 따라 바뀜)")
-            + f'<div class="ri-flow"><span class="no">{I("keyboard", 15, "#B9CFC1")} 긴 프롬프트 직접 쓰기</span>'
-            f'<span class="ar">대신</span>{flow}</div>'
-)   # 12/14: '이렇게 활용해 보세요'도 뺌(주엽) — 데이터(roles.json use_cases)는 남겨 둠
-    st.markdown(re.sub(r"\n\s*", " ", html), unsafe_allow_html=True)
+                f'<div class="ri-side l"><div class="ri-lab"><span class="pill">보통은</span></div><div class="ri-t">{lt}</div>'
+                f'<div class="ri-s">{ls}</div>{_win(lm, "AI 채팅")}'
+                f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in lc)}</div></div>'
+                f'<div class="ri-side r" style="border-color:{c}55;background:{c}0A"><div class="ri-lab">'
+                f'<span class="pill" style="background:{c}">이 활용법</span></div><div class="ri-t">{rt}</div>'
+                f'<div class="ri-s">{rs}</div>{_win(rm, d["win"])}'
+                f'<div class="ri-chips">{"".join(f"<span>{x}</span>" for x in rc)}</div></div></div>')
+    steps = "".join(f'<div class="ri-step"><i style="background:{c}">{n}</i><span>{t}</span></div>'
+                    + ('<div class="ri-arrow">›</div>' if n < len(d["flow"]) else "")
+                    for n, t in enumerate(d["flow"], 1))
+    flow = (f'<div class="ri-flow2"><div class="ri-flow-h">{I("keyboard-off", 16, T["muted"])}'
+            f'<span>긴 프롬프트를 몰라도 돼요 · 체험은 이렇게</span></div><div class="ri-steps">{steps}</div></div>')
+    st.markdown(re.sub(r"\n\s*", " ", CSS + head + cmp_html + flow), unsafe_allow_html=True)
 
 
 def render_auto(key: str) -> None:
-    """처음엔 크게, 한 번 써 본 뒤에는 접어서."""
-    if ui.role_done(key):
-        with st.expander("이 활용법이 보통 방식과 뭐가 다른지 다시 보기"):
-            render(key)
-    else:
-        render(key)
+    render(key)

@@ -51,13 +51,8 @@ def advisor(t: dict) -> None:
     _topic_bar(t, "advisor")
     if ss.get("gadv_topic") != t["key"]:
         ss.gadv_step, ss.gadv_topic = "intro", t["key"]
-    if ss.gadv_step == "intro":
-        st.markdown("#### 좋은 지도교수는 가르치기 전에 먼저 묻는다")
-        ui.why_box("advisor")
-        if st.button("면담 시작하기", type="primary", key="gadv_start"):
-            ss.gadv_step = "form"
-            st.rerun()
-        return
+    if ss.gadv_step == "intro":   # 12/14: 소개는 따로 페이지 → 바로 면담
+        ss.gadv_step = "form"
     if ss.gadv_step == "form":
         goals = [g["label"] for g in (t.get("advisor") or {}).get("goals", [])]
         with st.chat_message("assistant", avatar=":material/explore:"):
@@ -139,13 +134,8 @@ def tutor(t: dict) -> None:
         ui.why_box("tutor")
         st.info("직접 입력한 주제는 튜터 질문이 준비돼 있지 않아요. 준비된 주제를 골라 주세요.")
         return
-    if not ss.get("gtut_started"):
-        st.markdown("#### 좋은 튜터는 답 대신 질문을 한다")
-        ui.why_box("tutor")
-        if st.button("튜터와 시작하기", type="primary", key="gtut_start"):
-            ss.gtut_started, ss.gtut = True, {r: [] for r in range(len(rounds))}
-            st.rerun()
-        return
+    if not ss.get("gtut_started"):   # 12/14: 소개는 따로 페이지 → 바로 시작
+        ss.gtut_started, ss.gtut = True, {r: [] for r in range(len(rounds))}
     tut = ss.setdefault("gtut", {r: [] for r in range(len(rounds))})
 
     def finished(r: int) -> bool:
@@ -200,17 +190,13 @@ def tutor(t: dict) -> None:
 def examiner(t: dict) -> None:
     _topic_bar(t, "examiner")
     step = ss.setdefault("gex_step", "intro")
-    if step == "intro":
-        st.markdown("#### 좋은 시험관은 헷갈린 것까지 남긴다")
-        ui.why_box("examiner")
-        if st.button("시험 보기", type="primary", key="gex_start"):
-            with st.spinner("흔한 오해를 오답 보기로 넣어 문제를 만드는 중…"):
-                ss.gex_qs, ss.gex_src = ge.exam_questions(t)
-            for k in [k for k in ss.keys() if k.startswith(("gex_a_", "gex_f_", "gex_n_"))] + ["gex_memo", "gex_open"]:
-                ss.pop(k, None)
-            ss.gex_step = "exam" if ss.gex_qs else "none"
-            st.rerun()
-        return
+    if step == "intro":   # 12/14: 소개는 따로 페이지 → 들어오면 바로 출제
+        with st.spinner("흔한 오해를 오답 보기로 넣어 문제를 만드는 중…"):
+            ss.gex_qs, ss.gex_src = ge.exam_questions(t)
+        for k in [k for k in ss.keys() if k.startswith(("gex_a_", "gex_f_", "gex_n_"))] + ["gex_memo", "gex_open"]:
+            ss.pop(k, None)
+        ss.gex_step = "exam" if ss.gex_qs else "none"
+        st.rerun()
     if step == "none":
         st.info("직접 입력한 주제는 AI가 연결돼 있어야 문제를 낼 수 있어요.")
         return
@@ -224,27 +210,27 @@ def examiner(t: dict) -> None:
                         f'<span>{t["title"]} · {src} · {len(qs)}문항</span></div>'
                         f'<span class="live">답한 문제 {answered} / {len(qs)}</span></div>', unsafe_allow_html=True)
             with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
-                st.markdown(f"‘{t['title']}’ 시험을 시작할게요. 모르면 가장 그럴듯한 걸 고르고 **헷갈림**을 켜 주세요. "
+                st.markdown(f"‘{t['title']}’ 시험을 시작할게요. 확실하지 않으면 문제 아래 **자신 없음**을 눌러 두세요. "
                             "다 풀면 오답·정리 노트를 **파일로** 드릴게요.")
             for i, x in enumerate(qs):
                 with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
                     st.markdown(f"**Q{i + 1}. {x['q']}**")
                     pick = st.radio(f"Q{i + 1}", x["options"], index=None, key=f"gex_a_{i}", label_visibility="collapsed")
+                    f = st.checkbox("자신 없음", key=f"gex_f_{i}", help="맞혀도 오답·정리 노트에 남겨서 다시 봐요")
                 answers[i] = None if pick is None else x["options"].index(pick)
-                f, n = bool(ss.get(f"gex_f_{i}")), ""
+                n = ""
                 if pick is not None:
                     with st.chat_message("user", avatar=":material/person:"):
-                        st.markdown(pick)
-                        f = st.toggle("헷갈렸어요", key=f"gex_f_{i}")
+                        st.markdown(pick + ("&nbsp; " + ui.tag("자신 없음", "red") if f else ""), unsafe_allow_html=True)
                         if f:
-                            n = st.text_input("어디가 헷갈렸나요? (선택)", key=f"gex_n_{i}")
+                            n = st.text_input("어디서 망설였나요? (선택)", key=f"gex_n_{i}")
                 flags[i] = {"flag": f, "note": (n or "").strip()}
             memo = st.text_area("자유 메모", key="gex_memo", label_visibility="collapsed", height=80,
                                 placeholder="헷갈렸던 것, 더 알고 싶은 것 (선택)")
             go = st.button(f"제출하고 노트 파일 받기 ({answered}/{len(qs)})", type="primary", key="gex_submit")
         if go:
             if answered < len(qs):
-                st.warning("아직 안 푼 문제가 있어요. 모르면 가장 그럴듯한 것을 고르고 '헷갈렸어요'를 켜 주세요.")
+                st.warning("아직 안 푼 문제가 있어요. 모르면 가장 그럴듯한 것을 고르고 '자신 없음'을 눌러 주세요.")
                 st.stop()
             ss.gex_note = ge.exam_note(t, qs, answers, flags, memo)
             ss.gex_pdf = ge.note_pdf(t, ss.gex_note)
@@ -277,7 +263,7 @@ def examiner(t: dict) -> None:
                 for w in note["wrong"]:
                     st.markdown(f"**Q{w['no']}. {w['q']}**  \n내 답: {w['mine']} → 정답: **{w['right']}**  \n{w['why']}")
             if note["confusions"]:
-                st.markdown("##### ② 헷갈림 노트")
+                st.markdown("##### ② 자신 없던 문제")
                 for c in note["confusions"]:
                     st.markdown(f"**{('Q' + str(c['no']) + '. ') if c['no'] else ''}{c['q']}**")
                     st.markdown("".join(f'<div class="cf"><b>{lab}</b>{txt}</div>' for lab, txt in
