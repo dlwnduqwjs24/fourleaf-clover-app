@@ -145,7 +145,7 @@ mats = [m for m in lb.MATERIALS] + ([("video", ":material/movie:", "영상", "")
 label = {k: f"{ic} {nm}" + ("" if k in have else " · 준비 중") for k, ic, nm, _ in mats}
 mat_key = f"lib_mat_{bid}"
 if ss.get(mat_key) not in label:
-    ss[mat_key] = "podcast"   # 팟캐스트를 먼저 보여 준다(음원이 없으면 무대 미리보기)
+    ss[mat_key] = ss.get(f"{mat_key}_last") or "podcast"   # 처음엔 팟캐스트, 다녀오면 보던 학습물
 picked = st.segmented_control("학습물", list(label), format_func=label.get, key=mat_key,
                               label_visibility="collapsed")
 if picked:
