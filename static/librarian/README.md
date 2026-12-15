@@ -19,8 +19,8 @@ static/librarian/
 │  ├─ podcast_speakers.json ← 누가 말하는지 구간(음원 분석으로 만듦, 없어도 됨)
 │  ├─ mindmap.png           ← 마인드맵                                     [팀이 올림]
 │  └─ infographic.png       ← 인포그래픽                                   [팀이 올림]
-├─ fx-and-stocks/           ← 준비 중 묶음 (bundle.json만 있음)
-└─ inflation-and-rates/     ← 준비 중 묶음
+├─ calculus/                ← 준비 중 묶음: 미적분학 (bundle.json만 있음)
+└─ english-conversation/    ← 준비 중 묶음: 영어 회화
 ```
 
 파일 이름은 **정해진 이름 그대로** 써 주세요. 앱은 이름으로 파일을 찾아요.
@@ -127,6 +127,6 @@ AI(Claude)가 일반 경제 지식으로 쓴 **초안**이에요. 우리 소스�
 - 올린 뒤 배포된 앱이 다시 시작되면(1~2분) 바로 반영돼요.
 
 ## 3. 새 묶음 추가하기
-1. 영어 소문자·하이픈으로 폴더를 만들어요. 예: `fx-and-stocks`
+1. 영어 소문자·하이픈으로 폴더를 만들어요. 예: `calculus`
 2. `bundle.json`을 넣어요. (`rate-and-stocks/bundle.json`을 복사해서 고치기)
 3. 학습물 파일을 하나라도 넣으면 '준비 중'이 풀리고 '열기' 버튼이 생겨요.
