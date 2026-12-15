@@ -277,19 +277,19 @@ def html() -> str:
     pdf = "".join(f'<i style="top:{6 + k * 5}px"></i>' for k in range(5))
     sources = (
         '<div class="lsc-col-h">이런 자료를 넣으면</div>'
-        f'<div class="src"><span class="th yt"><em>48:12</em></span><span class="tx"><b>금리는 어떻게 내 통장을 움직일까</b>'
-        '<small>유튜브 · 경제 다큐</small></span></div>'
-        f'<div class="src"><span class="th lec">{lec}</span><span class="tx"><b>거시경제학 7주차 · 통화정책</b>'
-        '<small>수업 녹화 · 1시간 14분</small></span></div>'
-        '<div class="src"><span class="th book"><b></b></span><span class="tx"><b>돈의 흐름으로 읽는 금리</b>'
-        '<small>책 · 312쪽</small></span></div>'
-        f'<div class="src"><span class="th pdf">{pdf}<span>PDF</span></span><span class="tx"><b>4장 통화정책과 금리.pdf</b>'
-        '<small>교재 · 38쪽</small></span></div>')
+        f'<div class="src"><span class="th yt"><em>4:40:06</em></span><span class="tx"><b>EBS 다큐프라임 〈자본주의〉 1~5부</b>'
+        '<small>유튜브 · EBS 다큐</small></span></div>'
+        f'<div class="src"><span class="th yt"><em>1:00:13</em></span><span class="tx"><b>EBS 다큐프라임 2026 〈주식의 시대〉 요약</b>'
+        '<small>유튜브 · EBS 다큐</small></span></div>'
+        f'<div class="src"><span class="th pdf">{pdf}<span>PDF</span></span><span class="tx"><b>경제학원론 교재</b>'
+        '<small>교재 PDF</small></span></div>'
+        f'<div class="src"><span class="th lec">{lec}</span><span class="tx"><b>경제학 강의 자료</b>'
+        '<small>수업 자료</small></span></div>')
     notebook = (
         '<div class="lsc-col-h">노트북 하나에 모아서</div>'
-        '<div class="nb"><div class="nb-top"><i></i><i></i><i></i><span>Gemini Notebook · 금리가 오르면 내 주식은?</span></div>'
+        '<div class="nb"><div class="nb-top"><i></i><i></i><i></i><span>Gemini Notebook · 빚으로 만든 돈과 주식 시장</span></div>'
         '<div class="nb-b"><div class="nb-s"><div class="h">소스 4개</div>'
-        + "".join(f'<div class="r"><b></b>{t}</div>' for t in ["경제 다큐 영상", "7주차 강의 녹화", "돈의 흐름으로 읽는 금리", "4장 통화정책.pdf"])
+        + "".join(f'<div class="r"><b></b>{t}</div>' for t in ["〈자본주의〉 다큐", "〈주식의 시대〉 요약", "경제학원론 PDF", "경제학 강의 자료"])
         + '</div><div class="nb-st"><div class="h">만들기</div>'
         f'<div class="r on">{I("headphones", 13, P)}오디오 개요</div>'
         f'<div class="r">{I("sitemap", 13, "#6B756F")}마인드맵</div>'

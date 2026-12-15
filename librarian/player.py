@@ -149,6 +149,8 @@ export default function (component) {
     // ---- 무대: 재생 중 ON AIR, 소리 크기에 맞춰 파형·말하는 사람 표시
     const stage = $('.pstage'), cv = $('.pstage canvas'), rings = root.querySelectorAll('.pstage .ring');
     $('.pstage .lt').textContent = data.title || '';
+    $('.pstage .ep').textContent = (data.ep || 'EP. 01') + ' · 네잎클로버 라이브러리';
+    if (data.neon) $('.pstage .neon').textContent = data.neon;
     $('.pstage .big').onclick = () => audio.play();
     const spk = data.speakers || [];   // [[시작초, 끝초, 0|1], ...] 있으면 그 사람 테두리를 켠다
     let an = null, buf = null, ctx = null;
@@ -281,7 +283,7 @@ _player = st.components.v2.component("clover_podcast_player", css=CSS, js=JS)
 
 
 def podcast_player(*, key: str, src: str, title: str, subtitle: str, cues: list[dict],
-                   popups: bool, answers: dict | None, speakers: list | None = None) -> dict:
+                   popups: bool, answers: dict | None, speakers: list | None = None, ep: str = "EP. 01", neon: str = "") -> dict:
     """반환: {"answers": {qid: {"choice": i, "correct": bool} | {"skipped": True}}, "started": bool}"""
     payload = {
         "src": src, "title": title, "subtitle": subtitle, "popups": popups,
@@ -289,6 +291,8 @@ def podcast_player(*, key: str, src: str, title: str, subtitle: str, cues: list[
         "cues": [{k: q[k] for k in ("id", "t", "listener", "question", "options", "answer", "explain")}
                  for q in cues],
         "speakers": speakers or [],
+        "ep": ep,
+        "neon": neon,
     }
     r = _player(key=key, data=payload, on_answers_change=lambda: None, on_started_change=lambda: None)
     return {"answers": getattr(r, "answers", None) or {}, "started": bool(getattr(r, "started", False))}

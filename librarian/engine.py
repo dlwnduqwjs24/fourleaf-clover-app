@@ -28,8 +28,7 @@ MATERIALS = [  # (key, 아이콘(구글 Material), 이름, 어떤 감각)
     ("podcast", ":material/headphones:", "팟캐스트", "듣다가 질문이 끼어들어요"),
     ("mindmap", ":material/account_tree:", "마인드맵", "개념 사이 관계를 한눈에 봐요"),
     ("infographic", ":material/image:", "인포그래픽", "한 장으로 전체를 봐요"),
-    ("domino", ":material/view_week:", "도미노 맵", "다음 도미노를 맞혀 봐요"),
-]
+]   # 12/15: 도미노 맵은 Librarian 화면에서 뺌(주엽). 불러오는 코드는 빠른 코스가 아직 써서 남겨 둠
 
 
 # ------------------------------------------------------------------ 시간
@@ -208,6 +207,25 @@ def load_bundle(folder: Path) -> dict:
             speakers = json.loads(sp_file.read_text(encoding="utf-8")).get("segments", [])
         except Exception as e:  # noqa: BLE001
             errors.append(f"podcast_speakers.json 읽기 실패: {e}")
+    # 팟캐스트 여러 편(12/15): 1편 = podcast.*, 2편부터 bundle.json의 more_episodes
+    episodes = []
+    if podcast:
+        episodes.append({**podcast, "title": podcast.get("title") or meta.get("title") or bid, "speakers": speakers,
+                         "ep": podcast.get("ep") or "EP. 01"})
+    for i, e in enumerate(meta.get("more_episodes") or [], 2):
+        f = folder / (e.get("file") or "")
+        if not (e.get("file") and f.is_file()):
+            errors.append(f"more_episodes {i}편 음원 파일이 없어요: {e.get('file')}")
+            continue
+        spk = []
+        sf = folder / (e.get("speakers") or "")
+        if e.get("speakers") and sf.is_file():
+            try:
+                spk = json.loads(sf.read_text(encoding="utf-8")).get("segments", [])
+            except Exception as ex:  # noqa: BLE001
+                errors.append(f"{e['speakers']} 읽기 실패: {ex}")
+        episodes.append({**e, "url": f"{URL_BASE}/{bid}/{f.name}", "path": str(f), "mb": round(f.stat().st_size / 1e6, 1),
+                         "speakers": spk, "ep": e.get("ep") or f"EP. {i:02d}"})
     mm = _find(folder, "mindmap", IMAGE_EXTS)
     mindmap = {**(meta.get("mindmap") or {}), "file": mm.name, "path": str(mm)} if mm else None
 
@@ -221,6 +239,7 @@ def load_bundle(folder: Path) -> dict:
         "id": bid,
         "title": meta.get("title") or bid,
         "subtitle": meta.get("subtitle") or "",
+        "topic_label": meta.get("topic_label") or "",
         "order": meta.get("order", 99),
         "concepts": meta.get("concepts") or [],
         "resource_ids": meta.get("resource_ids") or [],
@@ -234,6 +253,7 @@ def load_bundle(folder: Path) -> dict:
         "infographic_meta": meta.get("infographic") or {},
         "mindmap": mindmap,
         "speakers": speakers,
+        "episodes": episodes,
         "mindmap_meta": meta.get("mindmap") or {},
         "video": video,
         "errors": errors,
@@ -321,9 +341,11 @@ def takehome_items(*, topic: str | None = None, start_event: str | None = None,
         {"label": "② 팟캐스트 — 오디오 개요 '맞춤설정'에 붙여 넣기",
          "where": "스튜디오 → 오디오 개요 → 맞춤설정(형식 Deep Dive, 언어 한국어)",
          "text": audio_prompt(topic, questions)},
-        {"label": "③ 도미노 맵 — 채팅창에 붙여 넣기",
-         "where": "노트북 채팅창 (답의 각주를 눌러 근거가 진짜 소스에 있는지 확인하기)",
-         "text": domino_prompt(start_event)},
+        {"label": "③ 마인드맵 — 스튜디오에서 누르기만",
+         "where": "스튜디오 → 마인드맵 (다 만들어지면 가지를 눌러 바로 질문)",
+         "text": f"마인드맵을 만든 뒤, 헷갈리는 가지를 눌러 채팅창에 이렇게 이어 물어보세요.\n"
+                 f"\"이 개념을 {topic} 소스에 나온 예시로 설명해 줘. 근거가 된 소스 위치도 알려 줘.\"\n"
+                 "다 본 마인드맵은 '내려받기'로 이미지로 저장해 두면 복습할 때 한 장으로 볼 수 있어요."},
         {"label": "④ 인포그래픽 — 스튜디오 인포그래픽 설명란에 붙여 넣기",
          "where": "스튜디오 → 인포그래픽",
          "text": infographic_prompt(topic)},

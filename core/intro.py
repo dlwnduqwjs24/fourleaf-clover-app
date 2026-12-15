@@ -447,9 +447,9 @@ def _content(key: str) -> dict:
             ("블로그 · 2019", "금리와 주식 총정리 (광고 포함)"), ("영상 · 조회수 3만", "3분 만에 이해하는 금리"),
             ("카페 질문글", "이거 맞나요? 금리 오르면…")])
         src = "".join(f'<span>{I(ic, 13, c)}{t}</span>' for ic, t in
-                      [("video-play", "경제 다큐 영상"), ("school", "7주차 강의"), ("book", "책 한 권"), ("file-type-pdf", "교재 4장 PDF")])
+                      [("video-play", "〈자본주의〉 다큐"), ("video-play", "〈주식의 시대〉 요약"), ("file-type-pdf", "경제학원론 PDF"), ("school", "강의 자료")])
         mats = "".join(f'<div class="ri-mat">{I(ic, 16, c)}<b>{t}</b><small>{d}</small></div>' for ic, t, d in
-                       [("headphones", "팟캐스트", "23분 심층 토론"), ("sitemap", "마인드맵", "개념 관계"), ("photo", "인포그래픽", "흐름 한 장")])
+                       [("headphones", "팟캐스트", "2편 · 23분·2분"), ("sitemap", "마인드맵", "개념 관계"), ("photo", "인포그래픽", "흐름 한 장")])
         return dict(
             left=("검색해서 아무 자료", "검색창에 묻고 하나씩 열어 보기",
                   _me(e["lib_q"]) + f'<div class="ri-b ai doc">{res}</div>' + _me("뭐부터 보지… 다 다른 말 하네") + _sep("한 시간 뒤")
@@ -461,7 +461,7 @@ def _content(key: str) -> dict:
                    + _me("운전하면서 팟캐스트로 듣고, 저녁에 마인드맵으로 정리할게"),
                    ["내가 고른 자료만", "듣기·보기로 생활 속에서"]),
             win="Gemini Notebook · 내 노트북",
-            flow=["만들어 둔 학습물 고르기", "팟캐스트 듣기 · 도미노 맞히기", "같은 노트북 만드는 법을 내 AI에"])
+            flow=["주제 고르고 소스 보기", "만들어 둔 팟캐스트·마인드맵·인포그래픽 보기", "같은 노트북 만드는 법을 내 AI에"])
     return {}
 
 

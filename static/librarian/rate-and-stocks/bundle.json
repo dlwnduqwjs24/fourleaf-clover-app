@@ -1,6 +1,6 @@
 {
-  "title": "금리가 오르면 내 주식은?",
-  "subtitle": "기준금리 한 번의 변화가 예금·대출, 기업 이익, 환율을 거쳐 주가까지 번져 가는 길",
+  "title": "빚으로 만든 돈과 주식 시장의 함정",
+  "subtitle": "신용 창조와 중앙은행의 금리에서, 개인 투자자의 심리와 버블까지",
   "order": 1,
   "concepts": [
     "C01",
@@ -17,18 +17,56 @@
     "L03"
   ],
   "notebook_url": "",
-  "sources": [],
+  "sources": [
+    {
+      "kind": "영상",
+      "title": "EBS 다큐프라임 〈자본주의〉 1~5부 몰아보기",
+      "meta": "EBS 다큐 · 4시간 40분"
+    },
+    {
+      "kind": "영상",
+      "title": "EBS 다큐프라임 2026 〈주식의 시대〉 60분 핵심 요약",
+      "meta": "EBS 다큐 · 1시간"
+    },
+    {
+      "kind": "PDF",
+      "title": "경제학원론 교재",
+      "meta": "교재 PDF"
+    },
+    {
+      "kind": "강의",
+      "title": "경제학 강의 자료",
+      "meta": "수업 자료"
+    }
+  ],
   "podcast": {
     "title": "빚으로 만든 돈과 주식 시장의 함정",
     "made_with": "Gemini Notebook 오디오 개요 · 심층 토론(Deep Dive) · 한국어 · 23분",
-    "popups": false
+    "popups": false,
+    "ep": "EP. 01"
   },
   "infographic": {
+    "title": "자본의 원리와 투자 심리 · 금리, 통화량, 그리고 시장의 함정",
     "made_with": "Gemini Notebook 인포그래픽",
     "look_for": [
-      "기준금리에서 주가까지 가는 화살표 길을 두 갈래 이상 찾아보기",
-      "환율이 끼어드는 지점 찾아보기",
-      "'이미 예상된 인상'처럼 반대로 움직일 수 있는 예외 찾아보기"
+      "은행이 예금의 일부만 남기고 돈을 불리는 과정(01)을 찾아 한 문장으로 말해 보기",
+      "중앙은행이 금리로 돈의 흐름을 조절하는 방법(02) 찾아보기",
+      "아래 표에서 개인 투자자의 수익을 깎아 먹는 행동 세 가지 찾아보기"
     ]
-  }
+  },
+  "topic_label": "경제학: 금리와 주식",
+  "mindmap": {
+    "title": "경제학, 주식의 핵심 개념",
+    "made_with": "Gemini Notebook 마인드맵"
+  },
+  "more_episodes": [
+    {
+      "ep": "EP. 02",
+      "file": "podcast2.mp3",
+      "speakers": "podcast2_speakers.json",
+      "title": "20대와 레버리지 투자: 왜 끌리고 무엇이 위험할까",
+      "made_with": "Gemini Notebook 오디오 개요 · 한국어 · 2분 34초",
+      "neon": "SHORT · 짧게 듣기"
+    }
+  ]
 }
