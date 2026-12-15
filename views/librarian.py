@@ -140,6 +140,8 @@ st.markdown(LIB_CSS, unsafe_allow_html=True)
 SRC_ICON = {"영상": "video-play", "유튜브": "video-play", "강의": "school", "책": "book", "PDF": "file-type-pdf",
             "교재": "file-type-pdf", "웹": "world", "기사": "news", "논문": "file-text", "보고서": "file-text"}
 MAT_ICON = {"podcast": "headphones", "mindmap": "sitemap", "infographic": "photo"}
+# 팟캐스트 무대 사진(12/15, Gemini로 만든 이미지). 없으면 그림 무대
+STAGE_PHOTO = f"{lb.URL_BASE}/stage.jpg" if (lb.ROOT / "static" / "librarian" / "stage.jpg").is_file() else ""
 
 
 def steps_bar(now: int) -> None:
@@ -278,7 +280,7 @@ if mat == "podcast":
         st.markdown('<div class="clover-faint">※ Gemini Notebook의 대화형 모드(듣다가 진행자에게 말로 질문하기)는 '
                     '현재 영어만 지원돼요. 그래서 질문 지점을 미리 심어 팝업으로 바꿨어요.</div>', unsafe_allow_html=True)
     if not p:
-        stage_preview(b["podcast_meta"].get("title") or b["title"], "음원을 올리면 여기서 바로 재생돼요")
+        stage_preview(b["podcast_meta"].get("title") or b["title"], "음원을 올리면 여기서 바로 재생돼요", STAGE_PHOTO)
         soon("🎧", "팟캐스트",
              "팀이 Gemini Notebook의 오디오 개요(AI 진행자 두 명의 대화)로 만들어 올릴 예정이에요. "
              "듣다가 청취자 질문이 나오면 재생이 잠깐 멈추고, 진행자가 뭐라고 답할지 먼저 맞혀 본 뒤 이어 들어요.",
@@ -311,7 +313,7 @@ if mat == "podcast":
         res = podcast_player(key=f"lib_player_{bid}_{ei}", src=ep["url"], title=ep["title"],
                              subtitle=ep.get("made_with", ""), cues=cues["questions"] if (use_popups and ei == 0) else [],
                              popups=popups and ei == 0, answers=log.get("podcast"), speakers=ep.get("speakers"),
-                             ep=ep.get("ep", "EP. 01"), neon=ep.get("neon", ""))
+                             ep=ep.get("ep", "EP. 01"), neon=ep.get("neon", ""), photo=STAGE_PHOTO)
         if res["answers"]:
             log["podcast"] = res["answers"]
         if res["started"]:

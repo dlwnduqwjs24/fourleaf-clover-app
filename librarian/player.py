@@ -36,6 +36,24 @@ CSS = """
 .pstage .lower .ep { font-size: 10px; font-weight: 800; color: #FFB35C; letter-spacing: .12em; }
 .pstage .lower b { font-size: clamp(13px, 1.8vw, 17px); color: #fff; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .pstage .lower .tm { font-size: 11px; color: #AEB4BD; font-variant-numeric: tabular-nums; }
+/* 12/15 실제 사진 무대 (static/librarian/stage.jpg · Gemini로 만든 이미지) */
+.pstage img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.pstage .shade { position: absolute; inset: 0; display: none; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 52%, rgba(0,0,0,.72) 100%); }
+.pstage.photo img.photo, .pstage.photo .shade { display: block; }
+.pstage.photo svg.bg { display: none; }
+.pstage.photo .neon { top: 5%; font-size: clamp(11px, 1.5vw, 14px); background: rgba(10,12,14,.55); padding: 4px 12px;
+  border-radius: 999px; text-shadow: 0 0 6px #FFB35C, 0 0 14px #FF8A3D; }
+.pstage.photo .ring { width: 26%; border: none; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255,205,140,.30) 0%, rgba(255,205,140,.10) 38%, rgba(255,205,140,0) 64%);
+  opacity: 0; transition: opacity .25s; }
+.pstage.photo .ring.on { opacity: 1; }
+.pstage.photo .r0 { left: 26%; top: 37%; } .pstage.photo .r1 { left: 74.5%; top: 42%; }
+.pstage.photo .nm { font-size: 11px; padding: 3px 8px; background: rgba(10,12,14,.62); color: #D5DAE1; transition: all .2s; }
+.pstage.photo .n0 { left: 26%; top: 54%; } .pstage.photo .n1 { left: 74.5%; top: 59%; }
+.pstage .nm.on { background: #FFB35C; color: #1A1206; box-shadow: 0 0 12px rgba(255,179,92,.6); }
+.pstage .credit { position: absolute; left: 2%; top: 5%; font-size: 9px; color: rgba(255,255,255,.6); display: none; }
+.pstage.photo .credit { display: block; }
 .pstage .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
   background: rgba(255,255,255,.92); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 6px 20px rgba(0,0,0,.4); }
@@ -108,6 +126,8 @@ STAGE = r'''<div class="pstage"><svg class="bg" viewBox="0 0 800 360" preserveAs
         <rect x="0" y="262" width="800" height="98" fill="url(#desk)"/><rect x="0" y="262" width="800" height="4" fill="#7A5A41"/>
         <rect x="372" y="248" width="56" height="16" rx="3" fill="#2B2F35"/><circle cx="384" cy="256" r="2.5" fill="#4ADE80"/><circle cx="394" cy="256" r="2.5" fill="#FACC15"/>
       </svg>
+      <img class="photo" alt="두 진행자가 마이크 앞에서 이야기하는 팟캐스트 스튜디오"><div class="shade"></div>
+      <span class="credit">이미지 · Gemini로 생성</span>
       <div class="neon">DEEP DIVE · 심층 토론</div><div class="onair">ON AIR</div>
       <span class="ring r0"></span><span class="ring r1"></span><span class="nm n0">진행자 1</span><span class="nm n1">진행자 2</span>
       <div class="lower"><span class="ep">EP. 01 · 네잎클로버 라이브러리</span><b class="lt"></b><span class="tm">0:00</span></div>
@@ -151,6 +171,8 @@ export default function (component) {
     $('.pstage .lt').textContent = data.title || '';
     $('.pstage .ep').textContent = (data.ep || 'EP. 01') + ' · 네잎클로버 라이브러리';
     if (data.neon) $('.pstage .neon').textContent = data.neon;
+    if (data.photo) { stage.classList.add('photo'); $('.pstage img.photo').src = data.photo; }
+    const tags = root.querySelectorAll('.pstage .nm');
     $('.pstage .big').onclick = () => audio.play();
     const spk = data.speakers || [];   // [[시작초, 끝초, 0|1], ...] 있으면 그 사람 테두리를 켠다
     let an = null, buf = null, ctx = null;
@@ -185,6 +207,7 @@ export default function (component) {
       rings.forEach((r, i) => {
         const on = !audio.paused && (seg ? seg[2] === i : lvl > 0.12);
         r.classList.toggle('on', on);
+        if (tags[i]) tags[i].classList.toggle('on', on);
         r.style.transform = `translate(-50%,-50%) scale(${on ? 1 + lvl * 0.35 : 1})`;
       });
       $('.pstage .tm').textContent = `${fmt(t)}${isFinite(audio.duration) ? ' / ' + fmt(audio.duration) : ''}`;
@@ -283,7 +306,7 @@ _player = st.components.v2.component("clover_podcast_player", css=CSS, js=JS)
 
 
 def podcast_player(*, key: str, src: str, title: str, subtitle: str, cues: list[dict],
-                   popups: bool, answers: dict | None, speakers: list | None = None, ep: str = "EP. 01", neon: str = "") -> dict:
+                   popups: bool, answers: dict | None, speakers: list | None = None, ep: str = "EP. 01", neon: str = "", photo: str = "") -> dict:
     """반환: {"answers": {qid: {"choice": i, "correct": bool} | {"skipped": True}}, "started": bool}"""
     payload = {
         "src": src, "title": title, "subtitle": subtitle, "popups": popups,
@@ -293,15 +316,18 @@ def podcast_player(*, key: str, src: str, title: str, subtitle: str, cues: list[
         "speakers": speakers or [],
         "ep": ep,
         "neon": neon,
+        "photo": photo,
     }
     r = _player(key=key, data=payload, on_answers_change=lambda: None, on_started_change=lambda: None)
     return {"answers": getattr(r, "answers", None) or {}, "started": bool(getattr(r, "started", False))}
 
 
-def stage_preview(title: str, note: str) -> None:
+def stage_preview(title: str, note: str, photo: str = "") -> None:
     """음원이 아직 없을 때: 같은 무대를 멈춘 화면으로 보여 주고 '곧 공개'를 띄운다."""
     css = CSS.split("/* 비디오 팟캐스트처럼 보이는 무대 (12/14) */")[1]
     html = (STAGE.replace('<b class="lt"></b>', f'<b class="lt">{title}</b>')
+            .replace('<div class="pstage">', '<div class="pstage photo">' if photo else '<div class="pstage">')
+            .replace('<img class="photo"', f'<img class="photo" src="{photo}"' if photo else '<img class="photo"')
             .replace('<button class="big" aria-label="재생"></button>',
                      f'<div class="soon">곧 공개 · {note}</div>'))
     st.markdown(f"<style>{css} .pstage .soon {{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);"
