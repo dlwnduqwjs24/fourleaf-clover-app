@@ -204,7 +204,7 @@ def note_pdf(t: dict, note: dict) -> bytes:
             P._p(pdf, f"내 답: {w['mine']}   →   정답: {w['right']}", 9.5, color=P.GRAY, indent=4)
             P._p(pdf, w["why"], 10, indent=4)
     if note["confusions"]:
-        P._h(pdf, "② 긴가민가했던 문제")
+        P._h(pdf, "② 헷갈렸던 문제")
         for c in note["confusions"]:
             P._p(pdf, (f"Q{c['no']}. " if c["no"] else "") + c["q"], 10.5, bold=True)
             if c.get("note"):

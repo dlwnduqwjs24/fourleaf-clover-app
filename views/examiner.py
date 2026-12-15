@@ -1,4 +1,4 @@
-"""Examiner · 시험관: 주차·길이 고르기 → 5문항(부스용)/20문항 시험(문제마다 '긴가민가' 표시·메모) → 채점(코드) → 오답 및 정리 노트"""
+"""Examiner · 시험관: 주차·길이 고르기 → 5문항(부스용)/20문항 시험(문제마다 '헷갈려요' 표시·메모) → 채점(코드) → 오답 및 정리 노트"""
 import streamlit as st
 
 from core import data, state, ui
@@ -93,7 +93,7 @@ with ui.scene_open("examiner"):
                         ss.ex_questions = res["questions"]
                         ss.ex_source = res["source"]
                         go("exam")
-        st.caption(f"{L['n']}문항(객관식 위주 + OX) · {L['time']} · 확실하지 않은 문제는 ‘긴가민가’를 누르고 그 자리에 헷갈리는 점을 적을 수 있어요. "
+        st.caption(f"{L['n']}문항(객관식 위주 + OX) · {L['time']} · 확실하지 않은 문제는 ‘헷갈려요’를 누르고 그 자리에 메모를 남길 수 있어요. "
                    "내 AI로 가져가는 프롬프트는 20문항 기준이에요.")
 
     # ------------------------------------------------------------------ 시험 (AI 채팅 안에서 보는 시험)
@@ -112,7 +112,7 @@ with ui.scene_open("examiner"):
                         f'<span class="live">답한 문제 {answered} / {len(qs)}</span></div>', unsafe_allow_html=True)
             with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
                 st.markdown(f"{w['week']}주차 시험을 시작할게요. 범위는 **{names}**예요. 정답은 다 풀고 나서 알려 드려요. "
-                            "답이 확실하지 않으면 문제 아래 **긴가민가**를 누르고 헷갈리는 점을 적어 두세요. 맞혀도 노트에 남겨서 다시 보게 해 드려요. "
+                            "답이 확실하지 않으면 문제 아래 **헷갈려요**를 누르고 어디가 헷갈리는지 적어 두세요. 맞혀도 노트에 남겨서 다시 보게 해 드려요. "
                             "다 풀면 오답·정리 노트를 **파일로** 드릴게요.")
             for i, q in enumerate(qs, 1):
                 with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
@@ -121,15 +121,15 @@ with ui.scene_open("examiner"):
                     st.markdown(f"**Q{i}. {q['stem']}**")
                     pick = st.radio(f"Q{i}", q["options"], index=None, key=f"ex_ans_{q['id']}",
                                     horizontal=q.get("type") == "ox", label_visibility="collapsed")
-                    flag = st.checkbox("긴가민가", key=f"ex_flag_{q['id']}", help="누르면 헷갈리는 점을 바로 적을 수 있어요. 맞혀도 노트에 남겨요")
+                    flag = st.checkbox("헷갈려요", key=f"ex_flag_{q['id']}", help="누르면 헷갈리는 점을 바로 적을 수 있어요. 맞혀도 노트에 남겨요")
                     note = ""
                     if flag:   # 12/15: 누르면 이 문제 칸 안에서 바로 적기
-                        note = st.text_input("어디가 긴가민가해요?", key=f"ex_note_{q['id']}", label_visibility="collapsed",
+                        note = st.text_input("어디가 헷갈려요?", key=f"ex_note_{q['id']}", label_visibility="collapsed",
                                              placeholder="어디가 헷갈리는지 적어 두세요 · 예: 보기 2번과 3번이 둘 다 맞는 것 같아요")
                 answers[q["id"]] = None if pick is None else q["options"].index(pick)
                 if pick is not None:
                     with st.chat_message("user", avatar=":material/person:"):
-                        st.markdown(pick + ("&nbsp; " + ui.tag("긴가민가", "red") if flag else ""), unsafe_allow_html=True)
+                        st.markdown(pick + ("&nbsp; " + ui.tag("헷갈려요", "red") if flag else ""), unsafe_allow_html=True)
                 confusions[q["id"]] = {"flag": flag, "note": (note or "").strip()}
             with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
                 st.markdown("다 풀었으면, 헷갈렸던 것이나 더 알고 싶은 걸 적어 주세요. 노트에 답을 달아 드릴게요. (선택)")
@@ -144,7 +144,7 @@ with ui.scene_open("examiner"):
             left = [i for i, q in enumerate(qs, 1) if answers[q["id"]] is None]
             if left:
                 st.warning("아직 안 푼 문제가 있어요: " + ", ".join(f"Q{i}" for i in left)
-                           + ". 모르면 가장 그럴듯한 것을 고르고 '긴가민가'를 눌러 주세요.")
+                           + ". 모르면 가장 그럴듯한 것을 고르고 '헷갈려요'를 눌러 주세요.")
                 st.stop()
             graded = ex.grade(qs, answers)
             with st.spinner("틀린 이유와 헷갈린 지점을 묶어서 오답·정리 노트 파일을 만드는 중…"):
@@ -171,10 +171,10 @@ with ui.scene_open("examiner"):
                         f'<span>{w["week"]}주차 시험 채점 완료</span></div><span class="live">{g["score"]} / {g["total"]}</span></div>',
                         unsafe_allow_html=True)
             with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
-                st.markdown(f"채점했어요. **{note['headline']}** 틀린 문제와 ‘긴가민가’ 표시를 묶어 노트 파일로 정리했어요.")
+                st.markdown(f"채점했어요. **{note['headline']}** 틀린 문제와 ‘헷갈려요’ 표시를 묶어 노트 파일로 정리했어요.")
                 ui.dz_note("오답·정리 노트 PDF 디자인", "1차 완성: 진초록 머리띠·숫자 세 칸·구역 제목 (examiner/pdf.py)")
                 st.markdown(f'<div class="exfile">{ui.icon("file-type-pdf", 34, C)}<div><div class="n">{fname}</div>'
-                            f'<div class="m">PDF · {max(1, len(ss.ex_pdf) // 1024)}KB · 오답 노트 · 긴가민가했던 문제 · 개념 정리</div></div></div>',
+                            f'<div class="m">PDF · {max(1, len(ss.ex_pdf) // 1024)}KB · 오답 노트 · 헷갈렸던 문제 · 개념 정리</div></div></div>',
                             unsafe_allow_html=True)
                 f1, f2, _ = st.columns([1, 1, 2])
                 opened = f1.toggle("열어 보기", key="ex_open", value=False)
@@ -232,8 +232,8 @@ with ui.scene_open("examiner"):
                 st.markdown(f"- **왜 그 답을 골랐을까:** {n.get('why_wrong') or ex._wrong_reason(q, r['chosen'])}")
                 st.markdown(f"- **기억할 한 줄:** {n.get('key_point') or q['explain']}")
 
-        # ③ 긴가민가했던 문제
-        st.markdown("##### ③ 긴가민가했던 문제")
+        # ③ 헷갈렸던 문제
+        st.markdown("##### ③ 헷갈렸던 문제")
         if not note["confusion_notes"]:
             st.caption("헷갈렸다고 표시한 문제나 메모가 없어요.")
         for c in note["confusion_notes"]:
@@ -245,7 +245,7 @@ with ui.scene_open("examiner"):
                     r = rows.get(c["about"])
                     if not r:
                         continue
-                    mark = "✅ 맞혔지만 긴가민가" if r["correct"] else "❌ 틀렸고 긴가민가"
+                    mark = "✅ 맞혔지만 헷갈림" if r["correct"] else "❌ 틀렸고 헷갈림"
                     st.markdown(f"**Q{r['no']}. {r['q']['stem']}** &nbsp; {ui.tag(mark, 'amber')}", unsafe_allow_html=True)
                     memo_q = ss.ex_confusions.get(c["about"], {}).get("note")
                     if memo_q:
