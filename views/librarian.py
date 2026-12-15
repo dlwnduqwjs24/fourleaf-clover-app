@@ -90,12 +90,18 @@ log = ss.lib_log.setdefault(bid, {})
 st.markdown(f'<div class="lsc-k" style="margin-top:34px">직접 들어 보기</div><div class="lsc-h">{b["title"]}</div>'
             + (f'<p class="lsc-l">{b["subtitle"]}</p>' if b["subtitle"] else ""), unsafe_allow_html=True)
 
+def _cur_weeks() -> list[dict]:
+    """Advisor 커리큘럼의 주차 목록. 저장 모양이 {"plan": {"weeks": …}} 이라 바로 ["weeks"]로 꺼내면 KeyError(12/15)."""
+    cur = ss.get("curriculum") or {}
+    return (cur.get("plan") or cur).get("weeks", []) or []
+
+
 hits = [c for c in weak if c in b["concepts"]]
 if hits:
     st.info(f"Examiner·Tutor에서 헷갈렸던 **{names(hits)}** 이(가) 이 묶음에 들어 있어요. "
             "해당 질문과 도미노에 표시를 해 두었어요.", icon=":material/replay:")
-if ss.get("curriculum") and b["resource_ids"]:
-    wk = [w["week"] for w in ss.curriculum["weeks"] if set(w.get("resource_ids", [])) & set(b["resource_ids"])]
+if _cur_weeks() and b["resource_ids"]:
+    wk = [w["week"] for w in _cur_weeks() if set(w.get("resource_ids", [])) & set(b["resource_ids"])]
     if wk:
         st.success(f"Advisor가 짠 내 커리큘럼 **{', '.join(map(str, wk))}주차**에 이 묶음의 학습물이 들어 있어요.",
                    icon=ui.MATERIAL["advisor"])
@@ -361,7 +367,7 @@ if experienced:
     sources = [s["title"] + (f" {s['url']}" if s.get("url") else "") for s in b["sources"]]
     if ss.get("curriculum"):
         rmap = data.all_resources_by_id()
-        rids = dict.fromkeys(r for w in ss.curriculum["weeks"] for r in w.get("resource_ids", []))
+        rids = dict.fromkeys(r for w in _cur_weeks() for r in w.get("resource_ids", []))
         sources += [f"{rmap[r]['title']} ({rmap[r]['org']}) {rmap[r]['url']}" for r in rids
                     if r in rmap and rmap[r].get("url")]
     start = (b["domino"]["chains"][0]["steps"][0]["text"] if b["domino"] else None)
