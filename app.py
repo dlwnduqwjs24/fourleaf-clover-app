@@ -1,9 +1,36 @@
 """네잎클로버 — AI 활용 체험 플랫폼 (창의융합프로젝트 기말)
 실행: streamlit run app.py
 """
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from core import state
+# ---- 배포(git pull) 뒤 옛 모듈·캐시가 남는 문제 막기 (12/15)
+# Streamlit Cloud는 푸시 후 프로세스를 다시 띄우지 않을 때가 있어서, 페이지는 새 코드인데
+# core·librarian 같은 모듈은 옛 코드로 남아 KeyError가 났다. 코드·데이터 파일이 바뀌면 한 번 비우고 새로 읽는다.
+_ROOT = Path(__file__).resolve().parent
+_PKGS = ("core", "advisor", "tutor", "examiner", "roommate", "librarian", "generic", "quick")
+
+
+def _code_stamp() -> float:
+    best = 0.0
+    for d in [_ROOT / p for p in _PKGS] + [_ROOT / "data", _ROOT / "static" / "librarian"]:
+        for f in d.rglob("*"):
+            if f.suffix in (".py", ".json"):
+                best = max(best, f.stat().st_mtime)
+    return best
+
+
+_stamp = _code_stamp()
+_seen = sys.__dict__.setdefault("_clover_code_stamp", {"stamp": None})   # 프로세스 전체에서 하나
+if _seen["stamp"] != _stamp:
+    st.cache_data.clear()
+    for _name in [m for m in list(sys.modules) if m.split(".")[0] in _PKGS]:
+        del sys.modules[_name]
+    _seen["stamp"] = _stamp
+
+from core import state  # noqa: E402  (위에서 옛 모듈을 비운 뒤에 불러온다)
 
 st.set_page_config(page_title="네잎클로버 · AI 활용 체험관", page_icon="🍀", layout="wide",
                    initial_sidebar_state="collapsed")

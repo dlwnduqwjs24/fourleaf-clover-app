@@ -171,7 +171,7 @@ if step == "topic":
             with col, st.container(key=f"lbt_{'on_' if ok else ''}{x['id']}"):
                 have_ = lb.available(x)
                 chips = ([f"<span>소스 {len(x['sources'])}개</span>"] if x["sources"] else []) + [
-                    f"<span>{nm}</span>" for k, _, nm, _ in lb.MATERIALS if k in have_]
+                    f"<span>{nm}</span>" for k, _, nm, _ in lb.MATERIALS if k in have_ and k in MAT_ICON]
                 if not ok:
                     chips = ['<span class="off">준비 중</span>']
                 st.markdown(f'<div class="lbt-k">{esc(x.get("topic_label") or "주제")}</div><div class="lbt-t">{esc(x["title"])}</div>'
@@ -210,7 +210,7 @@ if step == "sources":
         f'<div class="lbn-mat"><span class="ic">{ui.icon(MAT_ICON[k], 17, "#fff")}</span><div><b>{tool_name[k]}</b>'
         f'<small>{esc(ep_note.get(k, "") + (meta_of[k].get("title") or desc))}</small></div>'
         f'<span class="ok">{"미리 만들어 둠" if k in have else "준비 중"}</span></div>'
-        for k, _, nm, desc in lb.MATERIALS)
+        for k, _, nm, desc in lb.MATERIALS if k in MAT_ICON)
     more = "".join(f"<span>{x}</span>" for x in ["동영상 개요", "슬라이드", "보고서", "플래시카드", "퀴즈"])
     st.markdown(
         f'<div class="lbn"><div class="lbn-top"><i></i><i></i><i></i><span>Gemini Notebook · {esc(b["title"])}</span></div>'
@@ -258,7 +258,7 @@ if b["errors"]:
         for e in b["errors"]:
             st.markdown(f"- {e}")
 
-mats = [m for m in lb.MATERIALS] + ([("video", ":material/movie:", "영상", "")] if b.get("video") else [])
+mats = [m for m in lb.MATERIALS if m[0] in MAT_ICON] + ([("video", ":material/movie:", "영상", "")] if b.get("video") else [])
 label = {k: f"{ic} {nm}" + ("" if k in have else " · 준비 중") for k, ic, nm, _ in mats}
 mat_key = f"lib_mat_{bid}"
 if ss.get(mat_key) not in label:
