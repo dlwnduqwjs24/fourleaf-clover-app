@@ -119,7 +119,7 @@ def build(week: int, concept_ids: list[str], graded: dict, note: dict, confusion
     # 숫자 세 칸: 점수 · 틀린 문제 · 헷갈림
     n_wrong = sum(not r["correct"] for r in graded["rows"])
     stats = [("점수", f"{graded['score']} / {graded['total']}"), ("틀린 문제", f"{n_wrong}개"),
-             ("자신 없음 표시", f"{len(confusions)}개")]
+             ("긴가민가 표시", f"{len(confusions)}개")]
     w = (pdf.w - pdf.l_margin - pdf.r_margin - 8) / 3
     y = pdf.get_y()
     for i, (k, v) in enumerate(stats):
@@ -158,7 +158,7 @@ def build(week: int, concept_ids: list[str], graded: dict, note: dict, confusion
             pdf.ln(1)
 
     if note.get("confusion_notes"):
-        _h(pdf, "③ 자신 없던 문제")
+        _h(pdf, "③ 긴가민가했던 문제")
         for c in note["confusion_notes"]:
             if c["about"] == "memo":
                 _p(pdf, f"내 메모: {memo.strip()}", 10.5, bold=True)
@@ -166,7 +166,7 @@ def build(week: int, concept_ids: list[str], graded: dict, note: dict, confusion
                 r = rows.get(c["about"])
                 if not r:
                     continue
-                mark = "맞혔지만 자신 없음" if r["correct"] else "틀렸고 자신 없음"
+                mark = "맞혔지만 긴가민가" if r["correct"] else "틀렸고 긴가민가"
                 _p(pdf, f"Q{r['no']}. {r['q']['stem']}  ({mark})", 10.5, bold=True)
                 m = confusions.get(c["about"], {}).get("note")
                 if m:

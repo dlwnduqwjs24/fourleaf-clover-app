@@ -210,27 +210,28 @@ def examiner(t: dict) -> None:
                         f'<span>{t["title"]} · {src} · {len(qs)}문항</span></div>'
                         f'<span class="live">답한 문제 {answered} / {len(qs)}</span></div>', unsafe_allow_html=True)
             with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
-                st.markdown(f"‘{t['title']}’ 시험을 시작할게요. 확실하지 않으면 문제 아래 **자신 없음**을 눌러 두세요. "
+                st.markdown(f"‘{t['title']}’ 시험을 시작할게요. 확실하지 않으면 문제 아래 **긴가민가**를 누르고 헷갈리는 점을 적어 두세요. "
                             "다 풀면 오답·정리 노트를 **파일로** 드릴게요.")
             for i, x in enumerate(qs):
                 with st.chat_message("assistant", avatar=":material/assignment_turned_in:"):
                     st.markdown(f"**Q{i + 1}. {x['q']}**")
                     pick = st.radio(f"Q{i + 1}", x["options"], index=None, key=f"gex_a_{i}", label_visibility="collapsed")
-                    f = st.checkbox("자신 없음", key=f"gex_f_{i}", help="맞혀도 오답·정리 노트에 남겨서 다시 봐요")
+                    f = st.checkbox("긴가민가", key=f"gex_f_{i}", help="누르면 헷갈리는 점을 바로 적을 수 있어요. 맞혀도 노트에 남겨요")
+                    n = ""
+                    if f:
+                        n = st.text_input("어디가 긴가민가해요?", key=f"gex_n_{i}", label_visibility="collapsed",
+                                          placeholder="어디가 헷갈리는지 적어 두세요")
                 answers[i] = None if pick is None else x["options"].index(pick)
-                n = ""
                 if pick is not None:
                     with st.chat_message("user", avatar=":material/person:"):
-                        st.markdown(pick + ("&nbsp; " + ui.tag("자신 없음", "red") if f else ""), unsafe_allow_html=True)
-                        if f:
-                            n = st.text_input("어디서 망설였나요? (선택)", key=f"gex_n_{i}")
+                        st.markdown(pick + ("&nbsp; " + ui.tag("긴가민가", "red") if f else ""), unsafe_allow_html=True)
                 flags[i] = {"flag": f, "note": (n or "").strip()}
             memo = st.text_area("자유 메모", key="gex_memo", label_visibility="collapsed", height=80,
                                 placeholder="헷갈렸던 것, 더 알고 싶은 것 (선택)")
             go = st.button(f"제출하고 노트 파일 받기 ({answered}/{len(qs)})", type="primary", key="gex_submit")
         if go:
             if answered < len(qs):
-                st.warning("아직 안 푼 문제가 있어요. 모르면 가장 그럴듯한 것을 고르고 '자신 없음'을 눌러 주세요.")
+                st.warning("아직 안 푼 문제가 있어요. 모르면 가장 그럴듯한 것을 고르고 '긴가민가'를 눌러 주세요.")
                 st.stop()
             ss.gex_note = ge.exam_note(t, qs, answers, flags, memo)
             ss.gex_pdf = ge.note_pdf(t, ss.gex_note)
@@ -263,7 +264,7 @@ def examiner(t: dict) -> None:
                 for w in note["wrong"]:
                     st.markdown(f"**Q{w['no']}. {w['q']}**  \n내 답: {w['mine']} → 정답: **{w['right']}**  \n{w['why']}")
             if note["confusions"]:
-                st.markdown("##### ② 자신 없던 문제")
+                st.markdown("##### ② 긴가민가했던 문제")
                 for c in note["confusions"]:
                     st.markdown(f"**{('Q' + str(c['no']) + '. ') if c['no'] else ''}{c['q']}**")
                     st.markdown("".join(f'<div class="cf"><b>{lab}</b>{txt}</div>' for lab, txt in

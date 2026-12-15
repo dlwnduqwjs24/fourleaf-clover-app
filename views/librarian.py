@@ -8,7 +8,6 @@ import streamlit as st
 
 from core import data, state, ui
 from librarian import engine as lb
-from librarian import showcase
 from librarian.player import podcast_player, stage_preview
 from librarian.render import domino_stage, esc
 
@@ -66,8 +65,7 @@ def made(tool: str, ours: str, draft: str | None = None) -> None:
 bundles = _bundles(lb.signature())
 weak = state.weak_concepts()
 
-ui.why_box("librarian")
-showcase.render()
+# 12/15: 소개 그림(긴 자료는 넣기만 하고…)은 소개 페이지에만 — 체험 화면은 바로 팟캐스트부터
 if st.session_state.get("topic_key", "rates") != "rates":
     st.info("라이브러리언 학습물은 지금 ‘경제학: 금리와 주식’ 주제만 준비돼 있어요. 다른 주제도 같은 방법(공식 자료 → NotebookLM)으로 "
             "만들 수 있어요. 여기서는 금리 학습물로 이 활용법을 체험해 보세요.", icon=":material/info:")
@@ -87,8 +85,12 @@ bid = b["id"]
 log = ss.lib_log.setdefault(bid, {})
 
 # ------------------------------------------------------------------ 선택한 묶음
-st.markdown(f'<div class="lsc-k" style="margin-top:34px">직접 들어 보기</div><div class="lsc-h">{b["title"]}</div>'
-            + (f'<p class="lsc-l">{b["subtitle"]}</p>' if b["subtitle"] else ""), unsafe_allow_html=True)
+T = ui.TOKENS
+st.markdown(f'<div style="margin:2px 0 10px;word-break:keep-all"><div style="font-size:.8rem;font-weight:800;color:{ui.ROLE_COLORS["librarian"]}">'
+            f'직접 들어 보기</div><div style="font-family:\'Clover Display\',Pretendard,sans-serif;font-size:1.45rem;font-weight:800;'
+            f'color:{T["text"]};margin:2px 0 2px">{b["title"]}</div>'
+            + (f'<div style="color:{T["muted"]};font-size:.92rem">{b["subtitle"]}</div>' if b["subtitle"] else "")
+            + '</div>', unsafe_allow_html=True)
 
 def _cur_weeks() -> list[dict]:
     """Advisor 커리큘럼의 주차 목록. 저장 모양이 {"plan": {"weeks": …}} 이라 바로 ["weeks"]로 꺼내면 KeyError(12/15)."""
@@ -105,17 +107,6 @@ if _cur_weeks() and b["resource_ids"]:
     if wk:
         st.success(f"Advisor가 짠 내 커리큘럼 **{', '.join(map(str, wk))}주차**에 이 묶음의 학습물이 들어 있어요.",
                    icon=ui.MATERIAL["advisor"])
-
-c1, c2 = st.columns([3, 1])
-if b["sources"]:
-    with c1.expander(f"이 학습물을 만든 자료(소스) {len(b['sources'])}개", icon=":material/attach_file:"):
-        for s in b["sources"]:
-            kind = ui.tag(s.get("kind", "자료"), "gray")
-            title = f"[{s['title']}]({s['url']})" if s.get("url") else s["title"]
-            st.markdown(f"{kind} {title}", unsafe_allow_html=True)
-        st.caption("이 자료들을 Gemini Notebook 노트북 하나에 넣고, 거기서 아래 학습물을 만들었어요.")
-if b["notebook_url"]:
-    c2.link_button("원본 노트북 열기 ↗", b["notebook_url"], use_container_width=True)
 
 if b["errors"]:
     with st.expander("팀 확인 필요: 파일 형식 문제", icon=":material/build:"):
@@ -142,8 +133,6 @@ if mat == "podcast":
         made("Gemini Notebook 오디오 개요 · 한국어로 만들 수 있어요", "듣다가 끼어드는 청취자 질문 팝업")
         st.markdown('<div class="clover-faint">※ Gemini Notebook의 대화형 모드(듣다가 진행자에게 말로 질문하기)는 '
                     '현재 영어만 지원돼요. 그래서 질문 지점을 미리 심어 팝업으로 바꿨어요.</div>', unsafe_allow_html=True)
-    else:
-        made("Gemini Notebook 오디오 개요 · 심층 토론", "비디오 팟캐스트처럼 보는 무대 · 말하는 진행자 표시")
     if not p:
         stage_preview(b["podcast_meta"].get("title") or b["title"], "음원을 올리면 여기서 바로 재생돼요")
         soon("🎧", "팟캐스트",
@@ -156,7 +145,6 @@ if mat == "podcast":
                    "진행자가 뭐라고 답할지 먼저 예측한 뒤 이어 들으면 훨씬 오래 남아요.")
             popups = st.toggle("듣다가 질문 팝업 받기", value=True, key=f"lib_pop_{bid}")
         else:
-            ui.why("교재 한 장(章)을 진행자 두 명의 대화로 들어요. 손이 바쁜 시간에 틀어 두면 그대로 복습이 돼요.")
             popups = False
         res = podcast_player(key=f"lib_player_{bid}", src=p["url"], title=b["podcast_meta"].get("title") or b["title"],
                              subtitle=b["podcast_meta"].get("made_with", ""), cues=cues["questions"] if use_popups else [],
@@ -165,6 +153,9 @@ if mat == "podcast":
             log["podcast"] = res["answers"]
         if res["started"]:
             log["podcast_started"] = True
+        if not use_popups:   # 듣기만 모드: 설명은 플레이어 아래에
+            made("Gemini Notebook 오디오 개요 · 심층 토론", "비디오 팟캐스트처럼 보는 무대 · 말하는 진행자 표시")
+            ui.why("교재 한 장(章)을 진행자 두 명의 대화로 들어요. 손이 바쁜 시간에 틀어 두면 그대로 복습이 돼요.")
         if use_popups and cues["missing_time"]:
             st.caption(f"🛠️ 팝업 시각(at)이 비어 있는 질문 {cues['missing_time']}개는 아직 뜨지 않아요 "
                        f"→ static/librarian/{bid}/podcast_cues.json")
@@ -347,6 +338,18 @@ elif mat == "video":
     v = b["video"]
     st.video(v["path"] or v["url"])
     log["video"] = True
+
+# ------------------------------------------------------------------ 이 학습물을 만든 자료 (아래로 옮김 12/15)
+c1, c2 = st.columns([3, 1])
+if b["sources"]:
+    with c1.expander(f"이 학습물을 만든 자료(소스) {len(b['sources'])}개", icon=":material/attach_file:"):
+        for s in b["sources"]:
+            kind = ui.tag(s.get("kind", "자료"), "gray")
+            title = f"[{s['title']}]({s['url']})" if s.get("url") else s["title"]
+            st.markdown(f"{kind} {title}", unsafe_allow_html=True)
+        st.caption("이 자료들을 Gemini Notebook 노트북 하나에 넣고, 거기서 위 학습물을 만들었어요.")
+if b["notebook_url"]:
+    c2.link_button("원본 노트북 열기 ↗", b["notebook_url"], use_container_width=True)
 
 # ------------------------------------------------------------------ 체험 기록 → 가져가기
 experienced = bool(log.get("podcast") or log.get("podcast_started") or log.get("infographic") or log.get("mindmap") or log.get("video")
